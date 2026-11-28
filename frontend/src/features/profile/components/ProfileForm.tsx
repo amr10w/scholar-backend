@@ -20,6 +20,7 @@ import type {
   UpdateProfileInput,
   UserProfile,
 } from "../profile.type";
+import CvAutofill from "./CvAutofill";
 
 interface ProfileFormProps {
   mode: "create" | "edit";
@@ -72,6 +73,17 @@ export default function ProfileForm({
       const copy = { ...prev };
       delete copy[key];
       return copy;
+    });
+    setFormError(null);
+    setSuccessMessage(null);
+  };
+
+  const applyCvSuggestions = (changes: Partial<ProfileFormValues>) => {
+    setValues((previous) => ({ ...previous, ...changes }));
+    setFieldErrors((previous) => {
+      const remaining = { ...previous };
+      for (const field of Object.keys(changes)) delete remaining[field];
+      return remaining;
     });
     setFormError(null);
     setSuccessMessage(null);
@@ -168,6 +180,8 @@ export default function ProfileForm({
           <span>{successMessage}</span>
         </div>
       )}
+
+      <CvAutofill values={values} onApply={applyCvSuggestions} disabled={isSubmitting} />
 
       {/* Personal Information */}
       <fieldset className="space-y-4">

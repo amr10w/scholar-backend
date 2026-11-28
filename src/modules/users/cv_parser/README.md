@@ -1,7 +1,6 @@
 # CV Parser (CLI)
 
-Script-based application: pass a PDF/DOCX CV, get validated structured JSON.
-No server, no frontend, no persistence — everything runs in one command.
+Pass a PDF or DOCX CV to the standalone CLI to get validated, structured JSON.
 
 ```
 CV (PDF/DOCX) → file validation → text extraction → cleaning
@@ -26,6 +25,23 @@ Configuration (`.env`):
 | `MAX_CV_TEXT_CHARS` | `80000` | Hard cap before AI call (no silent truncation) |
 | `AI_TIMEOUT_SECONDS` | `60` | Per-request timeout |
 | `AI_MAX_RETRIES` | `2` | Limited AI retries |
+
+## Profile autofill
+
+The signed-in profile form uses `POST /api/users/cv_parser` with a multipart
+`file` field. It accepts PDF or DOCX files up to 5 MB. Apply the extracted
+suggestions in the form, then save the profile.
+
+Set up the Python environment in this directory before starting the Express
+app. On macOS or Linux:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+Set `AI_API_KEY` in this directory's local `.env` or in the Express process
+environment. The backend sends the extracted CV text to Google Gemini.
 
 ## Usage
 

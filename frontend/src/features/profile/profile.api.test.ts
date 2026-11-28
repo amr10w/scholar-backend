@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { get, post, patch, del } = vi.hoisted(() => ({
+const { get, post, postForm, patch, del } = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
+  postForm: vi.fn(),
   patch: vi.fn(),
   del: vi.fn(),
 }));
@@ -11,7 +12,7 @@ vi.mock("@/src/lib/api-client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/src/lib/api-client")>();
   return {
     ...actual,
-    api: { get, post, patch, delete: del },
+    api: { get, post, postForm, patch, delete: del },
   };
 });
 
@@ -21,6 +22,7 @@ import {
   deleteMyProfile,
   fetchMyProfile,
   normalizeProfile,
+  parseProfileCv,
   updateMyProfile,
 } from "./profile.api";
 import {
@@ -32,6 +34,7 @@ import {
 beforeEach(() => {
   get.mockReset();
   post.mockReset();
+  postForm.mockReset();
   patch.mockReset();
   del.mockReset();
 });
@@ -55,6 +58,36 @@ const SAMPLE_PROFILE = {
 };
 
 describe("profile.api & profile.schema", () => {
+  it("uploads the CV as multipart data and maps supported profile fields", async () => {
+    const file = new File(["CV"], "profile.docx");
+    const { signal } = new AbortController();
+    postForm.mockResolvedValueOnce({ data: { success: true, data: {
+      personal_information: { full_name: "Nadia El Masry", location: { state: "Cairo" } },
+      education: [{ institution: "Cairo University", graduation_year: 2025 }],
+      online_profiles: { github: "https://github.com/nadia", linkedin: "javascript:alert(1)" },
+      skills: [{ name: "Python" }, { name: "python" }, { name: "VLSI" }],
+      internships: [{ position: "Design Intern", company: "Scholar" }],
+    } } });
+
+    const suggestions = await parseProfileCv(file, signal);
+
+    expect(postForm).toHaveBeenCalledWith("/users/cv_parser", expect.any(FormData), {
+      signal,
+      timeout: expect.any(Number),
+    });
+    expect(postForm.mock.calls[0][1].get("file")).toBe(file);
+    expect(Object.fromEntries(suggestions.map(({ field, value }) => [field, value]))).toEqual({
+      firstName: "Nadia",
+      lastName: "El Masry",
+      governorate: "Cairo",
+      university: "Cairo University",
+      graduationYear: "2025",
+      githubUrl: "https://github.com/nadia",
+      skillsText: "Python, VLSI",
+      experience: "Design Intern at Scholar",
+    });
+  });
+
   it("normalizes profile fields and strips unsafe URLs", () => {
     const normalized = normalizeProfile({
       ...SAMPLE_PROFILE,
