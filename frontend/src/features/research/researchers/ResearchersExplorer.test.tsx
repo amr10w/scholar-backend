@@ -56,6 +56,7 @@ import type { AcademicResearcher, ResearcherFacets } from "./researcher.type";
 
 const FACETS: ResearcherFacets = {
   topics: ["NLP", "Robotics", "VLSI"],
+  faculties: ["Engineering", "Science"],
   departments: ["Marine Biology", "Mechatronics", "School of Sciences"],
   universities: [
     "Ain Shams University",
@@ -234,7 +235,9 @@ describe("ResearchersExplorer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Topics" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "NLP" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "VLSI" }));
-    fireEvent.click(screen.getByRole("button", { name: "Research Fields" }));
+    fireEvent.click(screen.getByRole("button", { name: "Faculties" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Engineering" }));
+    fireEvent.click(screen.getByRole("button", { name: "Departments" }));
     fireEvent.click(
       screen.getByRole("checkbox", { name: "School of Sciences" }),
     );
@@ -255,9 +258,9 @@ describe("ResearchersExplorer", () => {
       {
         page: 1,
         limit: 12,
-        firstName: "Sarah",
-        lastName: "El-Ghandour",
+        researcher: "Sarah El-Ghandour",
         topics: ["NLP", "VLSI"],
+        faculties: ["Engineering"],
         departments: ["School of Sciences"],
         universities: ["American University in Cairo"],
       },

@@ -31,6 +31,20 @@ const ResearcherCard = ({ researcher, onViewProfile }: ResearcherCardProps) => {
   } = researcher;
   const [bookmarked, setBookmarked] = useState(researcher.bookmarked ?? false);
 
+  const metricItems = stats
+    ? [
+        ...(typeof stats.publications === "number"
+          ? [{ label: "Pubs", value: formatCompact(stats.publications) }]
+          : []),
+        ...(typeof stats.citations === "number"
+          ? [{ label: "Citations", value: formatCompact(stats.citations) }]
+          : []),
+        ...(typeof stats.hIndex === "number"
+          ? [{ label: "h-index", value: String(stats.hIndex) }]
+          : []),
+      ]
+    : [];
+
   return (
     <CatalogCard
       title={name}
@@ -70,13 +84,9 @@ const ResearcherCard = ({ researcher, onViewProfile }: ResearcherCardProps) => {
           </Badge>
         </div>
       )}
-      {stats && (
+      {metricItems.length > 0 && (
         <ul aria-label="Research metrics" className="flex flex-wrap gap-2">
-          {[
-            { label: "Pubs", value: formatCompact(stats.publications) },
-            { label: "Citations", value: formatCompact(stats.citations) },
-            { label: "h-index", value: String(stats.hIndex) },
-          ].map((stat) => (
+          {metricItems.map((stat) => (
             <li
               key={stat.label}
               className="rounded-full bg-neutral-700 px-2.5 py-0.5 text-xs font-medium text-neutral-50"

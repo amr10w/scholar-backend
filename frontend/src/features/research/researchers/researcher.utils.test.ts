@@ -12,8 +12,10 @@ import {
   hasActiveResearcherFilters,
   hasValue,
   mergeUniqueResearchers,
+  researcherExternalLinks,
   researcherFiltersKey,
   semanticScholarUrl,
+  staffPapersToResearchPapers,
   toResearcherSummary,
   toScholarProfile,
   toTopicList,
@@ -294,5 +296,46 @@ describe("filter and merge helpers", () => {
       [RESEARCHERS[1], RESEARCHERS[2]],
     );
     expect(merged.map((r) => r.id)).toEqual([1, 2, 3]);
+  });
+
+  it("maps UniversityStaff rich metadata, direct googleScholarLink, external links, and local papers", () => {
+    const staff = makeResearcher({
+      name: "Amal Esawi",
+      title: "Professor",
+      institutionName: "AUC",
+      department: "Department of Mechanical Engineering",
+      faculty: "Engineering",
+      citations: 5923,
+      bio: "Professor of Mechanical Engineering.",
+      researchInterests: ["Nanocomposites", "Membranes"],
+      googleScholarLink: "https://scholar.google.com/citations?hl=en&user=eI8pZj8AAAAJ",
+      orcidLink: "https://orcid.org/0000-0001-2345-6789",
+      linkedInLink: "javascript:alert(1)", // rejected by safeExternalUrl
+      researchPapers: [
+        { id: 1, title: "Nanocomposite Study", publicationYear: 2024, journalTitle: "Composites", doi: "10.1000/abc" },
+      ],
+    });
+
+    const summary = toResearcherSummary(staff);
+    expect(summary).toMatchObject({
+      name: "Amal Esawi",
+      position: "Professor, Department of Mechanical Engineering, Engineering",
+      bio: "Professor of Mechanical Engineering.",
+      stats: { citations: 5923 },
+    });
+    expect(googleScholarUrl(staff)).toBe("https://scholar.google.com/citations?hl=en&user=eI8pZj8AAAAJ");
+    expect(researcherExternalLinks(staff)).toEqual([
+      { label: "ORCID", href: "https://orcid.org/0000-0001-2345-6789" },
+    ]);
+    expect(staffPapersToResearchPapers(staff.researchPapers)).toEqual([
+      {
+        id: "local-1",
+        title: "Nanocomposite Study",
+        year: 2024,
+        venue: "Composites",
+        citations: 0,
+        url: "https://doi.org/10.1000%2Fabc",
+      },
+    ]);
   });
 });

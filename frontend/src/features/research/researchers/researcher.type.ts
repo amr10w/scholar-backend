@@ -1,29 +1,76 @@
-/** Row returned by GET /api/researchers and GET /api/researchers/:id */
+/** Local DB research paper attached to a UniversityStaff member on GET /api/researchers/:id */
+export interface StaffResearchPaper {
+  id: number;
+  title: string;
+  subtitle?: string | null;
+  type?: string | null;
+  journalTitle?: string | null;
+  doi?: string | null;
+  url?: string | null;
+  publicationYear?: number | null;
+  publicationMonth?: number | null;
+  publicationDay?: number | null;
+  sourceName?: string | null;
+  putCode?: string | null;
+}
+
+/** Row returned by GET /api/researchers and GET /api/researchers/:id (backed by universityStaff) */
 export interface AcademicResearcher {
   id: number;
+  /** Full name from universityStaff.name */
+  name?: string;
   firstName: string;
   lastName: string;
   institutionName: string | null;
   department: string | null;
   affiliation: string | null;
   mainTopic: string | null;
-  // Json column: the Excel importer stores a "A / B" string, but arrays show up too
+  // Json/array column: universityStaff exposes researchInterests as string[], legacy rows may be "A / B"
   subtopics: unknown;
-  // Numeric → Semantic Scholar author id, otherwise a Google Scholar user id
+  // Numeric → Semantic Scholar author id, otherwise a Google Scholar user id extracted from googleScholarLink
   scholarId: string | null;
   linkedinUrl: string | null;
   createdAt: string;
   updatedAt: string;
+
+  /* ---- Extended UniversityStaff fields ---- */
+  email?: string | null;
+  alternativeEmail?: string | null;
+  title?: string | null;
+  degree?: string | null;
+  universityId?: number;
+  facultyId?: number | null;
+  faculty?: string | null;
+  departmentId?: number | null;
+  researchInterests?: string[];
+  citations?: number | null;
+  bio?: string | null;
+  papersCount?: number;
+  googleScholarLink?: string | null;
+  linkedInLink?: string | null;
+  orcidLink?: string | null;
+  scopusLink?: string | null;
+  researchGateLink?: string | null;
+  academiaLink?: string | null;
+  universityProfileLink?: string | null;
+  cvLink?: string | null;
+  otherUrl?: string | null;
+  researchPapers?: StaffResearchPaper[];
 }
 
 /** Sortable fields supported by GET /api/researchers */
 export type ResearcherSortField =
   | "id"
+  | "name"
+  | "citations"
   | "firstName"
   | "lastName"
   | "mainTopic"
   | "institutionName"
-  | "department";
+  | "university"
+  | "faculty"
+  | "department"
+  | "createdAt";
 
 export type SortOrder = "asc" | "desc";
 
@@ -32,6 +79,7 @@ export interface ResearcherFacets {
   topics: string[];
   departments: string[];
   universities: string[];
+  faculties?: string[];
 }
 
 /** Query params supported by GET /api/researchers. */
@@ -45,21 +93,41 @@ export interface ResearcherQuery extends Partial<ResearcherFacets> {
   lastName?: string;
   mainTopic?: string;
   institutionName?: string;
+  faculty?: string;
   department?: string;
 }
 
-export interface ResearcherFilters extends ResearcherFacets {
+export interface ResearcherFilters {
   search: string;
+  topics: string[];
+  departments: string[];
+  faculties: string[];
+  universities: string[];
 }
 
 /** Payload for POST /api/researchers (auth required) */
 export interface CreateResearcherInput {
-  firstName: string;
-  lastName: string;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string | null;
+  title?: string | null;
+  degree?: string | null;
   institutionName?: string | null;
+  faculty?: string | null;
   mainTopic?: string | null;
+  researchInterests?: string[];
   department?: string | null;
+  citations?: number | null;
+  bio?: string | null;
   scholarId?: string | null;
+  googleScholarLink?: string | null;
+  linkedInLink?: string | null;
+  orcidLink?: string | null;
+  scopusLink?: string | null;
+  researchGateLink?: string | null;
+  universityProfileLink?: string | null;
+  cvLink?: string | null;
 }
 
 /** Partial payload for PATCH /api/researchers/:id (auth required) */
@@ -128,6 +196,9 @@ export interface ResearcherStats {
   hIndex: number;
 }
 
+/** Partial metrics shown on catalog cards when only DB citations/papers are available. */
+export type ResearcherCardStats = Partial<ResearcherStats>;
+
 /** Everything a researcher card can show; optional rows are omitted when absent. */
 export interface ResearcherSummary {
   id: number;
@@ -137,7 +208,7 @@ export interface ResearcherSummary {
   university?: string;
   universityAbbr?: string;
   bio?: string;
-  stats?: ResearcherStats;
+  stats?: ResearcherCardStats;
   tags: string[];
   bookmarked?: boolean;
   /** Retained in the view model, not rendered on cards */
