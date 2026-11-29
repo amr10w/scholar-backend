@@ -1,7 +1,7 @@
 model UniversityStaff {
   id                            Int             @id @default(autoincrement())
   name                          String 
-  email                         String?          @unique   
+  email                         String?
   alternativeEmail              String?
   mobile                        String?
   title                         String?         
@@ -38,6 +38,8 @@ model UniversityStaff {
     @@index([universityId])
     @@index([facultyId])
     @@index([departmentId])
+    @@index([citations])
+    @@index([researchInterests], type: Gin)
     
     @@map("universityStaff")
 
