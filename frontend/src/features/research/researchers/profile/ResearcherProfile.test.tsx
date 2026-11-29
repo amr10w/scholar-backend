@@ -83,6 +83,56 @@ describe("ResearcherProfile header", () => {
     expect(screen.queryByText("Materials Science")).toBeNull();
   });
 
+  it("renders UniversityStaff metadata, external links, DB citations and local papers when Semantic Scholar has no match", async () => {
+    const staffRecord = makeResearcher({
+      id: 77,
+      name: "Amal Esawi",
+      firstName: "Amal",
+      lastName: "Esawi",
+      title: "Professor",
+      institutionName: "AUC",
+      department: "Department of Mechanical Engineering",
+      mainTopic: "Nanocomposites",
+      subtopics: ["Nanocomposites", "Membranes"],
+      researchInterests: ["Nanocomposites", "Membranes"],
+      citations: 5923,
+      bio: "Professor of Mechanical Engineering at AUC.",
+      googleScholarLink: "https://scholar.google.com/citations?hl=en&user=eI8pZj8AAAAJ",
+      orcidLink: "https://orcid.org/0000-0001-2345-6789",
+      scopusLink: "https://www.scopus.com/authid/detail.uri?authorId=999",
+      papersCount: 1,
+      researchPapers: [
+        {
+          id: 501,
+          title: "Carbon Nanotube Reinforced Composites",
+          publicationYear: 2024,
+          journalTitle: "Materials Today",
+          doi: "10.1000/test",
+        },
+      ],
+    });
+
+    renderProfile(null, staffRecord);
+
+    expect(screen.getByText("Professor · Department of Mechanical Engineering")).toBeInTheDocument();
+    expect(screen.getByText("Professor of Mechanical Engineering at AUC.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Google Scholar/ })).toHaveAttribute(
+      "href",
+      "https://scholar.google.com/citations?hl=en&user=eI8pZj8AAAAJ",
+    );
+    expect(screen.getByRole("link", { name: "ORCID" })).toHaveAttribute(
+      "href",
+      "https://orcid.org/0000-0001-2345-6789",
+    );
+    expect(screen.getByRole("link", { name: "Scopus" })).toHaveAttribute(
+      "href",
+      "https://www.scopus.com/authid/detail.uri?authorId=999",
+    );
+
+    expect(await screen.findByText("5,923")).toBeInTheDocument();
+    expect(await screen.findByText("Carbon Nanotube Reinforced Composites")).toBeInTheDocument();
+  });
+
   it("falls back to the Semantic Scholar primary field when the DB has none", async () => {
     renderProfile(makeScholarProfile(), makeResearcher({ mainTopic: null, subtopics: null }));
     expect(await screen.findByText("Materials Science")).toBeInTheDocument();

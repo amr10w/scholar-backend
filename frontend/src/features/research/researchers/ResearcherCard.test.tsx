@@ -83,6 +83,19 @@ describe("ResearcherCard", () => {
     expect(screen.getByRole("button", { pressed: true })).toBeInTheDocument();
   });
 
+  it("renders partial metrics when only DB citations are present", () => {
+    render(
+      <ResearcherCard
+        researcher={{ ...MINIMAL, stats: { citations: 5923 } }}
+        onViewProfile={() => {}}
+      />,
+    );
+    const metrics = screen.getByRole("list", { name: "Research metrics" });
+    expect(within(metrics).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Citations: 5.9k",
+    ]);
+  });
+
   it("calls onViewProfile with the researcher id", async () => {
     const user = userEvent.setup();
     const onViewProfile = vi.fn();

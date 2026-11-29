@@ -32,9 +32,10 @@ import type {
 } from "./researcher.type";
 
 const fields = [
-  { key: "topics", label: "Topics" },
-  { key: "departments", label: "Research Fields" },
-  { key: "universities", label: "Universities" },
+  { key: "topics", label: "Topics", optional: false },
+  { key: "faculties", label: "Faculties", optional: true },
+  { key: "departments", label: "Departments", optional: false },
+  { key: "universities", label: "Universities", optional: false },
 ] as const;
 
 interface ResearcherResults {
@@ -81,15 +82,12 @@ export function useResearcherListing(
   useEffect(() => {
     if (pending || resultKey === key) return;
     const controller = new AbortController();
-    const [firstName, ...lastName] = applied.search.trim().split(/\s+/);
-    const names = lastName.length
-      ? { firstName, lastName: lastName.join(" ") }
-      : { researcher: firstName };
 
     fetchResearchers(
       {
-        ...names,
+        researcher: applied.search.trim(),
         topics: applied.topics,
+        faculties: applied.faculties,
         departments: applied.departments,
         universities: applied.universities,
         page,
@@ -184,15 +182,17 @@ export default function ResearcherListing({
             load={fetchResearcherFacets}
           >
             {(facets) =>
-              fields.map(({ key, label }) => (
-                <SearchableFacet
-                  key={key}
-                  label={label}
-                  options={textFacetOptions(facets[key])}
-                  selected={filters[key]}
-                  onChange={(values) => update({ ...filters, [key]: values })}
-                />
-              ))
+              fields
+                .filter(({ key, optional }) => !optional || (facets[key]?.length ?? 0) > 0)
+                .map(({ key, label }) => (
+                  <SearchableFacet
+                    key={key}
+                    label={label}
+                    options={textFacetOptions(facets[key] ?? [])}
+                    selected={filters[key]}
+                    onChange={(values) => update({ ...filters, [key]: values })}
+                  />
+                ))
             }
           </CatalogFacetLoader>
           {hasActiveResearcherFilters(filters) && (
@@ -261,7 +261,7 @@ export default function ResearcherListing({
               : "Find What You're Looking For"}
           </h3>
           <p className="text-neutral-100">
-            Search by name, topic, research field or university.
+            Search by name, topic, faculty, department, or university.
           </p>
         </div>
       )}

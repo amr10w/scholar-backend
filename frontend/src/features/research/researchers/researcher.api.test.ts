@@ -131,6 +131,60 @@ describe("fetchResearchers", () => {
     expect(res.pagination).toEqual({ total: 1, page: 1, limit: 12, totalPages: 1 });
   });
 
+  it("preserves extended UniversityStaff fields and faculties filter params", async () => {
+    expect(
+      buildResearcherParams({
+        faculties: ["Engineering"],
+        sortBy: "citations",
+        sortOrder: "desc",
+      }),
+    ).toEqual({
+      page: 1,
+      limit: 12,
+      faculties: ["Engineering"],
+      sortBy: "citations",
+      sortOrder: "desc",
+    });
+
+    get.mockResolvedValue({
+      data: {
+        success: true,
+        data: [
+          {
+            id: 42,
+            name: "Ahmed Abdel Meguid",
+            firstName: "Ahmed",
+            lastName: "Abdel Meguid",
+            title: "Professor",
+            institutionName: "AUC",
+            faculty: "Engineering",
+            department: "Department of Accounting",
+            citations: 677,
+            bio: "Accounting faculty",
+            researchInterests: ["Accounting", "Auditing"],
+            googleScholarLink: "https://scholar.google.com/citations?user=XhbyPNEAAAAJ",
+            orcidLink: "https://orcid.org/0009-0001-7235-4591",
+            papersCount: 3,
+          },
+        ],
+      },
+    });
+
+    const res = await fetchResearchers({ page: 1 });
+    expect(res.data[0]).toMatchObject({
+      id: 42,
+      name: "Ahmed Abdel Meguid",
+      title: "Professor",
+      faculty: "Engineering",
+      citations: 677,
+      bio: "Accounting faculty",
+      researchInterests: ["Accounting", "Auditing"],
+      googleScholarLink: "https://scholar.google.com/citations?user=XhbyPNEAAAAJ",
+      orcidLink: "https://orcid.org/0009-0001-7235-4591",
+      papersCount: 3,
+    });
+  });
+
   it("propagates aborted requests without wrapping them", async () => {
     const cancelErr = new axios.CanceledError("aborted");
     get.mockRejectedValue(cancelErr);

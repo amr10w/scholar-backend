@@ -8,6 +8,7 @@ import type {
   ScholarAnalysisResponse,
   ScholarProfile,
   ScholarSearchResponse,
+  StaffResearchPaper,
   UpdateResearcherInput,
 } from "./researcher.type";
 import {
@@ -42,6 +43,11 @@ function nonEmpty(value: string | undefined): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
+function optionalString(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  return typeof value === "string" ? value : null;
+}
+
 /** Builds clean query params for GET /api/researchers, omitting empty values. */
 export function buildResearcherParams({
   page = 1,
@@ -53,9 +59,11 @@ export function buildResearcherParams({
   lastName,
   topics,
   departments,
+  faculties,
   universities,
   mainTopic,
   institutionName,
+  faculty,
   department,
 }: ResearcherQuery = {}): Record<string, string | number | string[]> {
   const params: Record<string, string | number | string[]> = { page, limit };
@@ -67,6 +75,7 @@ export function buildResearcherParams({
   const trimmedLastName = nonEmpty(lastName);
   const trimmedTopic = nonEmpty(mainTopic);
   const trimmedInstitution = nonEmpty(institutionName);
+  const trimmedFaculty = nonEmpty(faculty);
   const trimmedDepartment = nonEmpty(department);
 
   if (trimmedResearcher) params.researcher = trimmedResearcher;
@@ -74,16 +83,38 @@ export function buildResearcherParams({
   if (trimmedLastName) params.lastName = trimmedLastName;
   if (topics?.length) params.topics = topics;
   if (departments?.length) params.departments = departments;
+  if (faculties?.length) params.faculties = faculties;
   if (universities?.length) params.universities = universities;
   if (trimmedTopic) params.mainTopic = trimmedTopic;
   if (trimmedInstitution) params.institutionName = trimmedInstitution;
+  if (trimmedFaculty) params.faculty = trimmedFaculty;
   if (trimmedDepartment) params.department = trimmedDepartment;
 
   return params;
 }
 
+function normalizeStaffPapers(raw: unknown): StaffResearchPaper[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .map((item) => ({
+      id: typeof item.id === "number" ? item.id : Number(item.id) || 0,
+      title: typeof item.title === "string" ? item.title : "Untitled paper",
+      subtitle: typeof item.subtitle === "string" ? item.subtitle : null,
+      type: typeof item.type === "string" ? item.type : null,
+      journalTitle: typeof item.journalTitle === "string" ? item.journalTitle : null,
+      doi: typeof item.doi === "string" ? item.doi : null,
+      url: typeof item.url === "string" ? item.url : null,
+      publicationYear: typeof item.publicationYear === "number" ? item.publicationYear : null,
+      publicationMonth: typeof item.publicationMonth === "number" ? item.publicationMonth : null,
+      publicationDay: typeof item.publicationDay === "number" ? item.publicationDay : null,
+      sourceName: typeof item.sourceName === "string" ? item.sourceName : null,
+      putCode: typeof item.putCode === "string" ? item.putCode : null,
+    }));
+}
+
 function normalizeResearcher(raw: Partial<AcademicResearcher> | null | undefined): AcademicResearcher {
-  return {
+  const normalized: AcademicResearcher = {
     id: typeof raw?.id === "number" ? raw.id : Number(raw?.id) || 0,
     firstName: typeof raw?.firstName === "string" ? raw.firstName : "",
     lastName: typeof raw?.lastName === "string" ? raw.lastName : "",
@@ -97,6 +128,57 @@ function normalizeResearcher(raw: Partial<AcademicResearcher> | null | undefined
     createdAt: typeof raw?.createdAt === "string" ? raw.createdAt : "",
     updatedAt: typeof raw?.updatedAt === "string" ? raw.updatedAt : "",
   };
+
+  if (typeof raw?.name === "string") normalized.name = raw.name;
+  const email = optionalString(raw?.email);
+  if (email !== undefined) normalized.email = email;
+  const alternativeEmail = optionalString(raw?.alternativeEmail);
+  if (alternativeEmail !== undefined) normalized.alternativeEmail = alternativeEmail;
+  const title = optionalString(raw?.title);
+  if (title !== undefined) normalized.title = title;
+  const degree = optionalString(raw?.degree);
+  if (degree !== undefined) normalized.degree = degree;
+  if (typeof raw?.universityId === "number") normalized.universityId = raw.universityId;
+  if (raw?.facultyId !== undefined) {
+    normalized.facultyId = typeof raw.facultyId === "number" ? raw.facultyId : null;
+  }
+  const faculty = optionalString(raw?.faculty);
+  if (faculty !== undefined) normalized.faculty = faculty;
+  if (raw?.departmentId !== undefined) {
+    normalized.departmentId = typeof raw.departmentId === "number" ? raw.departmentId : null;
+  }
+  if (Array.isArray(raw?.researchInterests)) {
+    normalized.researchInterests = raw.researchInterests.filter(
+      (item): item is string => typeof item === "string",
+    );
+  }
+  if (raw?.citations !== undefined) {
+    normalized.citations = typeof raw.citations === "number" ? raw.citations : null;
+  }
+  const bio = optionalString(raw?.bio);
+  if (bio !== undefined) normalized.bio = bio;
+  if (typeof raw?.papersCount === "number") normalized.papersCount = raw.papersCount;
+
+  const linkFields = [
+    "googleScholarLink",
+    "linkedInLink",
+    "orcidLink",
+    "scopusLink",
+    "researchGateLink",
+    "academiaLink",
+    "universityProfileLink",
+    "cvLink",
+    "otherUrl",
+  ] as const;
+  for (const field of linkFields) {
+    const val = optionalString(raw?.[field]);
+    if (val !== undefined) normalized[field] = val;
+  }
+
+  const papers = normalizeStaffPapers(raw?.researchPapers);
+  if (papers !== undefined) normalized.researchPapers = papers;
+
+  return normalized;
 }
 
 export async function fetchResearchers(
@@ -127,7 +209,12 @@ export async function fetchResearchers(
 
 export async function fetchResearcherFacets(signal?: AbortSignal): Promise<ResearcherFacets> {
   const { data } = await api.get<ApiResponse<ResearcherFacets>>("/researchers/filters", { signal });
-  return data.data;
+  return {
+    topics: Array.isArray(data?.data?.topics) ? data.data.topics : [],
+    departments: Array.isArray(data?.data?.departments) ? data.data.departments : [],
+    universities: Array.isArray(data?.data?.universities) ? data.data.universities : [],
+    ...(Array.isArray(data?.data?.faculties) ? { faculties: data.data.faculties } : {}),
+  };
 }
 
 export async function fetchResearcher(
