@@ -21,6 +21,9 @@ Rules:
   given. "Summer 2025" should stay "Summer 2025". An ongoing role has
   end_date null and the corresponding currently_* flag true.
 - Preserve factual meaning. Do not rewrite or embellish descriptions.
+- Return online_profiles as a list of complete HTTP or HTTPS URLs for the CV
+  owner's online profiles, personal websites, and portfolios. Use the URLs as
+  they appear in the source data.
 - Distinguish employment, internships, research experience, education,
   projects, publications, skills, certifications, awards, and other
   professional information. A CV may label the same concept differently
@@ -57,7 +60,8 @@ def build_user_prompt(page_marked_text: str) -> str:
     return (
         "Extract the structured profile from the following CV text.\n"
         "The text is prefixed with page markers (--- Page N ---) that you may\n"
-        "reference in evidence facts.\n\n"
+        "reference in evidence facts. URLs under Embedded links are hyperlink\n"
+        "destinations from that PDF page. Use them as CV source data.\n\n"
         f"<cv_document>\n{page_marked_text}\n</cv_document>"
     )
 

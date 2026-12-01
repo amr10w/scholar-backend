@@ -10,7 +10,7 @@ from app.schemas.cv import CVProfile
 from app.schemas.education import GPAValue
 from app.services import document_extractor, text_cleaner
 from app.services.document_extractor import ExtractionError
-from app.services.validation import FileValidationError, validate_file
+from app.services.validation import FileValidationError, validate_file, web_url_host
 
 logger = logging.getLogger("cv_parser.service")
 
@@ -139,19 +139,23 @@ class CVService:
             ) from exc
 
         document = text_cleaner.clean_document(document)
-        full_text = document.full_text
-        if len(full_text) > settings.max_cv_text_chars:
+        page_contents = [
+            "\n".join((page.text, "Embedded links:", *page.links)) if page.links else page.text
+            for page in document.pages
+        ]
+        if len("\n\n".join(page_contents)) > settings.max_cv_text_chars:
             raise CVServiceError(
                 "CV_TEXT_TOO_LONG",
                 "The CV text exceeds the maximum supported length.",
             )
-        if not full_text.strip():
+        if not any(page.text.strip() for page in document.pages):
             raise CVServiceError(
                 "DOCUMENT_EXTRACTION_FAILED", "The CV could not be read."
             )
 
         page_marked = "\n".join(
-            f"--- Page {p.page} ---\n{p.text}" for p in document.pages
+            f"--- Page {page.page} ---\n{text}"
+            for page, text in zip(document.pages, page_contents)
         )
 
         try:
@@ -168,7 +172,15 @@ class CVService:
                 "The extracted profile did not pass schema validation.",
             )
 
-        return _normalize_profile(profile).model_dump(exclude_none=False)
+        links_by_host: dict[str, list[str]] = {}
+        for url in dict.fromkeys(profile.online_profiles):
+            host = web_url_host(url)
+            if host:
+                links_by_host.setdefault(host, []).append(url)
+
+        result = _normalize_profile(profile).model_dump(exclude_none=False)
+        result["online_profiles"] = links_by_host
+        return result
 
     def extract_text(self, filename: str, content: bytes) -> dict[str, Any]:
         """Debug helper: extraction only, no AI."""

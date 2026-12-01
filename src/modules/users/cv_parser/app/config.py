@@ -6,7 +6,7 @@ class Settings(BaseSettings):
 
     # Gemini AI provider
     ai_api_key: str = ""
-    ai_model: str = "gemini-3.6-flash"
+    ai_model: str = "gemini-3.5-flash-lite"
 
     # Limits
     max_cv_size_mb: int = 10

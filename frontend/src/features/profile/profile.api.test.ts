@@ -58,13 +58,21 @@ const SAMPLE_PROFILE = {
 };
 
 describe("profile.api & profile.schema", () => {
-  it("uploads the CV as multipart data and maps supported profile fields", async () => {
+  it("uploads the CV as multipart data and autofills education from the final entry", async () => {
     const file = new File(["CV"], "profile.docx");
     const { signal } = new AbortController();
     postForm.mockResolvedValueOnce({ data: { success: true, data: {
       personal_information: { full_name: "Nadia El Masry", location: { state: "Cairo" } },
-      education: [{ institution: "Cairo University", graduation_year: 2025 }],
-      online_profiles: { github: "https://github.com/nadia", linkedin: "javascript:alert(1)" },
+      education: [
+        { institution: "Alexandria University", faculty: "Science", graduation_year: 2022 },
+        { institution: "Cairo University", department: "Electronics", graduation_year: 2025 },
+      ],
+      online_profiles: {
+        "github.com": ["https://github.com/nadia", "https://github.com/another"],
+        "linkedin.com": ["https://www.linkedin.com/in/nadia"],
+        "scholar.google.com": ["https://scholar.google.com/citations?user=example"],
+        "github.com.example.com": ["https://github.com.example.com/another"],
+      },
       skills: [{ name: "Python" }, { name: "python" }, { name: "VLSI" }],
       internships: [{ position: "Design Intern", company: "Scholar" }],
     } } });
@@ -81,8 +89,11 @@ describe("profile.api & profile.schema", () => {
       lastName: "El Masry",
       governorate: "Cairo",
       university: "Cairo University",
+      department: "Electronics",
       graduationYear: "2025",
+      linkedinUrl: "https://www.linkedin.com/in/nadia",
       githubUrl: "https://github.com/nadia",
+      scholarUrl: "https://scholar.google.com/citations?user=example",
       skillsText: "Python, VLSI",
       experience: "Design Intern at Scholar",
     });

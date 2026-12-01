@@ -3,6 +3,7 @@
 import io
 import zipfile
 from typing import Optional
+from urllib.parse import urlsplit
 
 from app.config import settings
 
@@ -14,6 +15,19 @@ class FileValidationError(Exception):
         self.code = code
         self.message = message
         super().__init__(message)
+
+
+def web_url_host(url: str) -> Optional[str]:
+    if any(char.isspace() or not char.isprintable() or char in "<>\\" for char in url):
+        return None
+    try:
+        parsed = urlsplit(url)
+        host = parsed.hostname
+    except ValueError:
+        return None
+    if parsed.scheme not in {"http", "https"} or not host or parsed.username is not None:
+        return None
+    return host.rstrip(".").removeprefix("www.") or None
 
 
 def _extension(filename: Optional[str]) -> str:

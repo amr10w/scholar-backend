@@ -1,6 +1,7 @@
 """Conservative text cleaning: remove obvious extraction noise, keep meaning."""
 
 import re
+from dataclasses import replace
 from typing import List
 
 from app.services.document_extractor import ExtractedDocument, Page
@@ -47,7 +48,7 @@ def clean_document(document: ExtractedDocument) -> ExtractedDocument:
                 if re.sub(r"\s+", " ", line.strip().lower()) not in repeated
             ]
             text = "\n".join(kept)
-        cleaned_pages.append(Page(page=page.page, text=_clean_page_text(text)))
+        cleaned_pages.append(replace(page, text=_clean_page_text(text)))
     return ExtractedDocument(
         filename=document.filename,
         file_type=document.file_type,

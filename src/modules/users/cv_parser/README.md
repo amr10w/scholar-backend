@@ -20,7 +20,7 @@ Configuration (`.env`):
 | Variable | Default | Purpose |
 |---|---|---|
 | `AI_API_KEY` | — | Google Gemini API key |
-| `AI_MODEL` | `gemini-3.6-flash` | Gemini model name |
+| `AI_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
 | `MAX_CV_SIZE_MB` | `10` | File size limit |
 | `MAX_CV_TEXT_CHARS` | `80000` | Hard cap before AI call (no silent truncation) |
 | `AI_TIMEOUT_SECONDS` | `60` | Per-request timeout |
@@ -29,8 +29,8 @@ Configuration (`.env`):
 ## Profile autofill
 
 The signed-in profile form uses `POST /api/users/cv_parser` with a multipart
-`file` field. It accepts PDF or DOCX files up to 5 MB. Apply the extracted
-suggestions in the form, then save the profile.
+`file` field. It accepts PDF or DOCX files up to 5 MB. The form fills in
+extracted details automatically. Review and edit them before saving.
 
 Set up the Python environment in this directory before starting the Express
 app. On macOS or Linux:
@@ -41,7 +41,8 @@ python3 -m venv .venv
 ```
 
 Set `AI_API_KEY` in this directory's local `.env` or in the Express process
-environment. The backend sends the extracted CV text to Google Gemini.
+environment. The backend sends extracted CV text and embedded PDF web links to
+Google Gemini.
 
 ## Usage
 
@@ -63,6 +64,16 @@ Success output:
 
 ```json
 { "success": true, "data": { "personal_information": {...}, "education": [...], ... } }
+```
+
+`data.online_profiles` groups URLs by hostname. Hostnames are lowercase and
+have their leading `www.` removed.
+
+```json
+{
+  "linkedin.com": ["https://www.linkedin.com/in/example"],
+  "github.com": ["https://github.com/example"]
+}
 ```
 
 Failures print `{"success": false, "error": {"code", "message"}}` and exit with

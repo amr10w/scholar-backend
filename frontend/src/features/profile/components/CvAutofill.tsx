@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, FileText, Loader2, Upload } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileText, Loader2, Upload } from "lucide-react";
 import Button from "@/src/components/ui/Button/Button";
 import { ApiError } from "@/src/lib/api-client";
 import { MAX_CV_SIZE, type CvSuggestion } from "../cv-autofill";
@@ -10,74 +10,65 @@ import type { ProfileFormValues } from "../profile.type";
 
 interface CvAutofillProps {
   values: ProfileFormValues;
-  onApply: (changes: Partial<ProfileFormValues>) => void;
+  onApply: (suggestions: CvSuggestion[], valuesAtUpload: ProfileFormValues) => void;
+  isReading: boolean;
+  onReadingChange: (isReading: boolean) => void;
   disabled: boolean;
 }
 
-export default function CvAutofill({ values, onApply, disabled }: CvAutofillProps) {
+export default function CvAutofill({
+  values,
+  onApply,
+  isReading,
+  onReadingChange,
+  disabled,
+}: CvAutofillProps) {
   const headingId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [isReading, setIsReading] = useState(false);
-  const [suggestions, setSuggestions] = useState<CvSuggestion[] | null>(null);
-  const [selection, setSelection] = useState<Partial<Record<CvSuggestion["field"], boolean>>>({});
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<"parsed" | "empty" | null>(null);
 
   useEffect(() => () => request.current?.abort(), []);
 
-  const changes = suggestions?.filter(({ field, value }) => values[field].trim() !== value) ?? [];
-  const isSelected = (field: CvSuggestion["field"]) => selection[field] ?? !values[field].trim();
-  const selected = changes.filter(({ field }) => isSelected(field));
-
-  const pickFile = (next: File) => {
-    setSuggestions(null);
-    setSelection({});
+  const readFile = async (next: File) => {
+    if (request.current || disabled) return;
     setStatus(null);
     setError(null);
-    setFile(null);
 
     if (!/\.(pdf|docx)$/i.test(next.name)) {
+      setFile(null);
       setError("Choose a PDF or DOCX file.");
       return;
     }
     if (next.size === 0 || next.size > MAX_CV_SIZE) {
+      setFile(null);
       setError(next.size === 0 ? "This file is empty. Choose another CV." : "Choose a CV that is 5 MB or smaller.");
       return;
     }
     setFile(next);
-  };
 
-  const readFile = async () => {
-    if (!file || request.current || disabled) return;
     const controller = new AbortController();
     request.current = controller;
-    setIsReading(true);
-    setError(null);
-    setStatus(null);
-    setSuggestions(null);
-    setSelection({});
+    onReadingChange(true);
     try {
-      const parsed = await parseProfileCv(file, controller.signal);
-      if (!controller.signal.aborted) setSuggestions(parsed);
+      const suggestions = await parseProfileCv(next, controller.signal);
+      if (controller.signal.aborted) return;
+      if (suggestions.length === 0) {
+        setStatus("empty");
+        return;
+      }
+      onApply(suggestions, values);
+      setStatus("parsed");
     } catch (cause) {
       if (!controller.signal.aborted) {
         setError(cause instanceof ApiError ? cause.message : "Couldn't read this CV. Please try again.");
       }
     } finally {
       request.current = null;
-      if (!controller.signal.aborted) setIsReading(false);
+      if (!controller.signal.aborted) onReadingChange(false);
     }
-  };
-
-  const apply = () => {
-    const updates = Object.fromEntries(selected.map(({ field, value }) => [field, value]));
-    onApply(updates);
-    setSuggestions(null);
-    setSelection({});
-    setFile(null);
-    setStatus("Applied " + selected.length + (selected.length === 1 ? " field." : " fields.") + " Review your profile before saving.");
   };
 
   return (
@@ -95,7 +86,7 @@ export default function CvAutofill({ values, onApply, disabled }: CvAutofillProp
               Autofill from a CV
             </h3>
             <p className="text-sm text-neutral-200">
-              Import a PDF or DOCX up to 5 MB. Your CV text is sent to Google Gemini to extract suggestions.
+              Upload a PDF or DOCX up to 5 MB. Google Gemini uses the CV text and embedded PDF links to fill in your profile.
             </p>
           </div>
         </div>
@@ -109,7 +100,7 @@ export default function CvAutofill({ values, onApply, disabled }: CvAutofillProp
           onChange={({ currentTarget }) => {
             const next = currentTarget.files?.[0];
             currentTarget.value = "";
-            if (next) pickFile(next);
+            if (next) void readFile(next);
           }}
         />
         <Button
@@ -122,7 +113,7 @@ export default function CvAutofill({ values, onApply, disabled }: CvAutofillProp
           disabled={disabled || isReading}
           onClick={() => fileInput.current?.click()}
         >
-          {file ? "Change CV" : "Choose CV"}
+          {file ? "Upload another CV" : "Upload CV"}
         </Button>
       </div>
 
@@ -131,17 +122,19 @@ export default function CvAutofill({ values, onApply, disabled }: CvAutofillProp
           <span className="min-w-0 flex-1 truncate text-sm text-neutral-100" title={file.name}>
             {file.name}
           </span>
-          {suggestions === null && (
+          {isReading && (
+            <Loader2 aria-hidden="true" className="size-4 shrink-0 text-accent-200 motion-safe:animate-spin" />
+          )}
+          {error && (
             <Button
               type="button"
               intent="accent"
               size="sm"
               className="min-h-10 rounded-lg"
               disabled={disabled || isReading}
-              onClick={() => void readFile()}
-              iconLeft={isReading ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : undefined}
+              onClick={() => void readFile(file)}
             >
-              {isReading ? "Reading CV…" : "Extract details"}
+              Retry upload
             </Button>
           )}
         </div>
@@ -153,57 +146,26 @@ export default function CvAutofill({ values, onApply, disabled }: CvAutofillProp
           {error}
         </p>
       )}
-      {(isReading || status || (suggestions && changes.length === 0)) && (
-        <p role="status" className="text-sm text-accent-200">
-          {isReading ? "Looking for profile details in your CV." : status ?? (
-            suggestions?.length ? "Your profile already includes the extracted details." : "No matching profile details were found."
+      {(isReading || status) && (
+        <div role="status">
+          {status === "parsed" ? (
+            <div className="space-y-1 rounded-xl border border-accent-400/45 bg-accent-700/20 px-4 py-3">
+              <p className="flex items-center gap-2 text-sm font-semibold text-accent-100">
+                <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-accent-300" />
+                CV parsed
+              </p>
+              <p className="pl-7 text-sm text-neutral-200">
+                Review the details below and make any edits before saving.
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-accent-200">
+              {isReading
+                ? "Reading your CV…"
+                : "No matching profile details were found. You can fill in the fields below."}
+            </p>
           )}
-        </p>
-      )}
-
-      {changes.length > 0 && (
-        <fieldset className="space-y-3" disabled={disabled}>
-          <legend className="text-sm font-semibold text-neutral-50">Review extracted details</legend>
-          <p className="text-sm text-neutral-200">
-            Empty fields are selected. Select another field to replace its current value.
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {changes.map(({ field, label, value }) => (
-              <label
-                key={field}
-                className="flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border border-neutral-600/60 bg-surface/70 p-3"
-              >
-                <input
-                  type="checkbox"
-                  className="mt-1 size-4 shrink-0 accent-accent-400"
-                  checked={isSelected(field)}
-                  onChange={(event) => setSelection({ ...selection, [field]: event.currentTarget.checked })}
-                  aria-label={label}
-                  aria-describedby={headingId + "-" + field + "-details"}
-                />
-                <span id={headingId + "-" + field + "-details"} className="min-w-0 space-y-1 text-sm">
-                  <span className="block font-semibold text-neutral-50">{label}</span>
-                  <span className="block max-h-32 overflow-auto wrap-break-word whitespace-pre-line text-neutral-100">{value}</span>
-                  {values[field].trim() && (
-                    <span className="block max-h-20 overflow-auto wrap-break-word whitespace-pre-line text-xs text-neutral-200">
-                      Current value: {values[field]}
-                    </span>
-                  )}
-                </span>
-              </label>
-            ))}
-          </div>
-          <Button
-            type="button"
-            intent="accent"
-            size="sm"
-            className="min-h-10 rounded-xl"
-            disabled={disabled || selected.length === 0}
-            onClick={apply}
-          >
-            Apply selected details
-          </Button>
-        </fieldset>
+        </div>
       )}
     </section>
   );

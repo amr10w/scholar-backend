@@ -10,7 +10,7 @@ def test_empty_profile_valid():
     assert profile.education == []
     assert profile.skills == []
     assert profile.personal_information.full_name is None
-    assert profile.online_profiles.github is None
+    assert profile.online_profiles == []
 
 
 def test_full_sample_profile_valid():
