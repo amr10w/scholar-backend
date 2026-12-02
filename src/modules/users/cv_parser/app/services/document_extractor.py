@@ -5,7 +5,11 @@ from dataclasses import dataclass, field
 from typing import List
 
 import docx
-from pypdf import PdfReader
+from pypdf import PageObject, PdfReader
+from pypdf.errors import PyPdfError
+from pypdf.generic import ArrayObject, DictionaryObject
+
+from app.services.validation import web_url_host
 
 
 class ExtractionError(Exception):
@@ -16,6 +20,7 @@ class ExtractionError(Exception):
 class Page:
     page: int
     text: str
+    links: tuple[str, ...] = ()
 
 
 @dataclass
@@ -29,11 +34,42 @@ class ExtractedDocument:
         return "\n\n".join(p.text for p in self.pages)
 
 
+def _pdf_links(page: PageObject) -> tuple[str, ...]:
+    try:
+        annotations = page.annotations
+    except PyPdfError:
+        return ()
+    if not isinstance(annotations, ArrayObject):
+        return ()
+
+    links: dict[str, None] = {}
+    for reference in annotations:
+        try:
+            annotation = reference.get_object()
+            if (
+                not isinstance(annotation, DictionaryObject)
+                or annotation.get("/Subtype") != "/Link"
+            ):
+                continue
+            action = annotation.get("/A")
+            if action is None:
+                continue
+            action = action.get_object()
+            if not isinstance(action, DictionaryObject) or action.get("/S") != "/URI":
+                continue
+            target = action["/URI"] if "/URI" in action else None
+            if isinstance(target, str) and web_url_host(target):
+                links[target] = None
+        except (PyPdfError, ValueError):
+            continue
+    return tuple(links)
+
+
 def extract_pdf(content: bytes, filename: str) -> ExtractedDocument:
     try:
         reader = PdfReader(io.BytesIO(content))
         pages = [
-            Page(page=i + 1, text=(page.extract_text() or ""))
+            Page(page=i + 1, text=(page.extract_text() or ""), links=_pdf_links(page))
             for i, page in enumerate(reader.pages)
         ]
     except ExtractionError:

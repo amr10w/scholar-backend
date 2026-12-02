@@ -1,71 +1,70 @@
-import { execFile } from 'child_process';
-import util from 'util';
-import fs from 'fs/promises';
-import path from 'path';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import { execFile } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { promisify } from "node:util";
 
-// Re-create __filename and __dirname in ES Modules
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const execFilePromise = util.promisify(execFile);
+const runFile = promisify(execFile);
+// Resolve from the app root so the Python files are available to both dev and dist builds.
+const parserDirectory = path.resolve("src/modules/users/cv_parser");
+const python = process.platform === "win32"
+	? path.join(parserDirectory, ".venv", "Scripts", "python.exe")
+	: path.join(parserDirectory, ".venv", "bin", "python");
 
-// Define the path to the folder where your Python code actually lives
+const parserErrors: Record<string, { status: number; message: string }> = {
+	UNSUPPORTED_FILE_TYPE: { status: 422, message: "Choose a PDF or DOCX CV." },
+	EMPTY_FILE: { status: 422, message: "The CV file is empty." },
+	FILE_TOO_LARGE: { status: 422, message: "The CV exceeds the parser's file size limit." },
+	CORRUPTED_FILE: { status: 422, message: "The CV appears to be damaged. Try another copy." },
+	DOCUMENT_EXTRACTION_FAILED: { status: 422, message: "No readable text was found. Try a text-based PDF or DOCX." },
+	CV_TEXT_TOO_LONG: { status: 422, message: "This CV has too much text. Try a shorter version." },
+	AI_NOT_CONFIGURED: { status: 503, message: "CV autofill is unavailable. You can fill in your profile manually." },
+	CV_PARSE_TIMEOUT: { status: 504, message: "Reading the CV took too long. Try again or choose a shorter CV." },
+	CV_PARSE_FAILED: { status: 502, message: "We couldn't read details from this CV. Try again or fill in your profile manually." },
+};
 
-const usersService = {
-    async ParseCv(buffer: Buffer,name: string){
-        const tempDir = path.join(__dirname, 'temp');
-        
-        // 2. Generate file name and full path inside the temp folder
-        const safeName = path.basename(name);
-        const tempFileName = `temp_${crypto.randomBytes(6).toString('hex')}_${safeName}`;
-        const tempFilePath = path.join(tempDir, tempFileName);
-        const pythonProjectDir = path.join(__dirname, 'cv_parser');
-        const pythonExecutable = process.platform === 'win32' ? path.join('.venv', 'Scripts', 'python') : path.join('.venv', 'bin', 'python');
-
-        try {
-            // 1. Define the 'temp' directory path
-            
-            // 3. Ensure the 'temp' directory exists (creates it if missing)
-            await fs.mkdir(tempDir, { recursive: true });
-
-            // 4. Write the buffer to the 'temp' folder
-            await fs.writeFile(tempFilePath, buffer);
-            
-            // 5. Execute the CLI pointing to the file inside the temp folder
-            const { stdout } = await execFilePromise(
-                pythonExecutable, 
-                ["parse_cv.py", tempFilePath], 
-                {
-                    cwd: pythonProjectDir, // Python will now run inside this folder
-                    env: { ...process.env },
-                    // timeout:10000
-                }
-            );            
-                
-            try {
-                return JSON.parse(stdout);
-            } catch {
-                return {
-                    success: false,
-                    message: "Invalid JSON output"
-                };
-            }
-
-        } catch (err) {
-            
-            console.error('Process Error:', err.stderr || err.message);
-            return {
-                    success: false,
-                    message: "error Happend"
-                };
-        }finally{
-            // 7. Delete the temporary file from the temp folder when done
-            await fs.unlink(tempFilePath).catch((err: Error) => {
-                console.error(`Cleanup warning: Could not delete ${tempFilePath}`, err.message);
-            });
-        }
-    }
+function parseFailure(code: unknown) {
+	const known = typeof code === "string" && Object.hasOwn(parserErrors, code) ? code : "CV_PARSE_FAILED";
+	return { success: false as const, code: known, ...parserErrors[known]! };
 }
 
-export default usersService;
+function decodeOutput(stdout: string) {
+	try {
+		const output = JSON.parse(stdout);
+		if (output?.success === true && output.data && typeof output.data === "object" && !Array.isArray(output.data)) {
+			return { success: true as const, data: output.data as Record<string, unknown> };
+		}
+		return parseFailure(output?.error?.code);
+	} catch {
+		return parseFailure("CV_PARSE_FAILED");
+	}
+}
+
+export async function parseCv(buffer: Buffer, name: string) {
+	const tempDirectory = await mkdtemp(path.join(tmpdir(), "scholar-cv-"));
+	try {
+		const cv = path.join(tempDirectory, "cv" + path.extname(name).toLowerCase());
+		await writeFile(cv, buffer, { mode: 0o600 });
+
+		const { stdout } = await runFile(python, ["parse_cv.py", cv], {
+			cwd: parserDirectory,
+			// The frontend's API proxy times out after 30 seconds.
+			timeout: 25_000,
+			killSignal: "SIGKILL",
+			maxBuffer: 2 * 1024 * 1024,
+		});
+		return decodeOutput(stdout);
+	} catch (cause) {
+		const error = cause as NodeJS.ErrnoException & { killed?: boolean; stdout?: string };
+		if (error.killed) return parseFailure("CV_PARSE_TIMEOUT");
+		if (error.code === "ENOENT") return parseFailure("AI_NOT_CONFIGURED");
+		// The CLI prints structured failures to stdout before exiting with code 1.
+		return typeof error.stdout === "string"
+			? decodeOutput(error.stdout)
+			: parseFailure("CV_PARSE_FAILED");
+	} finally {
+		await rm(tempDirectory, { recursive: true, force: true }).catch(() => {
+			console.error("Could not remove temporary CV files");
+		});
+	}
+}
