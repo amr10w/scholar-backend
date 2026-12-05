@@ -12,7 +12,7 @@ const cards = [
     description:
       "Explore jobs and internships across chip design, verification, embedded systems, and research.",
     icon: <CompanyIcon />,
-    intent: "primary",
+    intent: "primary" as const,
     cardAction: "Explore jobs",
     href: "/jobs",
   },
@@ -22,7 +22,7 @@ const cards = [
     description:
       "Meet the companies and technologies that connect chip architecture to finished products.",
     icon: <CompanyIcon />,
-    intent: "accent",
+    intent: "accent" as const,
     cardAction: "Explore the industry",
     href: "/semiconductor-chain",
   },
@@ -30,24 +30,25 @@ const cards = [
 
 const Industry = () => {
   return (
-    <div className="mx-auto flex flex-col w-full lg:w-316.25 px-5 py-6 lg:items-start lg:pt-25 lg:pb-13.5 gap-2.5 overflow-hidden">
-      <div className="flex flex-col gap-2.5 max-w-316.25">
-        <p className="font-main font-normal text-primary-200 text-h2-sm lg:text-h2 capitalize">
+    <section className="mx-auto flex flex-col w-full max-w-7xl px-5 sm:px-8 py-10 lg:py-16 gap-6">
+      <div className="flex flex-col gap-2 max-w-2xl">
+        <h2 className="font-main font-normal text-primary-200 text-h2-sm lg:text-h2 capitalize">
           Explore the industry
-        </p>
-        <p className="font-main font-normal text-neutral-100 text-eyebrow lg:text-[24px]">
-          discover companies and find the right opportunity to start your
+        </h2>
+        <p className="font-main font-normal text-neutral-100 text-base sm:text-lg lg:text-xl">
+          Discover companies and find the right opportunity to start your
           career.
         </p>
       </div>
-      <div className="flex flex-col mx-auto w-full lg:flex-row lg:gap-15 gap-2.5 max-w-316.25 py-2.5 lg:p-2.5">
-        {cards.map((card, index) => (
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-8 w-full">
+        {cards.map((card) => (
           <Card
-            key={index}
+            key={card.href}
             badge={
               <Badge
                 variant="solid"
-                intent={card.intent as "primary" | "accent"}
+                intent={card.intent}
                 leftIcon={<FireIcon height="24" />}
               >
                 {card.badgeString}
@@ -55,18 +56,18 @@ const Industry = () => {
             }
             icon={<CompanyIcon />}
             align="start"
-            intent={card.intent as "primary" | "accent"}
+            intent={card.intent}
             variant="outlined"
             title={card.title}
             description={card.description}
             clickable
             callToAction={card.cardAction}
             href={card.href}
-            className="flex-1 w-full items-start border!"
+            className="w-full h-full items-start border!"
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -5,6 +5,7 @@ import Button from "./ui/Button/Button";
 const footerLinks = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Contact Us", href: "/about#contact" },
+  { label: "Join Us", href: "#" },
 ];
 
 export default function Footer() {
