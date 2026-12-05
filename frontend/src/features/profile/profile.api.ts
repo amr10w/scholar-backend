@@ -1,6 +1,7 @@
 import axios from "axios";
 import { safeExternalUrl } from "@/src/components/catalog/CatalogDetails";
 import { ApiError, api, type ApiResponse } from "@/src/lib/api-client";
+import { cvToProfileSuggestions } from "./cv-autofill";
 import type {
   CreateProfileInput,
   ProfileErrorKind,
@@ -217,6 +218,16 @@ export async function createMyProfile(
     if (axios.isCancel(cause)) throw cause;
     throw classifyProfileError(cause);
   }
+}
+
+export async function parseProfileCv(file: File, signal: AbortSignal) {
+  const form = new FormData();
+  form.append("file", file);
+  const { data } = await api.postForm<ApiResponse<unknown>>("/users/cv_parser", form, {
+    signal,
+    timeout: 35_000,
+  });
+  return cvToProfileSuggestions(data?.data);
 }
 
 /** Updates only changed fields on the signed-in user's profile via `PATCH /api/profile`. */

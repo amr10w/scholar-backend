@@ -44,6 +44,7 @@ import companiesRouter from "./routers/companies/companiesRouter.js";
 import jobsRouter from "./routers/jobs/jobsRouter.js";
 import aboutRouter from "./routers/About/aboutRouter.js";
 import cronRouter from "./routers/cron/cronRouter.js";
+import usersRouter from "./modules/users/users.routes.js";
 // --- APP CONFIGURATION ---
 const app = express();
 const port = process.env.PORT || 5000;
@@ -69,11 +70,11 @@ app.use("/api/companies", companiesRouter);
 app.use("/api/jobs", jobsRouter);
 app.use("/api/about", aboutRouter);
 app.use("/api/cron", cronRouter);
+app.use("/api/users", usersRouter);
 /*
 app.use("/api/team", teamRouter);
 app.use('/api/health', healthRouter);
 app.use("/api/feedback", feedbackRouter);
-app.use("/api/users", usersRouter);
 */
 
 

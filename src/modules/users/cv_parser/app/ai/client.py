@@ -83,6 +83,9 @@ class GeminiCVParser:
         config_kwargs: dict[str, Any] = {
             "temperature": 0,
             "system_instruction": system_instruction,
+            "thinking_config": types.ThinkingConfig(
+                thinking_level=types.ThinkingLevel.MEDIUM,
+            ),
         }
         if use_structured:
             config_kwargs.update(

@@ -4,6 +4,7 @@ import { useId, useMemo, useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import Button from "@/src/components/ui/Button/Button";
 import { Input } from "@/src/components/ui/InputField/Input";
+import type { CvSuggestion } from "../cv-autofill";
 import {
   GENDER_OPTIONS,
   MAX_GRADUATION_YEAR,
@@ -20,6 +21,7 @@ import type {
   UpdateProfileInput,
   UserProfile,
 } from "../profile.type";
+import CvAutofill from "./CvAutofill";
 
 interface ProfileFormProps {
   mode: "create" | "edit";
@@ -47,14 +49,18 @@ export default function ProfileForm({
   submitLabel,
 }: ProfileFormProps) {
   const formId = useId();
-  const [values, setValues] = useState<ProfileFormValues>(() =>
-    profileToFormValues(initialProfile, fallbackName),
-  );
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [{ values, fieldErrors }, setDraft] = useState<{
+    values: ProfileFormValues;
+    fieldErrors: Record<string, string>;
+  }>(() => ({
+    values: profileToFormValues(initialProfile, fallbackName),
+    fieldErrors: {},
+  }));
   const [formError, setFormError] = useState<string | null>(null);
   const [conflictDetected, setConflictDetected] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isReadingCv, setIsReadingCv] = useState(false);
 
   const pendingChanges = useMemo(() => {
     if (mode !== "edit" || !initialProfile) return null;
@@ -65,13 +71,31 @@ export default function ProfileForm({
     mode === "create" ||
     Boolean(pendingChanges && Object.keys(pendingChanges).length > 0);
 
+  const setFieldErrors = (errors: Record<string, string>) => {
+    setDraft((previous) => ({ ...previous, fieldErrors: errors }));
+  };
+
   const setField = (key: keyof ProfileFormValues, next: string) => {
-    setValues((prev) => ({ ...prev, [key]: next }));
-    setFieldErrors((prev) => {
-      if (!prev[key]) return prev;
-      const copy = { ...prev };
-      delete copy[key];
-      return copy;
+    setDraft((previous) => {
+      const errors = { ...previous.fieldErrors };
+      delete errors[key];
+      return { values: { ...previous.values, [key]: next }, fieldErrors: errors };
+    });
+    setFormError(null);
+    setSuccessMessage(null);
+  };
+
+  const applyCvSuggestions = (suggestions: CvSuggestion[], valuesAtUpload: ProfileFormValues) => {
+    setDraft((previous) => {
+      const nextValues = { ...previous.values };
+      const errors = { ...previous.fieldErrors };
+      for (const { field, value } of suggestions) {
+        if (previous.values[field] === valuesAtUpload[field]) {
+          nextValues[field] = value;
+          delete errors[field];
+        }
+      }
+      return { values: nextValues, fieldErrors: errors };
     });
     setFormError(null);
     setSuccessMessage(null);
@@ -79,7 +103,7 @@ export default function ProfileForm({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || isReadingCv) return;
 
     const validation = validateProfileForm(values);
     if (!validation.success) {
@@ -168,6 +192,14 @@ export default function ProfileForm({
           <span>{successMessage}</span>
         </div>
       )}
+
+      <CvAutofill
+        values={values}
+        onApply={applyCvSuggestions}
+        isReading={isReadingCv}
+        onReadingChange={setIsReadingCv}
+        disabled={isSubmitting}
+      />
 
       {/* Personal Information */}
       <fieldset className="space-y-4">
@@ -529,7 +561,7 @@ export default function ProfileForm({
           type="submit"
           variant="solid"
           intent="accent"
-          disabled={isSubmitting || !hasChanges}
+          disabled={isSubmitting || isReadingCv || !hasChanges}
           className="min-h-11 rounded-xl bg-action-accent px-5 font-semibold text-on-action hover:bg-action-accent-hover disabled:opacity-50"
         >
           {isSubmitting ? (

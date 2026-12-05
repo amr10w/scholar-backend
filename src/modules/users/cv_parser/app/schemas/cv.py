@@ -26,16 +26,6 @@ class PersonalInformation(BaseModel):
     location: Location = Field(default_factory=Location)
 
 
-class OnlineProfiles(BaseModel):
-    linkedin: Optional[str] = None
-    github: Optional[str] = None
-    google_scholar: Optional[str] = None
-    orcid: Optional[str] = None
-    personal_website: Optional[str] = None
-    portfolio: Optional[str] = None
-    other: List[str] = []
-
-
 class OtherSectionItem(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
@@ -82,7 +72,7 @@ class CVProfile(BaseModel):
     volunteering: List[Volunteering] = []
     teaching_experience: List[TeachingExperience] = []
     professional_memberships: List[ProfessionalMembership] = []
-    online_profiles: OnlineProfiles = Field(default_factory=OnlineProfiles)
+    online_profiles: List[str] = Field(default_factory=list)
     references: List[Reference] = []
     other_sections: List[OtherSection] = []
     extraction_metadata: Optional[ExtractionMetadata] = None

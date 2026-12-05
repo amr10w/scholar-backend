@@ -1,7 +1,11 @@
 import json
 import subprocess
 import sys
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import AsyncMock
+
+from reportlab.pdfgen.canvas import Canvas
 
 from app.ai.client import AIParsingError, OutputValidationError
 from app.services.cv_service import CVService, CVServiceError
@@ -19,10 +23,53 @@ def test_parse_pdf_happy_path():
     assert [s["name"] for s in result["skills"]].count("Python") == 1
 
 
+def test_pdf_passes_embedded_web_links_to_parser():
+    buffer = BytesIO()
+    pdf = Canvas(buffer)
+    pdf.drawString(72, 720, "Candidate Profile")
+    pdf.drawString(72, 700, "Education")
+    pdf.drawString(72, 680, "https://example.com/printed")
+    pdf.showPage()
+    pdf.drawString(72, 720, "Candidate Profile")
+    pdf.drawString(72, 700, "LinkedIn")
+    linkedin = "https://www.linkedin.com/in/synthetic-candidate"
+    for target in [linkedin, linkedin, "mailto:example@example.com"]:
+        pdf.linkURL(target, (72, 695, 118, 712))
+    pdf.save()
+
+    parser = MockCVParser()
+    parser.parse_and_validate = AsyncMock(wraps=parser.parse_and_validate)
+    CVService(parser=parser).parse_cv("cv.pdf", buffer.getvalue())
+
+    submitted_text = parser.parse_and_validate.await_args.args[0]
+    assert submitted_text == (
+        "--- Page 1 ---\nEducation\nhttps://example.com/printed\n"
+        "--- Page 2 ---\nLinkedIn\nEmbedded links:\n" + linkedin
+    )
+
+
 def test_parse_docx_happy_path():
     service = CVService(parser=MockCVParser())
     result = service.parse_cv("cv.docx", make_docx_bytes())
     assert result["work_experience"][0]["currently_working"] is True
+
+
+def test_profile_links_are_grouped_by_normalized_hostname():
+    links = [
+        "https://WWW.GITHUB.COM/example",
+        "https://github.com/another",
+        "https://WWW.GITHUB.COM/example",
+        "https://portfolio.example.com/",
+        "javascript:alert(1)",
+    ]
+    service = CVService(parser=MockCVParser(profile={"online_profiles": links}))
+
+    result = service.parse_cv("cv.pdf", make_pdf_bytes())
+
+    assert result["online_profiles"] == {
+        "github.com": links[:2],
+        "portfolio.example.com": [links[3]],
+    }
 
 
 def test_ai_failure_raises_controlled_error():
