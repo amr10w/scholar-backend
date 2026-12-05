@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, LogOut, Menu, User, X } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Menu, User, X } from "lucide-react";
 import { useAuth } from "@/src/features/auth/AuthContext";
 import { userAvatarTone, userInitials } from "@/src/features/auth/auth.utils";
 import LogoIcon from "./Icons/Logo";
@@ -76,7 +76,9 @@ export default function Header() {
 
   const displayName = user?.name?.trim() || user?.email || "Account";
   const initials = userInitials(user?.name, user?.email);
-  const avatarToneClass = userAvatarTone(user?.id || user?.email || displayName);
+  const avatarToneClass = userAvatarTone(
+    user?.id || user?.email || displayName,
+  );
 
   const renderAuthControl = () => {
     // Neutral same-size placeholder while session hydrates: prevents Login flash & CLS
@@ -228,21 +230,22 @@ export default function Header() {
     return (
       <Button
         aria-label="Log in"
-        className="h-13.5 min-w-24 w-full lg:w-auto flex justify-center"
+        className="h-13.5 min-w-28 w-full lg:w-auto px-6 font-semibold shadow-[0_0_16px_rgba(142,212,255,0.28)]"
         intent="primary"
-        variant="outlined"
+        variant="solid"
+        iconRight={<LogIn aria-hidden="true" className="size-4" />}
         onClick={() => {
           setIsMenuOpen(false);
           router.push("/login");
         }}
       >
-        Login
+        Log in
       </Button>
     );
   };
 
   return (
-    <header className="fixed top-0 left-0 z-50 flex min-h-21.5 w-full flex-col bg-neutral-900/95 lg:bg-neutral-900/50 px-6 py-6 backdrop-blur-[7.5px] sm:px-10 lg:h-21.5 lg:flex-row lg:items-center lg:justify-between lg:px-26 lg:py-3.5 overflow-visible">
+    <header className="fixed top-0 left-0 z-50 flex min-h-21.5 w-full flex-col bg-neutral-900/95 lg:bg-neutral-900/50 px-6 lg:px-8 py-6 lg:py-3.5 backdrop-blur-[7.5px] sm:px-10 lg:h-21.5 lg:flex-row lg:items-center lg:justify-between overflow-visible">
       <div className="flex w-full items-center justify-between lg:w-max">
         <Link
           aria-label="NEXUS home"

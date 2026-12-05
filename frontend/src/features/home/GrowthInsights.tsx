@@ -12,26 +12,29 @@ interface GrowthInsightsProps {
 
 const GrowthInsights = ({ stats }: GrowthInsightsProps) => {
   return (
-    <div className="relative w-full flex justify-center my-2.5">
+    <section className="relative w-full px-5 sm:px-8 my-8 lg:my-12 flex justify-center">
       {/* Glow */}
-      <div className="hidden lg:block absolute -left-20 top-[50%] -translate-y-1/2 w-71.75 h-50 pointer-events-none">
+      <div
+        className="hidden lg:block absolute left-1/4 top-1/2 -translate-y-1/2 w-72 h-50 pointer-events-none"
+        aria-hidden="true"
+      >
         <LightingGlow variant="primary" className="blur-[150px]" />
       </div>
 
       {/* Card */}
-      <div className="relative bg-brand-gradient z-10 backdrop-blur-[10px] rounded-3xl flex flex-col items-center py-8 w-95 lg:flex-row lg:items-center lg:gap-17.75 lg:px-9.5 lg:py-6.5 lg:w-215.25 lg:h-33.5">
+      <div className="relative bg-brand-gradient z-10 backdrop-blur-[10px] rounded-3xl flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-12 px-6 py-8 sm:px-10 lg:py-7 w-full max-w-4xl">
         {/* Left block */}
-        <div className="flex flex-col items-center lg:items-start shrink-0">
-          <span className="font-secondary font-bold tracking-[0.10em] capitalize text-accent-400 text-[16px] lg:text-[20px]">
+        <div className="flex flex-col items-center lg:items-start text-center lg:text-left shrink-0">
+          <span className="font-secondary font-bold tracking-[0.10em] uppercase text-accent-400 text-sm sm:text-base lg:text-lg">
             Powered By Innovation
           </span>
-          <span className="font-main font-semibold tracking-[0.05em] capitalize text-neutral-50 text-h2 lg:text-h1-sm">
+          <h2 className="font-main font-semibold tracking-[0.05em] capitalize text-neutral-50 text-h2 lg:text-h1-sm">
             Growth Insights
-          </span>
+          </h2>
         </div>
 
         {/* Stats */}
-        <div className="flex items-center w-full px-2.5 justify-between lg:justify-start lg:w-auto lg:px-0">
+        <div className="flex flex-wrap items-center justify-around sm:justify-center gap-6 sm:gap-10 w-full lg:w-auto">
           {stats.map((stat, index) => (
             <StatCounter
               key={`${index}-${stat.label}`}
@@ -41,7 +44,7 @@ const GrowthInsights = ({ stats }: GrowthInsightsProps) => {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
