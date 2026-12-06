@@ -42,11 +42,16 @@ export function safePublicationUrl(value: string | null | undefined): string | n
 }
 
 export function toNumber(
-  value: DecimalString | null | undefined,
+  value: DecimalString | number | null | undefined,
 ): number | null {
-  if (value === null || value === undefined || value === "") return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!hasText(trimmed)) return null;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return Number.isFinite(value) ? value : null;
 }
 
 export function latestMetric(

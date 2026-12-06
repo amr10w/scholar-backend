@@ -50,13 +50,19 @@ const Card = ({
   const content = (
     <>
       {(icon || badge) && (
-        <div className="flex items-center justify-between w-full">
+        <div className="flex items-center justify-between gap-2 w-full">
           {icon && (
-            <span className={compact ? "size-8 [&>svg]:size-8" : "w-17 h-17"}>
+            <span
+              className={
+                compact
+                  ? "inline-flex h-8 min-w-8 shrink-0 items-center [&>svg]:size-8"
+                  : "w-17 h-17"
+              }
+            >
               {icon}
             </span>
           )}
-          {badge && <span>{badge}</span>}
+          {badge && <span className="shrink-0">{badge}</span>}
         </div>
       )}
 

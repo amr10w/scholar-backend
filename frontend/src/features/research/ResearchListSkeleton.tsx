@@ -1,5 +1,6 @@
 import CatalogLayout from "@/src/components/catalog/CatalogLayout";
 import { CatalogCardsSkeleton } from "@/src/components/catalog/CatalogCard";
+import { PublicationCardsSkeleton } from "./publications/PublicationCard";
 
 export default function ResearchListSkeleton({
   tab,
@@ -27,7 +28,11 @@ export default function ResearchListSkeleton({
       }
       resultsLabel={`Loading ${tab}`}
     >
-      <CatalogCardsSkeleton />
+      {tab === "publications" ? (
+        <PublicationCardsSkeleton />
+      ) : (
+        <CatalogCardsSkeleton />
+      )}
     </CatalogLayout>
   );
 }

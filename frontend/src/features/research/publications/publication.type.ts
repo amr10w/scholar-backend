@@ -23,6 +23,7 @@ export type Publisher =
   | "IEEE"
   | "APS"
   | "RoyalSociety"
+  | "Frontiers"
   | "ACS"
   | "ACM"
   | "TaylorAFrancis"

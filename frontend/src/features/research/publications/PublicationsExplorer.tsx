@@ -11,12 +11,11 @@ import { Input } from "@/src/components/ui/InputField/Input";
 import type { Paginated } from "@/src/lib/api-client";
 import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
 import CatalogLayout from "@/src/components/catalog/CatalogLayout";
-import {
-  CATALOG_GRID,
-  CatalogCardsSkeleton,
-} from "@/src/components/catalog/CatalogCard";
+import { CATALOG_GRID } from "@/src/components/catalog/CatalogCard";
 import { ResearchCatalogSwap } from "../ResearchDetailShell";
-import PublicationCard from "./PublicationCard";
+import PublicationCard, {
+  PublicationCardsSkeleton,
+} from "./PublicationCard";
 import PublicationDetails from "./PublicationDetails";
 import PublicationFilterBar from "./PublicationFilterBar";
 import { EMPTY_FILTERS } from "./publication.constants";
@@ -151,7 +150,7 @@ const PublicationsExplorer = ({ initialPage }: PublicationsExplorerProps) => {
         </p>
 
         {showInitialSkeleton ? (
-          <CatalogCardsSkeleton count={12} />
+          <PublicationCardsSkeleton count={12} />
         ) : currentError ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
             <h3 className="text-xl font-semibold text-danger-300">
