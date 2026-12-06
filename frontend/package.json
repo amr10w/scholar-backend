@@ -9,7 +9,10 @@
     "lint": "eslint",
     "typecheck": "npx tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "feed:sync": "node scripts/sync-feed.mjs",
+    "roadmaps:import": "node scripts/import-roadmaps.mjs",
+    "practice:import-analog": "node scripts/import-analog.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

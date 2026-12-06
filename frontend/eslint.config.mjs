@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored agent skills, not app code
     ".agents/**",
+    // Third-party content pulled in with git subtree, kept byte-for-byte as upstream
+    "vendor/**",
   ]),
 ]);
 

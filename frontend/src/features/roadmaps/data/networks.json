@@ -1,0 +1,529 @@
+{
+ "slug": "networks",
+ "title": "Computer Networks",
+ "summary": "How each faculty teaches networking, which topics each course covers, and where to find its lectures and material.",
+ "source": "Networks_Roadmap.drawio",
+ "tiers": [
+  {
+   "number": 1,
+   "slug": "networks",
+   "title": "Networks",
+   "topics": [
+    "Network Architecture",
+    "Switching Techniques",
+    "Performance Metrics",
+    "Network Protocols",
+    "Open Systems Interconnection OSI",
+    "Connectionless & Connection-Oriented Services",
+    "Virtual Circuit",
+    "Datagram Networks",
+    "Router Architecture",
+    "IPv4",
+    "IPv4 Datagram",
+    "IPv4 Addressing and Subnets",
+    "Dynamic Host Configuration Protocol (DHCP)",
+    "Network Address Translation (NAT)",
+    "Logical vs. Physical Addresses",
+    "Interior and Exterior Routing Protocols",
+    "Dijkstra’s algorithm",
+    "OSPF Protocol",
+    "User Datagram Protocol (UDP)",
+    "Transmission Control Protocol (TCP)",
+    "Local Area Networks (LANs)",
+    "MAC Protocol",
+    "Switched LANs",
+    "Spanning Tree Protocol",
+    "Media Types",
+    "Telephone System",
+    "IPv6",
+    "Address Resolution Protocol",
+    "Switch learning of MAC addresses",
+    "TCP/IP model",
+    "Network Security",
+    "Error Detection Techniques",
+    "Framing Mechanisms",
+    "HDLC Specifics",
+    "Random Access Protocols",
+    "Controlled Access Protocols",
+    "VLANs",
+    "Collision and Broadcast Domain Segmentation",
+    "Backbone Network Architectures"
+   ],
+   "courses": [
+    {
+     "university": "Minya University",
+     "term": "Fourth Year - First Term",
+     "title": "Networks",
+     "instructors": [
+      "Dr. Hanafy Ali"
+     ],
+     "topics": [],
+     "outline": [
+      {
+       "heading": "Computer Networks and the Internet",
+       "items": [
+        "What is the Internet?",
+        "What is a protocol?",
+        "Network edge: hosts, access networks, physical media",
+        "Network core: packet switching, circuit switching, network of networks",
+        "Delay, loss, and throughput in packet-switched networks",
+        "Protocol layers and service models (encapsulation)",
+        "Security",
+        "History of computer networking and the Internet"
+       ]
+      },
+      {
+       "heading": "Application Layer",
+       "items": [
+        "Principles of network applications",
+        "Web and HTTP",
+        "E-mail (SMTP, IMAP)",
+        "DNS",
+        "Peer-to-peer (P2P) applications",
+        "Video streaming and content distribution networks (CDNs)",
+        "Socket programming with UDP and TCP"
+       ]
+      },
+      {
+       "heading": "Transport Layer",
+       "items": [
+        "Transport-layer services",
+        "Multiplexing and demultiplexing",
+        "Connectionless transport: UDP",
+        "Principles of reliable data transfer",
+        "Connection-oriented transport: TCP",
+        "Principles of congestion control",
+        "TCP congestion control",
+        "Evolution of transport-layer functionality"
+       ]
+      },
+      {
+       "heading": "Network Layer, Data Plane",
+       "items": [
+        "Overview of the network layer",
+        "What’s inside a router",
+        "The Internet Protocol: IPv4, NAT, IPv6",
+        "Generalized forwarding and SDN",
+        "Middleboxes"
+       ]
+      },
+      {
+       "heading": "Network Layer, Control Plane",
+       "items": [
+        "Introduction",
+        "Routing algorithms",
+        "Intra-AS routing in the Internet: OSPF",
+        "Routing among ISPs: BGP",
+        "The SDN control plane",
+        "ICMP: the Internet Control Message Protocol",
+        "Network management, SNMP, NETCONF/YANG"
+       ]
+      },
+      {
+       "heading": "Link Layer and LANs",
+       "items": [
+        "Introduction to the link layer",
+        "Error-detection and correction techniques",
+        "Multiple access protocols",
+        "LANs: addressing and ARP",
+        "Ethernet",
+        "Link-layer switches",
+        "VLANs",
+        "Link virtualization: MPLS",
+        "Data center networking",
+        "A day in the life of a web request"
+       ]
+      },
+      {
+       "heading": "Wireless and Mobile Networks",
+       "items": [
+        "Introduction",
+        "Wireless links and network characteristics",
+        "WiFi: 802.11 wireless LANs",
+        "Cellular networks: 4G and 5G",
+        "Mobility management: principles",
+        "Mobile IP",
+        "Managing mobility in cellular networks",
+        "Wireless and mobility: impact on higher-layer protocols"
+       ]
+      },
+      {
+       "heading": "Security in Computer Networks",
+       "items": [
+        "What is network security?",
+        "Principles of cryptography",
+        "Message integrity and digital signatures",
+        "End-point authentication",
+        "Securing e-mail (PGP)",
+        "Securing TCP connections: TLS",
+        "Network-layer security: IPsec and VPNs",
+        "Securing wireless LANs and 4G/5G",
+        "Operational security"
+       ]
+      }
+     ],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1GSr6KzDzLHIm7cK9mJXYRvfqLIN2K9Nd",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Ain Shams University",
+     "term": "Third Year - First Term",
+     "title": "Telecommunication Networks",
+     "instructors": [
+      "Dr. Hussein Abdel Atty Elsayed Mohamed"
+     ],
+     "topics": [
+      "Network Architecture",
+      "Switching Techniques",
+      "Performance Metrics",
+      "Network Protocols",
+      "Open Systems Interconnection OSI",
+      "Connectionless & Connection-Oriented Services",
+      "IPv4",
+      "IPv4 Addressing and Subnets",
+      "Logical vs. Physical Addresses",
+      "Interior and Exterior Routing Protocols",
+      "OSPF Protocol",
+      "Transmission Control Protocol (TCP)",
+      "Local Area Networks (LANs)",
+      "MAC Protocol",
+      "Switched LANs",
+      "Media Types",
+      "Telephone System"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/17dlBl3u1L7wxS00nZ44qdvuWtM-4J-P2",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Hussein Abdel Atty Elsayed Mohamed Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLn8yg3bTmnBM8J4itsIjogIReptY35NTg&si=nq7najEidDLs9Y1F",
+       "kind": "youtube"
+      }
+     ]
+    },
+    {
+     "university": "Sohag University",
+     "term": "Third Year - Second Term",
+     "title": "Data Networks",
+     "instructors": [
+      "Dr. Mohamed Abo Zahhad"
+     ],
+     "topics": [
+      "Network Architecture",
+      "Open Systems Interconnection OSI",
+      "Router Architecture",
+      "IPv4",
+      "IPv4 Datagram",
+      "IPv4 Addressing and Subnets",
+      "Interior and Exterior Routing Protocols",
+      "Dijkstra’s algorithm",
+      "User Datagram Protocol (UDP)",
+      "Transmission Control Protocol (TCP)",
+      "IPv6",
+      "Address Resolution Protocol",
+      "Switch learning of MAC addresses",
+      "TCP/IP model",
+      "Network Security"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/15Z7hCyKNXzkLOnH2toeiQRDG-8KSn5mU",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Cairo University",
+     "term": "Third Year - Second Term",
+     "title": "Networks",
+     "instructors": [
+      "Dr. Khaled Fouad",
+      "Dr. Rania Osama"
+     ],
+     "topics": [
+      "Network Architecture",
+      "Switching Techniques",
+      "Performance Metrics",
+      "Network Protocols",
+      "Open Systems Interconnection OSI",
+      "Connectionless & Connection-Oriented Services",
+      "Virtual Circuit",
+      "Datagram Networks",
+      "Router Architecture",
+      "IPv4",
+      "IPv4 Datagram",
+      "IPv4 Addressing and Subnets",
+      "Dynamic Host Configuration Protocol (DHCP)",
+      "Network Address Translation (NAT)",
+      "Logical vs. Physical Addresses",
+      "Interior and Exterior Routing Protocols",
+      "Dijkstra’s algorithm",
+      "OSPF Protocol",
+      "User Datagram Protocol (UDP)",
+      "Transmission Control Protocol (TCP)",
+      "Local Area Networks (LANs)",
+      "MAC Protocol",
+      "Switched LANs",
+      "Spanning Tree Protocol",
+      "TCP/IP model"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1aQiXMeCeMeCEhCya4CxTuAqLCQZdY-T0",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Khaled Fouad Youtube Videos",
+       "url": "https://www.youtube.com/playlist?list=PLJWfxylihZMOP4jhmFBFp6PPovB3etrK2",
+       "kind": "youtube"
+      },
+      {
+       "label": "Dr. Rania Osama Youtube Videos",
+       "url": "https://www.youtube.com/playlist?list=PLFmuI4Q8F-aq4FUm1RILDKEbS4zzSRPNJ",
+       "kind": "youtube"
+      },
+      {
+       "label": "Tutorials Youtube Videos",
+       "url": "https://www.youtube.com/playlist?list=PLfgGeadDOfmiSlCd_PKnKWPJ_Rzh3szJO",
+       "kind": "youtube"
+      }
+     ]
+    },
+    {
+     "university": "Fayoum University",
+     "term": "Fourth Year - First Term",
+     "title": "Networks",
+     "instructors": [
+      "Dr. Gihan Nagib"
+     ],
+     "topics": [
+      "Network Architecture",
+      "Switching Techniques",
+      "Performance Metrics",
+      "Network Protocols",
+      "Open Systems Interconnection OSI",
+      "Connectionless & Connection-Oriented Services",
+      "Virtual Circuit",
+      "Datagram Networks",
+      "Router Architecture",
+      "IPv4",
+      "IPv4 Datagram",
+      "IPv4 Addressing and Subnets",
+      "Dynamic Host Configuration Protocol (DHCP)",
+      "Network Address Translation (NAT)",
+      "Logical vs. Physical Addresses",
+      "Interior and Exterior Routing Protocols",
+      "Dijkstra’s algorithm",
+      "OSPF Protocol",
+      "Local Area Networks (LANs)",
+      "MAC Protocol",
+      "Switched LANs",
+      "Spanning Tree Protocol",
+      "Media Types",
+      "Address Resolution Protocol",
+      "TCP/IP model",
+      "Error Detection Techniques",
+      "Framing Mechanisms",
+      "HDLC Specifics",
+      "Random Access Protocols",
+      "Controlled Access Protocols",
+      "VLANs",
+      "Collision and Broadcast Domain Segmentation",
+      "Backbone Network Architectures"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1Cxi5miFaBuEqhQMCfwn0vMvNB0mjzv-W",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Fayoum University",
+     "term": "Fourth Year - Second Term",
+     "title": "Networks",
+     "instructors": [
+      "Dr. Rania abu-saud"
+     ],
+     "topics": [],
+     "outline": [],
+     "resources": []
+    },
+    {
+     "university": "Mansoura University",
+     "term": "Fourth Year - Second Term",
+     "title": "Communication Networks",
+     "instructors": [
+      "Dr. Ahmed Abdullah"
+     ],
+     "topics": [],
+     "outline": [],
+     "resources": []
+    },
+    {
+     "university": "Qena University",
+     "term": "Second Year - First Term",
+     "title": null,
+     "instructors": [],
+     "topics": [
+      "Network Architecture",
+      "Performance Metrics",
+      "Open Systems Interconnection OSI",
+      "User Datagram Protocol (UDP)",
+      "Transmission Control Protocol (TCP)",
+      "TCP/IP model"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1arklX1vJ3CgB1qcsw2NB6EM5vXvmgj9h",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Suez University",
+     "term": "Fourth Year - First Term",
+     "title": null,
+     "instructors": [],
+     "topics": [],
+     "outline": [],
+     "resources": []
+    },
+    {
+     "university": "Beni-Suef University",
+     "term": "Third Year - Second Term",
+     "title": "Communication Networks",
+     "instructors": [
+      "Dr. Mohammed Faysal"
+     ],
+     "topics": [
+      "Network Architecture",
+      "Network Protocols",
+      "Open Systems Interconnection OSI",
+      "Datagram Networks",
+      "Router Architecture",
+      "IPv4",
+      "IPv4 Datagram",
+      "IPv4 Addressing and Subnets",
+      "Dynamic Host Configuration Protocol (DHCP)",
+      "Network Address Translation (NAT)",
+      "Logical vs. Physical Addresses",
+      "Interior and Exterior Routing Protocols",
+      "Dijkstra’s algorithm",
+      "OSPF Protocol",
+      "User Datagram Protocol (UDP)",
+      "Local Area Networks (LANs)",
+      "Switched LANs",
+      "Media Types",
+      "IPv6",
+      "Network Security"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1UPFQQ2ybZj32yVrrXmqiMogDw1_Bvto-",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Alexandria University",
+     "term": "Fourth Year - Second Term",
+     "title": "Networks",
+     "instructors": [
+      "Dr. Rizk",
+      "Dr. Noha"
+     ],
+     "topics": [],
+     "outline": [
+      {
+       "heading": "Computer Networks and the Internet",
+       "items": [
+        "What is the Internet?",
+        "What is a protocol?",
+        "Network edge: hosts, access networks, physical media",
+        "Network core: packet switching, circuit switching, network of networks",
+        "Delay, loss, and throughput in packet-switched networks",
+        "Protocol layers and service models (encapsulation)",
+        "Security",
+        "History of computer networking and the Internet"
+       ]
+      },
+      {
+       "heading": "Application Layer",
+       "items": [
+        "Principles of network applications",
+        "Web and HTTP",
+        "E-mail (SMTP, IMAP)",
+        "DNS",
+        "Peer-to-peer (P2P) applications",
+        "Video streaming and content distribution networks (CDNs)",
+        "Socket programming with UDP and TCP"
+       ]
+      },
+      {
+       "heading": "Transport Layer",
+       "items": [
+        "Transport-layer services",
+        "Multiplexing and demultiplexing",
+        "Connectionless transport: UDP",
+        "Principles of reliable data transfer",
+        "Connection-oriented transport: TCP",
+        "Principles of congestion control",
+        "TCP congestion control",
+        "Evolution of transport-layer functionality"
+       ]
+      },
+      {
+       "heading": "Network Layer, Data Plane",
+       "items": [
+        "Overview of the network layer",
+        "What’s inside a router",
+        "The Internet Protocol: IPv4, NAT, IPv6",
+        "Generalized forwarding and SDN",
+        "Middleboxes"
+       ]
+      },
+      {
+       "heading": "Network Layer, Control Plane",
+       "items": [
+        "Introduction",
+        "Routing algorithms",
+        "Intra-AS routing in the Internet: OSPF",
+        "Routing among ISPs: BGP",
+        "The SDN control plane",
+        "ICMP: the Internet Control Message Protocol",
+        "Network management, SNMP, NETCONF/YANG"
+       ]
+      }
+     ],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1BCLN-UWHqom1fx17O-XfJKxUJNHbnWT-",
+       "kind": "drive"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

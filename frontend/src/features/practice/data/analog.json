@@ -1,0 +1,3287 @@
+[
+ {
+  "id": 1,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Poles, zeros and low/high-frequency gain by inspection",
+  "code": null,
+  "problem": "Considering lambda = 0; Find out poles and zeros the circuit without calculating transfer function. What is the gain of circuit at low and high frequencies?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q1-1.jpg",
+    "height": 400,
+    "width": 571,
+    "alt": "Figure for Q1 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 2,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Maximum symmetrical output swing of a PMOS amplifier",
+  "code": null,
+  "problem": "Signal swing in an analog amplifier determines the maximum undistorted output signal. Limited swing can push transistors out of saturation, causing gain reduction and distortion. Hence, adequate swing is essential for maintaining linearity and efficient signal amplification.\n\nDetermine maximum symmetrical swing at output? Consider VDD = 5 V, VGG = 3.5 V, Vtp = -1 V, Kp = 1 mA/V^2,  lambda = 0.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q2-1.jpg",
+    "height": 185,
+    "width": 219,
+    "alt": "Figure for Q2 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 3,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Input signal swing limits of a PMOS amplifier",
+  "code": null,
+  "problem": "The input signal swing determines the maximum signal an amplifier can handle without distortion or malfunction. It must keep devices operating in their linear region (e.g., saturation in MOSFETs). Exceeding this range drives the amplifier into nonlinearity, causing distortion.\n\nDetermine maximum and minimum amplitude of ac input voltage that can be applied to keep the circuit working as an amplifier? Consider VDD = 5 V, VGG = 3.5 V, Vtp = -1 V, Kp = 1 mA/V^2, lambda = 0.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q3-1.jpg",
+    "height": 185,
+    "width": 219,
+    "alt": "Figure for Q3 (1 of 1)"
+   }
+  ],
+  "solution": "PMOS Amplifier – Detailed Input Signal Swing Analysis (AC + Region Constraints)\n🔹 AC Equivalent Circuit\n• Capacitors → short circuit\nRD = 4kΩ ∥ 4kΩ = 2kΩ\n\n🔹 Transconductance (gₘ)\ngₘ = kₚ(VSG − |VTP|) = 1 × 10⁻³ × (5 − 3.5 − 1) = 0.5 mA/V\n\n🔹 Voltage Gain (Aᵥ)\nAᵥ = −gₘRD = −(0.5 mA/V × 2kΩ) = −1 V/V\n\n🔹 Signal Constraint – Saturation Region\nTo keep PMOS in saturation:\nVSD ≥ VSG − |Vtp|  →    VD ≤ VG + |Vtp|\nExpressing with DC + AC components:\nVD,total = VD,Q − gₘRD·Vin = 0.5 - (1)(Vin) = 0.5 - Vin\nVG,total = VG,Q + Vin = 3.5 + Vin\nSubstituting and simplifying leads to:\nVin ≥ −2 V\n\n👉 If Vin goes below −2 V, the device exits saturation → enters triode → gain drops + distortion occurs.\n\n🔹 Signal Constraint – Cutoff Region\nFor conduction:\nVSG ≥ |VTP|\n5 − (3.5 + Vin) ≥ 1\nVin ≤ 0.5 V\n\n👉 Beyond this, transistor turns OFF → output clips (no amplification).\n\n🔹 Final Input Signal Swing Range\nCombining both constraints:\n−2 V ≤ Vin ≤ 0.5 V\n\n🔹 Practical Design Insight (Very Important)\nAlthough mathematically the range is asymmetric, in real circuits we often apply symmetrical signals (like sine waves).\n👉 The maximum usable swing is therefore limited by the smaller margin:\n• Upper limit: +0.5 V\n• Lower limit: −2 V\n✔️ Hence, maximum symmetrical input swing = ±0.5 V\n\n💡 Key Takeaways\n• Signal swing is constrained by device physics (cutoff + saturation)\n• Ignoring swing limits → distortion, clipping",
+  "solutionFigures": [
+   {
+    "src": "/practice/analog/q3-2.jpg",
+    "height": 185,
+    "width": 219,
+    "alt": "Solution for Q3 (1 of 1)"
+   }
+  ],
+  "credit": null
+ },
+ {
+  "id": 4,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine voltage gain Vout₁₋₆/Vin considering λ, γ ≠ 0",
+  "code": null,
+  "problem": "Determine voltage gain Vout₁₋₆/Vin considering λ, γ ≠ 0.\n\n(With little bit of intuition, this question can be solved without drawing small-signal equivalent model and in very less time.)",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q4-1.jpg",
+    "height": 800,
+    "width": 800,
+    "alt": "Figure for Q4 (1 of 1)"
+   }
+  ],
+  "solution": "Vout1/Vin:\n\nStandard CS amplifier. No effect of gamma as Vsb = 0\n\nVout1/Vin = -gm(ro//R)\n\nVout2/Vin:\n\nStandard CS amplifier with DC current current instead of R. Treat DC current source as open circuited. No effect of gamma as Vsb = 0\n\nVout2/Vin = -gmro\n\nVout3/Vin and Vout4/Vin:\n\nTreat DC current source as open circuited. No current in R, Vout3 is directly connected to ground.\n\nVout3/Vin = 0\n\nFor Vout4/Vin, the circuit is source follower with input at gate terminal and output is taken from source terminal. This time Vsb is not equal to 0.\n\nVout4/Vin = (gm + gmb)ro/(1 + (gm + gmb)ro)\n\nVout5/Vin and Vout6/Vin:\n\nTreat DC current source as open circuited. No current in R, Vout6 is directly connected to ground.\n\nVout6/Vin = 0\n\nFor Vout5/Vin, the circuit is a cs amplifier with load as infinite. It is reduced to the same as second circuit. No effect of gamma as Vsb = 0.\n\nVout5/Vin = -gmro",
+  "solutionFigures": [
+   {
+    "src": "/practice/analog/q4-2.jpg",
+    "height": 480,
+    "width": 480,
+    "alt": "Solution for Q4 (1 of 1)"
+   }
+  ],
+  "credit": null
+ },
+ {
+  "id": 5,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Use miller theorem to determine input impedance of the circuit",
+  "code": null,
+  "problem": "Use miller theorem to determine input impedance of the circuit. Break Zf into two impedances Z1 and Z2 and then determine input impedance.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q5-1.jpg",
+    "height": 567,
+    "width": 800,
+    "alt": "Figure for Q5 (1 of 1)"
+   }
+  ],
+  "solution": "Using Miller’s decomposition:\n\n• The feedback impedance Zf between input node and output node can be split into:\n\nInput side equivalent:\nZ1 = Zf / (1 − k)\n\nOutput side equivalent:\nZ2 = Zf / (1 − 1/k) = Zf.k/(k-1)\n\nGain, k = -gm(ro // Z2)= -gm(ro // (Zf.k/(k-1))) = −gm·ro·Zf·k / (ro(k-1) + Zf·k)\n\nro(k-1) + Zf·k = −gm·ro·Zf\n\nk(ro + Zf) − ro = −gm · ro · Zf\n\nk(ro + Zf) = ro(1 − gm·Zf)\n\nk = ro(1 − gm·Zf) / (ro + Zf)\n\nInput impedance, Zin = Zf/(1-k)= Zf/[1 - {ro(1 − gm·Zf) / (ro + Zf)}]\n\nZin = = (ro + Zf) / (1 + gmro)\n\nIf only ro >> 1/gm; then Zin = (ro + Zf) / gmro\n\nIf ro >> 1/gm & Zf; then Zin = 1/gm\n\n⚠️ Limitations of Miller’s Approximation\nMiller’s approximation simplifies analysis by dividing a floating impedance by gain, but:\nIt may eliminate zeros\nIt may predict additional poles\nIt does not correctly compute output impedance",
+  "solutionFigures": [
+   {
+    "src": "/practice/analog/q5-2.jpg",
+    "height": 340,
+    "width": 480,
+    "alt": "Solution for Q5 (1 of 1)"
+   }
+  ],
+  "credit": null
+ },
+ {
+  "id": 6,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Find out poles and zeros the circuit without calculating transfer function",
+  "code": null,
+  "problem": "1) Find out poles and zeros the circuit without calculating transfer function.\n2) What is the transimpedance of circuit at low and high frequencies.\n3) Finally write transfer function using all the calculated parameters.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q6-1.jpg",
+    "height": 533,
+    "width": 800,
+    "alt": "Figure for Q6 (1 of 1)"
+   }
+  ],
+  "solution": "💡 Key Takeaways: Transimpedance Insight (Vout/Iin)\n\n• It seems that When s = 0, C0 becomes open and current can't reach to Z1 (R1, C1) and Z2 (R2, C2) branch.\n• But actually it's not true, the concept is that whatever is the impedance, the input current will always be equal to the output current. The current in Z1 and Z2 always remains same.\n• So any pole and zero of Z0 (R0 and C0) will not affect Transimpedance function.\n• R₀, C₀ can be replaced by a short circuit.\n\nZ₀ → (R₀, C₀), Z₁ → (R₁, C₁), Z₂ → (R₂, C₂)\n\n⚡ Zeros\n\nVout = 0 when:\n\n• Z₁ = 0 ⇒ R₁ + 1/(sC₁) = 0\n👉 s = −1/(R₁C₁)\n\n• Z₂ = 0 ⇒ R₂ + 1/(sC₂) = 0\n👉 s = −1/(R₂C₂)\n\nPoles\n\nVout → ∞ when:\n\n• Z₁ and Z₂ → ∞ at same frequency\n• OR Z₁ = −Z₂ (since Z₁ ∥ Z₂ = ∞)\n\nCase 1:\n\nZ₁ = ∞, Z₂ = ∞\n⇒ s = 0 (Pole at origin)\n\nCase 2:\n\nZ₁ = −Z₂\n\nR₁ + 1/(sC₁) = −(R₂ + 1/(sC₂))\n\n⇒ R₁ + R₂ = −(1/s)(1/C₁ + 1/C₂)\n\n👉 s = −1 / [(R₁ + R₂)(C₁ ∥ C₂)]\n\n🔁 At ω = ∞ (HIgh-Frequency Insight)\n\nCapacitors behave as short circuits:\n\n👉 Vout/Iin = R₁ ∥ R₂\n\n🔁 At ω = 0 (Low-Frequency Insight)\n\nCapacitors behave as open circuits:\n\n👉 Vout/Iin = 1 / [s(C₁ + C₂)]\n\n📊 Final Transfer Function\n\nH(s) = Vout / Iin\n\nH(s) = [(1 + sR₁C₁)(1 + sR₂C₂)] / { s(C₁ + C₂) [1 + s(R₁ + R₂)(C₁ ∥ C₂)] }",
+  "solutionFigures": [
+   {
+    "src": "/practice/analog/q6-2.jpg",
+    "height": 320,
+    "width": 480,
+    "alt": "Solution for Q6 (1 of 1)"
+   }
+  ],
+  "credit": null
+ },
+ {
+  "id": 7,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Find out poles and zeros the circuit (For all 3 cases) without calculating transfer…",
+  "code": null,
+  "problem": "1) Find out poles and zeros the circuit (For all 3 cases) without calculating transfer function.\n(i) C1 >> C2\n(ii) C2 >> C1\n(iii) Both poles are far apart\n\n2) What is the transfer function of circuit at very low and very high frequencies.\n3) Finally write complete transfer function using all the calculated parameters.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q7-1.jpg",
+    "height": 800,
+    "width": 800,
+    "alt": "Figure for Q7 (1 of 1)"
+   }
+  ],
+  "solution": "Let: Z₁ → R₁;  Z₂ → (C₁, R₂, C₂);  Z₃ → R₃\n\nZero Calculation:\nFor Vout = 0 ⇒ Z₂ = 0\nCondition:\n\nR ∥ (1/sC₁) = −1/(sC₂)\nR / (1 + sRC₁) = −1/(sC₂)\n−sRC₂ = 1 + sRC₁ ⇒  −sR(C₁ + C₂) = 1\n\nsz = −1 / [R(C₁ + C₂)]\n\nPoles Calculation:\n\nCase I: C₁ >> C₂\n\n• Dominant pole is due to C₁ (at lower frequencies)\n→ C₂ behaves like open circuit\n→ Equivalent resistance seen by C₁ = R\n\nsₚ₁ = −1 / (RC₁)\n\n• Non-dominant pole is due to C₂ (at higher frequencies)\n→ C₁ behaves like short circuit\n→ Equivalent resistance seen by C₂ = R/2\n\nsₚ₂ = −2 / (RC₂)\n\nCase II: C₂ >> C₁\n\n• Dominant pole is due to C₂ (at lower frequencies)\n→ C₁ behaves like open circuit\n→ Equivalent resistance seen by C₂ = 3R/2\n\nsₚ₁ = −2 / (3RC₂)\n\n• Non-dominant pole is due to C₁ (at higher frequencies)\n→ C₂ behaves like short circuit\n→ Equivalent resistance seen by C₁ = R/3\n\nsₚ₂ = −3 / (RC₁)\n\nCase III: C₁ and C₂ are comparable values (but poles are still well separated)\n\n🔹 Low-Frequency Pole (Using ZVTC Method)\nZero-Value Time-Constant (ZVTC):\n\n• For C₁ (C₂ → open):\nReq = R\nτ₁ = R·C₁\n\n• For C₂ (C₁ → open):\nReq = (R₁ ∥ R₃) + R₂ = 3R/2\nτ₂ = (3/2)R·C₂\n\nTotal time constant:\nτ = τ₁ + τ₂ = R·C₁ + (3/2)R·C₂\n= (R/2)(2C₁ + 3C₂)\n\n⇒ Low-frequency pole:\nsₚ₁ = −1/τ = −2 / [R(2C₁ + 3C₂)]\n\n🔹 High-Frequency Pole (Using SCTC Method)\nShort-Circuit Time-Constant (SCTC):\n\n• For C₁ (C₂ → short):\nReq = R₁ ∥ R₂ ∥ R₃ = R/3\nτ₁ = (R/3)C₁\n\n• For C₂ (C₁ → short):\nReq = R₁ ∥ R₃ = R/2\nτ₂ = (R/2)C₂\n\nCombined:\n1/τ = (1/τ₁ + 1/τ₂)\n= 3/(R C₁) + 2/(R C₂)\n= (1/R)·[(3/C₁) + (2/C₂)]\n= (1/R)·[(2C₁ + 3C₂)/(C₁C₂)]\n\n⇒ High-frequency pole:\nsₚ₂ = −1/τ = −(2C₁ + 3C₂) / (RC₁C₂)\n\nIn Sp1 and Sp2 of case(III), if C1 >> C2 condition is applied then poles of case (I) are obtained and if C2 >> C1 condition is applied then poles of case (II) are obtained.",
+  "solutionFigures": [
+   {
+    "src": "/practice/analog/q7-2.jpg",
+    "height": 480,
+    "width": 480,
+    "alt": "Solution for Q7 (1 of 1)"
+   }
+  ],
+  "credit": null
+ },
+ {
+  "id": 8,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "How many poles and zeros of Vout1,2/Vin?",
+  "code": null,
+  "problem": "1) How many poles and zeros of Vout1,2/Vin?\n2) Determine poles and zeros intuitively.\n3) Is there any pole-zero cancellation?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q8-1.jpg",
+    "height": 407,
+    "width": 800,
+    "alt": "Figure for Q8 (1 of 1)"
+   }
+  ],
+  "solution": "First Circuit →\n1) Let: Upper capacitor (2C) = C1;     Lower capacitor (2C) = C2\n\nC1 and C2 can have independent initial voltages.\n→ Number of poles = 2\n\nIf C1 → ∞, Vout ≠ 0 and if C2 → ∞, Vout ≠ 0\nBut if C1, C2 → ∞, Vout = 0\n→ Number of zeros = 1\n\n2) Condition for pole:\nZc1 + Zc2 = -R\n1/(2sC) + 1/(2sC) = -R\n1/(sC) = -R\npole, sp = -1/(RC)\n→ No other pole and zero exist explicitly\n\n3) Pole-Zero Cancellation Insight\nThere must be 1 pole and 1 zero which should cancel each other.\nTransfer Function, Vout(s)/Vin(s) = (1/(2sC) + 1/(2sC)) / (1/(2sC) + 1/(2sC) + R)\n\nVout(s)/Vin(s) = (1/(sC)) / (1/(sC) + R)\n\nVout(s)/Vin(s) = (sC/sC)(R/(1+sRC))\n\n→ Pole-zero cancellation happens due to sC/sC terms in transfer function.\n→ This indicates an unobservable state in the system.\n\nSecond Circuit →\n\nC1 → “2C” Capacitance , Z1 → (R, 2C); C2 → “C” Capacitance, Z2 → (R, C)\n\n1)  C1 & C2 can be assigned initial voltages independently.\nNumber of poles = 2\n\nif C1 → ∞ ; Vout ≠ 0 and if C2 → ∞ ; Vout ≠ 0 as well as both C1, C2 → ∞ ; Vout ≠ 0\nNumber of Zeros = 2\n\n2)   Pole:\nZ1 = -Z2\nR + 1/(2sC) = -R - 1/(sC)\n2R = -3/(2sC)\n⇒sp = -3/(4RC)\n\nZero:\nZ2 = R + 1/(sC) = 0\n⇒ sz = -1/(RC)\n\n→ No other pole or zero exists explicitly\n\n3) Pole-Zero Cancellation Insight\nThere must be 1-pole & 1-zero, which should cancel each other.\n\nTransfer function, Vout(s)/Vin(s) = (R + 1/(sC)) / (R + 1/(sC) + R + 1/(2sC))\nVout(s)/Vin(s) = (1 + sRC)/(sC) ÷ (3 + 4sRC)/(2sC)\nVout(s)/Vin(s) = 2sC(1 + sRC) / [sC(3 + 4sRC)]\n\nVout(s)/Vin(s) = (2/3) · (sC/sC) · (1 + sRC)/(1 + 4sRC/3)\n\n→ Pole-zero cancellation happens due to sC/sC terms in transfer function.\n→ This indicates an unobservable state in the system.",
+  "solutionFigures": [
+   {
+    "src": "/practice/analog/q8-2.jpg",
+    "height": 244,
+    "width": 480,
+    "alt": "Solution for Q8 (1 of 1)"
+   }
+  ],
+  "credit": null
+ },
+ {
+  "id": 9,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Find out poles and zeros the circuit (For both cases) intuitively",
+  "code": null,
+  "problem": "1) Find out poles and zeros the circuit (For both cases) intuitively.\n(i) C1 >> C2\n(ii) C2 >> C1\n\n2) What is the transfer function of circuit at very low and very high frequencies.\n3) Finally write complete transfer function using all the calculated parameters.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q9-1.jpg",
+    "height": 471,
+    "width": 445,
+    "alt": "Figure for Q9 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 10,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Steady-state node voltages in a MOS switch chain (NXP)",
+  "code": null,
+  "problem": "NXP Semiconductor Interview Question\n\nDetermine Vx, Vy and Vz For 1) V0 = 4 V and 2) V0 = 6 V.\nInitial voltage at node x y, z is 0 V and threshold voltage is |Vth| = 1 V.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q10-1.jpg",
+    "height": 482,
+    "width": 800,
+    "alt": "Figure for Q10 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 11,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Plot IX and gm of the transistor as a function of VX as VX varies from 0 to 3 V",
+  "code": null,
+  "problem": "Plot IX and gm of the transistor as a function of VX as VX varies from 0 to 3 V. Determine all important points of the curve.\nConsider μₙCₒₓ = 100 µA/V², Vtn = 1 V, W/L = 10",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q11-1.jpg",
+    "height": 509,
+    "width": 800,
+    "alt": "Figure for Q11 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 12,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Steady-state node voltages in a pass-transistor chain",
+  "code": null,
+  "problem": "Determine V1, V2, V3, V4 and Vout understeady state condition when Vin = VDD = 5 V.\nInitial voltage at node V1, V2, V3, V4 and Vout is 0 V.Threshold voltage is |Vth| = 1 V.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q12-1.jpg",
+    "height": 487,
+    "width": 800,
+    "alt": "Figure for Q12 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 13,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Steady-state node voltages with two inputs",
+  "code": null,
+  "problem": "Determine V1, V2, V3, V4, Vout1 and Vout2 under steady state condition when Vin1 = 0 V and Vin2 = 1 V.\nInitial voltage at node V1, V2, V3, V4 is 0 V.  Initial voltage at node Vout1 and Vout2 is 5 V. Threshold voltage is |Vth| = 1 V.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q13-1.jpg",
+    "height": 748,
+    "width": 480,
+    "alt": "Figure for Q13 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 14,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Compare 6 Single Stage Amplifier Topologies",
+  "code": null,
+  "problem": "Compare 6 Single Stage Amplifier Topologies.\n\nAssume that Kn' = 2Kp', λn = λp ≠ 0, (W/L)n = (W/L)p, γn = γp ≠ 0, gmro >> 1 and that the dc bias current through each inverter is equal.\n\nSort the topologies from highest to lowest w.r.t.: 1) Ac small signal voltage gain (2) Output resistance, and (3) Output voltage swing.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q14-1.jpg",
+    "height": 449,
+    "width": 800,
+    "alt": "Figure for Q14 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 15,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine the polarity of the feedback, whether it is positive or negative?",
+  "code": null,
+  "problem": "Determine the polarity of the feedback, whether it is positive or negative?\n\nFeedback polarity must be identified first because it defines the core behavior of the circuit. It determines whether the system operates with negative or positive feedback.\nThis directly impacts stability, gain, and overall functionality (amplifier vs oscillator). Without knowing polarity, even the basic equations and sign conventions become incorrect.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q15-1.jpg",
+    "height": 594,
+    "width": 800,
+    "alt": "Figure for Q15 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 16,
+  "section": "Differential pairs",
+  "sectionSlug": "differential-pairs",
+  "topic": "Differential pairs",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Steering current through a differential pair's tail",
+  "code": null,
+  "problem": "1) In circuit1, Vx → 0 to 5 V. What is minimum value of Vx such that M2 is in ON condition. What is minimum value of Vx such that 1 mA current flows through M2 only.\n\n2) In circuit 2, tail current source is replaced by a transistor biased in saturation region. What is the value of VB for basing current of 1 mA through Mo transistor. Is there any change in the minimum values calculated in part (1).\n\n3) In circuit 2, now suppose Vx is replaced by 1.5 V DC plus AC signal Vin. What is the DC level at output terminal? What is the gain of the circuit?\n\n4) In circuit 2, now suppose Vx is replaced by 1.5 V DC only. AC signal Vin is added to the gate of NMOS Mo transistor along with DC value of VB. What is the gain of the circuit?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q16-1.jpg",
+    "height": 451,
+    "width": 800,
+    "alt": "Figure for Q16 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 17,
+  "section": "Differential pairs",
+  "sectionSlug": "differential-pairs",
+  "topic": "Differential pairs",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Differential gain of a pair with mismatched W/L",
+  "code": null,
+  "problem": "The DC value at gate terminal of transistor Q1 and Q2 is same. Transistor Q2 has the twice the W/L ratio than of Q1. Determine differential gain Ad = vod/vid = Vout1-Vout2 / Vin1-Vin2 in terms of transistor parameters and biasing current.\n\nCase 1: RD1 = RD2 = RD\nCase 2: RD1 ≠ RD2",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q17-1.jpg",
+    "height": 972,
+    "width": 800,
+    "alt": "Figure for Q17 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 18,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "5T OTA gain with mismatched input transistors",
+  "code": null,
+  "problem": "Consider a 5-transistor OTA, the DC value VDC at gate terminal of transistor M1 and M2 is same. Transistor M2 has the twice the W/L ratio than of M1. Determine single-ended output gain Ad = vout/vid = Vout/ Vin1-Vin2 in terms of transistor parameters and biasing current.\nCase 1: gm3 = gm4 = gmx\nCase 2: gm3 ≠ gm4",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q18-1.jpg",
+    "height": 643,
+    "width": 480,
+    "alt": "Figure for Q18 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 19,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Will the biasing current be equally divided between M1 and M2 transistor irrespective…",
+  "code": null,
+  "problem": "Consider a 5-transistor OTA, the DC value VDC at gate terminal of transistor M1 and M2 is same. Transistor M1 has the 4 times the W/L ratio than of M2. Determine single-ended output gain Ad = vout/vid = Vout/ Vin1-Vin2 in terms of transistor parameters and biasing current.\nWill the biasing current be equally divided between M1 and M2 transistor irrespective of W/L of transistors or will it depend on W/L ratio of transistors?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q19-1.jpg",
+    "height": 777,
+    "width": 800,
+    "alt": "Figure for Q19 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 20,
+  "section": "Differential pairs",
+  "sectionSlug": "differential-pairs",
+  "topic": "Differential pairs",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "When can a differential pair's tail node be grounded?",
+  "code": null,
+  "problem": "Consider an asymmetric differential amplifier with differential input. There is always a confusion when to connect tail node of differential amplifier to ground potential. Sorting tail node to ground potential simplifies the analysis. In this question, we have to determine under what conditions tail node can be connected to ground potential.\n\nFirst determine VT/Vid and check the conditions to make it zero.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q20-1.jpg",
+    "height": 999,
+    "width": 800,
+    "alt": "Figure for Q20 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 21,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Gain with ideal current-source loads (λ > 0)",
+  "code": null,
+  "problem": "Considering that I0 and I1 as ideal current source and λ > 0, γ = 0. Determine Vout1/Vin and Vout2/Vin.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q21-1.jpg",
+    "height": 944,
+    "width": 800,
+    "alt": "Figure for Q21 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 22,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Poles and zeros of Adm, Acm and CMRR",
+  "code": null,
+  "problem": "Determine poles and zeros of Adm, Acm, CMRR = Adm/Acm considering λ = 0, γ = 0.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q22-1.jpg",
+    "height": 588,
+    "width": 800,
+    "alt": "Figure for Q22 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 23,
+  "section": "Differential pairs",
+  "sectionSlug": "differential-pairs",
+  "topic": "Differential pairs",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Differential pair output for two sinusoidal inputs",
+  "code": null,
+  "problem": "VDD = 5V ,VSS = −5V, tail current source: I = 0.5 mA & RSS = 200 kΩ, RD = 10 kΩ. Kn = 0.5 mA/V², Vt = 1 V, λ = 0\n\nvG1 = 0.03sin(2π×1000t)V,  vG2 = 0.01sin(2π×1000t)V.\n\nDetermine vout = vD2 in terms of vG1 & vG2.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q23-1.jpg",
+    "height": 640,
+    "width": 800,
+    "alt": "Figure for Q23 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 24,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Compare 6 Common Drain Amplifier Topologies",
+  "code": null,
+  "problem": "Compare 6 Common Drain Amplifier Topologies.\n\nGiven that Kn' = 4Kp', λp = 2λN, (W/L)n = (W/L)p, Vtn = |Vtp| and that all bias currents in each device are equal. Neglect bulk effect. Sort the topologies from highest to lowest w.r.t.: 1) AC small signal voltage gain 2) Output resistance 3) Output voltage swing.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q24-1.jpg",
+    "height": 459,
+    "width": 800,
+    "alt": "Figure for Q24 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 25,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Steady-state voltages in pass-transistor logic",
+  "code": null,
+  "problem": "Determine steady state voltage at node A, B, C and Vout for all 4 circuits of pass transistor logic (PTL) when: 1) Vin = 5 V, Vout,initial = 0 V  2) Vin = 0 V, Vout,initial = 5 V",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q25-1.jpg",
+    "height": 729,
+    "width": 480,
+    "alt": "Figure for Q25 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 26,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Op-amp with a MOSFET in the loop: DC and AC voltages",
+  "code": null,
+  "problem": "(📌 Correction in the Question: Consider (Kₙ)ₘ₁ = 8 mA/V² & (Kₙ)ₘ₂ = 0.32 mA/V² instead of same Kn for both transistors.\n\nGiven\nKn = μnCox (W/L) = 8 mA/V², Vthn = 0.5 V, λ = 0, γ = 0, Op-amp gain: A = ∞\nInput: VDC + Vin\n\nCircuit Parameters\nM1, M2 → NMOS transistors; ID (M1) = 1 mA; ID (M2) = 1 mA; RS = 2 kΩ; RL = 2.5 kΩ; Supply = VDD; Output = Vout (at drain of M2)\n\n🧠 Questions:\n1) For VDC = 2 V, determine the DC voltage at Vx.\nAlso, find the minimum VDD required to keep both M1 and M2 in saturation.\n2) Determine the voltage gain (Av) of the circuit using the method:\nAv = GM × Rout\n\n💡 A great problem to strengthen concepts like:\nFeedback via ideal op-amp\nMOSFET biasing conditions\nSaturation constraints\nSmall-signal gain modeling",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q26-1.jpg",
+    "height": 633,
+    "width": 800,
+    "alt": "Figure for Q26 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 27,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine the transfer function",
+  "code": null,
+  "problem": "Input Vin(t) is applied through resistor R to the inverting (-) terminal. A feedback resistor R connects the output Vo(t) to the inverting terminal. The non-inverting (+) terminal is grounded. The op-amp has a finite gain A(s).\n\nNon-ideal Op-Amp: A(s) = AOL/(1+(s/wp))\nAOL → Open-loop gain\nwp → Pole frequency of op-amp\n\nVin(t) = u(t) (Unit step function)\n\nQuestions\nDetermine the transfer function\nH(s) = Vo(s)/Vin(s)\nWhat is the gain at w = 0 and w = ∞?\nWhat is the pole frequency of the closed-loop system?\nDetermine and plot vo(t).",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q27-1.jpg",
+    "height": 409,
+    "width": 800,
+    "alt": "Figure for Q27 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 28,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Op-amp driving a source-degenerated MOSFET: node voltages",
+  "code": null,
+  "problem": "Input: Vref + Vin is applied to the non-inverting (+) terminal\n\nNodes\nX → Gate of MOSFET (op-amp output)\nP → Source of MOSFET (connected to RS)\nOutput → Drain of MOSFET\n\nOutput expression: Vout,DC + vout\n\nObjective: Determine the DC and AC voltages at node X, node P, and the output.\n\nGiven\nKn = μnCox(W/L) = 8 mA/V²; Vthn = 0.5 V; Vref = 2 V, Vin = 1 mV sin(ωt)\nNon-ideal op-amp, A = 2, VDD = 6 V, RD = 3 kΩ, RS = 1 kΩ",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q28-1.jpg",
+    "height": 448,
+    "width": 800,
+    "alt": "Figure for Q28 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 29,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine negative and positive sign of op-amp to work in negative feedback",
+  "code": null,
+  "problem": "Determine negative and positive sign of op-amp to work in negative feedback.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q29-1.jpg",
+    "height": 492,
+    "width": 800,
+    "alt": "Figure for Q29 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 30,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine signs of op-amp for negative feedback operation",
+  "code": null,
+  "problem": "Non-Ideal op-amp, A = 1000\n1) Determine signs of op-amp for negative feedback operation.\n2) Determine large-signal Io/Iref.\n3) Determine small-signal Δio/Δiref considering same variation at drain terminal of transistors.\n4) Determine output impedance of current mirror circuit.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q30-1.jpg",
+    "height": 407,
+    "width": 800,
+    "alt": "Figure for Q30 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 31,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Output resistance of a current mirror",
+  "code": null,
+  "problem": "Determine output resistance, Rout of the current mirror circuit. Consider λ ≠ 0, γ = 0.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q31-1.jpg",
+    "height": 963,
+    "width": 800,
+    "alt": "Figure for Q31 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 32,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Poles and zeros of a common-gate amplifier",
+  "code": null,
+  "problem": "Determine poles and zeros of common gate amplifier considering γ = 0.\ni) λ = 0\nii) λ ≠ 0, C1 >> C2\niii) λ ≠ 0, C1 << C2",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q32-1.jpg",
+    "height": 512,
+    "width": 800,
+    "alt": "Figure for Q32 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 33,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Compare Input resistance (Rin), Output resistance (Rout) and Voltage gain (Av) of the…",
+  "code": null,
+  "problem": "Compare Input resistance (Rin), Output resistance (Rout) and Voltage gain (Av) of the circuits. Consider op-amp as non-ideal having gain A.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q33-1.jpg",
+    "height": 359,
+    "width": 800,
+    "alt": "Figure for Q33 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 34,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "A must know concept for Analog Interviews – Effect of LHP/RHP zero on response of the…",
+  "code": null,
+  "problem": "A must know concept for Analog Interviews – Effect of LHP/RHP zero on response of the circuit.\n\nConsider a unit step response\nVo(t) vs t graph\nInitial value = 1/2\nFinal value = 2/3\n\nImplement a circuit using\n1) Only passive elements (R, C)\n2) Combination of active & passive elements (MOSFET, R, C)\n3) How does the circuit in (1) and (2) changes if system response reduces from 2/3 at t = 0 to 1/2 at t = ∞.\n\nFor MOSFET circuit consider\nVDD = 5 V\nKn = μnCox(W/L) = 0.5 mA/V²\n|Vth| = 0.5 V\n\n• Neglect resistance of input voltage source.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q34-1.jpg",
+    "height": 671,
+    "width": 800,
+    "alt": "Figure for Q34 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 35,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine poles and zeros of op-amp circuits intuitively",
+  "code": null,
+  "problem": "Determine poles and zeros of op-amp circuits intuitively.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q35-1.jpg",
+    "height": 623,
+    "width": 800,
+    "alt": "Figure for Q35 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 36,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Op-amp with an NMOS feedback element: DC and small-signal output",
+  "code": null,
+  "problem": "Given\nkn' = 8 mA/V², W/L = 25, λ = 0.1 V⁻¹, γ = 0\n\nCircuit details\nVin is applied through a 1 kΩ resistor to the inverting terminal of an ideal op-amp\nNon-inverting terminal is connected to 1.5 V\nAn NMOS transistor is connected in the feedback path\nOutput voltage is Vo\n\nInput\nVin = 2.5 V + 1 mV sin(ωt)\n\nFind\nVo = ?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q36-1.jpg",
+    "height": 461,
+    "width": 800,
+    "alt": "Figure for Q36 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 37,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine type of feedback (negative or positive) using loop gain method",
+  "code": null,
+  "problem": "1) Determine type of feedback (negative or positive) using loop gain method.\n2) Determine loop gain by breaking the loop at node 1 and 2 (if applicable.)\n3) Determine voltage gain Vout/Vin.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q37-1.jpg",
+    "height": 461,
+    "width": 800,
+    "alt": "Figure for Q37 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 38,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "How initial conditions create temporary zeros",
+  "code": null,
+  "problem": "Initial Condition Creates temporary Zeros in the System\n\n1) Determine transfer function for both circuits. For what value of V0, both are same? What is the location of pole and zero? What is the response of circuit for given step input?\n2) Now set vC(0) in the circuit from Vx/2 to -Vx/2. How does the pole-zero location and system response change?\n3) Determine settling time to reach output to 95% of final value for cases:\nvC(0) = 0, vC(0) = Vx/2, vC(0) = -Vx/2\nWhat is the final conclusion?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q38-1.jpg",
+    "height": 619,
+    "width": 800,
+    "alt": "Figure for Q38 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 39,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Ways to build a given first-order step response",
+  "code": null,
+  "problem": "1st order system response:\nFor step Vin(t), Vout(t) exponentially reducing from 1 V to -2 V>\n\nIn how many ways, analog circuit can be implemented to generate the given response. Use R, C, MOSFET, OP-amp (ideal).\n\nFor MOSFET Circuit, Consider\nVDD = 5V, Kn = μn Cox (W/L) = 0.5 mA/V², Vth = 0.5V\n\nNeglect resistance of input voltage source. Assume appropriate value of data, if missing.\n\nRecently posted questions related to poles and zeros:",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q39-1.jpg",
+    "height": 574,
+    "width": 800,
+    "alt": "Figure for Q39 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 40,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Step response of inverting op-amp integrator circuits",
+  "code": null,
+  "problem": "Circuit 1:\nVin(t) is applied through R1 to the inverting input (v-) of the op-amp. The non-inverting input (v+) is grounded. A feedback network connects the output to v-, consisting of capacitor C in parallel with resistor R2. The output is vo(t). The op-amp is powered by +5 V and -5 V supplies.\n\nCircuit 2:\nVin(t) is applied through R1 to the inverting input (v-) of the op-amp. The non-inverting input (v+) is grounded. The feedback consists of only a capacitor C between output and v-. The output is vo(t). The op-amp is powered by +5 V and -5 V supplies.\n\nVin(t) = unit step function;   R1 = R2 = 1 ohm, C = 1 F\n\nPlot the following for 0 < t < 15 seconds: vo(t), vC(t), v-(t), IR1(t), IR2(t), IC(t)",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q40-1.jpg",
+    "height": 468,
+    "width": 800,
+    "alt": "Figure for Q40 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 41,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Plot Vo for Vi varying from 0 to VDD",
+  "code": null,
+  "problem": "Plot Vo for Vi varying from 0 to VDD. How the curve changes if:\ni) W/L → Very high\nii) W/L → Very low",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q41-1.jpg",
+    "height": 459,
+    "width": 800,
+    "alt": "Figure for Q41 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 42,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Stacked NMOS pair: ID and Vout versus Vin",
+  "code": null,
+  "problem": "Kn' = μₙCₒₓ = 136 μA/V², (W/L)₁ = (W/L)₂ = 10, Vth = 0.7 V, λ = γ = 0\n\nVin (top node), ID (downward current), M₁ gate = 3 V, M₂ gate = 1.5 V\nVout at the intermediate node between M₁ and M₂\n\nDC value of ID, Vout ??\n(Assuming M₁, M₂ → saturation region)\n\nPlot ID vs Vin, Vout vs Vin ??\n\nHow does the plot change if\ni) (W/L)₁ = 500, (W/L)₂ = 10\nii) (W/L)₁ = 10, (W/L)₂ = 500",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q42-1.jpg",
+    "height": 686,
+    "width": 800,
+    "alt": "Figure for Q42 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 43,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Creating RHP Zero using Op-Amp (In continuation with Question #39)",
+  "code": null,
+  "problem": "Creating RHP Zero using Op-Amp (In continuation with Question #39)\n\nDifferential Amplifier using Op-Amp.\nConsider a differential amplifier configuration with:\nR2 = R1, R3 = RF\nThe output voltage is given by: Vout = -(RF/R1)×(Vx - Vy)\n\nDesign Objective\nModify the circuit by changing voltage sources, resistor values, and adding/removing elements such that the system produces the following first-order step response.\n\nInput : Vin(t) is a step input of magnitude 1:\nVin(t) = 0 for t < 0\nVin(t) = 1 for t ≥ 0\n\nDesired Output: Vout(t) should satisfy:\nVout(0) = 1 (starts at 1 at t = 0)\nVout(t) decreases over time\nVout(∞) = −2 (settles at −2 as t → ∞)",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q43-1.jpg",
+    "height": 534,
+    "width": 800,
+    "alt": "Figure for Q43 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 44,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Two op-amps with NMOS devices: bias point analysis",
+  "code": null,
+  "problem": "Given\n• Ideal op-amps (A1 = A2 = ∞), Op-amp supply voltages: ±5V, VDD = 5V\n• NMOS parameters:\n– Kn = 8 mA/V²\n– Vth = 0.5V\n– λ = 0, γ = 0\n• R1 = R2 = 1 kΩ\n\nTask\nFind the following\n• Vo, ID1, ID2, IR1, IR2, Vx1, Vx2\n\n💡 Key concepts involved:\nFeedback, virtual short, MOS operating regions, and bias point stabilization.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q44-1.jpg",
+    "height": 647,
+    "width": 800,
+    "alt": "Figure for Q44 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 45,
+  "section": "Differential pairs",
+  "sectionSlug": "differential-pairs",
+  "topic": "Differential pairs",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine differential gain",
+  "code": null,
+  "problem": "Due to the manufacturing defect, a parasitic resistance has appeared in the circuit as shown below.\nAssume all MOSFETs are in saturation region before and after adding parasitic resistance.\n\nAssume that C₁, CL, CT are the lumped capacitances at drain of M₁ & M₃, drain of tail transistor, output node respectively. These include all internal capacitances of MOSFETs.\n\n(i) Determine differential gain:\nVout /(Vin₁ − Vin₂) at DC\n\n(ii) Determine individual transfer functions for Gm(s) and Rout(s)\nThen determine Av(s) using Av(s) = Gm(s)×Rout(s)\n\n(iii) Compare DC differential gain, poles, and zeros with the original circuit.\n\nNote\nConsider λ = 0 for Gm and pole-zero calculation\nConsider λ ≠ 0 for Rout calculation",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q45-1.jpg",
+    "height": 540,
+    "width": 800,
+    "alt": "Figure for Q45 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 46,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Determine: IR1, IR2, IR3, Vo′, Vo for the given op-amp circuit",
+  "code": null,
+  "problem": "Determine: IR1, IR2, IR3, Vo′, Vo for the given op-amp circuit.\n\nCase (i): R2 = 1 kΩ\nCase (ii): R2 = 4 kΩ\n\nGiven Parameters are\nIS = 1 mA\nRS = 2 kΩ\nR1 = 1 kΩ\nR3 = 2 kΩ\nOp-amp: A → ∞ (Ideal)\nSupply: ±5V",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q46-1.jpg",
+    "height": 509,
+    "width": 800,
+    "alt": "Figure for Q46 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 47,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "How CS amplifier gain scales with ID, W/L and Vov",
+  "code": null,
+  "problem": "Consider a single stage CS amplifier.\n\nThere is a current source ID connected from VDD to the drain of an NMOS transistor.\nThe source of the NMOS is grounded.\nThe input Vin is applied to the gate.\nThe output Vout is taken at the drain.\n\nGain of the amplifier = Av\nfor given W/L and Vov.\n\nHow does the gain change if\nID,new = 2*ID, W/L and Vov → Same.\nID,new = 2*ID, Vov,new = sqrt(2) Vov, W/L → same.\nID,new = 2*ID, (W/L),new = 2(W/L), Vov → same.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q47-1.jpg",
+    "height": 617,
+    "width": 800,
+    "alt": "Figure for Q47 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 48,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Minimum current selector circuits",
+  "code": null,
+  "problem": "Minimum current selector circuits\nFIGURE 1: Determine Iout & mode of operation of NMOS M1 and M3 if\na) Ip > In\nb) Ip < In\n\nFIGURE 2: Determine Iout & mode of operation of NMOS M1 and M2 if\na) Ip >> In\nb) Ip << In\nc) Ip = In\n\nFIGURE 3: Determine I1, I2, I3, I4, Iout and Vout.\nFor NMOS: kp = μnCox (W/L) = 8 mA/V², Vtn = 0.5 V",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q48-1.jpg",
+    "height": 723,
+    "width": 480,
+    "alt": "Figure for Q48 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 49,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "What is the fastest way of calculating voltage gain of these circuits?",
+  "code": null,
+  "problem": "Questions from “Design of Analog CMOS Integrated Circuit by Prof. Behazad Razavi”\nWhat is the fastest way of calculating voltage gain of these circuits?\n*Apply techniques to break the circuit into well-known building blocks so that the voltage gain can be written directly using standard gain formulas.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q49-1.jpg",
+    "height": 516,
+    "width": 800,
+    "alt": "Figure for Q49 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 50,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Series connected MOS transistors",
+  "code": null,
+  "problem": "Series connected MOS transistors.\nAs shown in the following figure, two MOS transistors (M1 and M2) are connected in series with the same width and different channel lengths L1 and L2. Please use the long-channel model to prove that the overall behavior of M1 and M2 is identical to that of a single MOS transistor with the length of (L1+L2).\n\nShow that the bottom MOSFET, Figure in a series connection of two MOSFETs cannot operate in the saturation region. Hint: Show that M1 is always either in cutoff (VGS1 < VTHN) or triode (VDS1 < VGS1 - VTHN).\n\nShow that the current through two transistors in series is equal to the current through a single transistor of twice the length if the transistors are well described by the Shockley model. Specifically, show that IDS1 = IDS2 when the transistors are in their linear region: VDS < VDD - Vt, VDD > Vt (this is also true in saturation). Hint: Express the currents of the series transistors in terms of V1 and solve for V1.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q50-1.jpg",
+    "height": 334,
+    "width": 800,
+    "alt": "Figure for Q50 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 51,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Find the range of Vin for which all MOSFETs remain in the saturation region",
+  "code": null,
+  "problem": "Circuit parameters\nKn = 200 µA/V², Vth = 0.5 V, Vdd = 2 V, W/L = 10\n\nQuestions\n1) Find the range of Vin for which all MOSFETs remain in the saturation region.\n2) For Vin = 1.5 V, determine the allowable voltage swing at nodes Vx and Vy such that all MOSFETs remain in the saturation region.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q51-1.jpg",
+    "height": 584,
+    "width": 800,
+    "alt": "Figure for Q51 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 52,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine poles and zeros for the output impedance of the given circuits intuitively",
+  "code": null,
+  "problem": "Determine poles and zeros for the output impedance of the given circuits intuitively. Consider C1 >> C2 for both circuits.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q52-1.jpg",
+    "height": 453,
+    "width": 800,
+    "alt": "Figure for Q52 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 53,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine the type of feedback topology, loop gain, feedback factor, open loop…",
+  "code": null,
+  "problem": "Determine the type of feedback topology, loop gain, feedback factor, open loop parameters (Av, Rin, Rout) & closed loop parameters (Av, Rin, Rout). Neglect channel length modulation / Early effect.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q53-1.jpg",
+    "height": 529,
+    "width": 800,
+    "alt": "Figure for Q53 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 54,
+  "section": "Differential pairs",
+  "sectionSlug": "differential-pairs",
+  "topic": "Differential pairs",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Differential gain and tail current of a degenerated pair",
+  "code": null,
+  "problem": "1) Find out differential gain, Ad = Vout/(V1−V2)\n2) Find ISS for parameters: Ad = 5 V/V, kn'(W/L) = 8 mA/V² , RL = 5 kΩ , RS = 500 Ω",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q54-1.jpg",
+    "height": 747,
+    "width": 800,
+    "alt": "Figure for Q54 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 55,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine the type of feedback topology, loop gain, open loop parameters (Av, Rin,…",
+  "code": null,
+  "problem": "Determine the type of feedback topology, loop gain, open loop parameters (Av, Rin, Rout) & closed loop parameters (Av, Rin, Rout). Neglect channel length modulation/Early effect. OP-amp is non-ideal of gain A.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q55-1.jpg",
+    "height": 414,
+    "width": 800,
+    "alt": "Figure for Q55 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 56,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Feedback Analysis",
+  "code": null,
+  "problem": "🚀 Analog Circuit Challenge | Feedback Analysis\n\nHere’s an interesting MOSFET-based circuit to test your understanding of feedback methodology 👇\n\n🔹 Given:\nR1 = 1 kΩ\nR2 = R3 = R4 = 5 kΩ\nM1 → n-channel MOSFETs\nM2 → p-channel MOSFETs\ngm1 = gm2 = 2 mA/V\nro1 = ro2 = ∞\n\n🔹 Task:\n\nDetermine\n• Input Resistance (Rin)\n• Output Resistance (Rout)\n• Voltage Gain (Vout/Vin)\n\nThe circuit involves a feedback path — try identifying the type of feedback and direct transmission path from input to output is important.\n\n💡 Tip: Break the circuit into known small-signal building blocks and apply feedback concepts instead of brute-force nodal analysis.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q56-1.jpg",
+    "height": 490,
+    "width": 800,
+    "alt": "Figure for Q56 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 57,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Flipped voltage follower circuits",
+  "code": null,
+  "problem": "Flipped voltage follower circuits\nDetermine type of feedback topology, open-loop gain, feedback factor, closed-loop output resistance, effective transconductance, and voltage gain.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q57-1.jpg",
+    "height": 531,
+    "width": 800,
+    "alt": "Figure for Q57 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 58,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine the type of feedback topology, loop gain, feedback factor, open-loop Zin,…",
+  "code": null,
+  "problem": "Determine the type of feedback topology, loop gain, feedback factor, open-loop Zin, Zout, Av &\nclosed loop Zin, Zout, Av.\n\n* neglect loading of C1, C2 at output node\n* neglect direct transmission from input to output.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q58-1.jpg",
+    "height": 530,
+    "width": 800,
+    "alt": "Figure for Q58 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 59,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Class-B output stage in negative feedback",
+  "code": null,
+  "problem": "Consider a class-B output stage with input-output characteristics.Transfer characteristic:\nLinear region outside no signl zone, no-signal zone between −V1 and +V1, Saturation at ±Vmax\n\nGiven\nV1 = 0.7 V\nVmax = 4.8 V\ngain = 0.9\n\nNow the given amplifier is put into negative feedback.\n\nOp-amp gain\nA = 10 V/V\n\nQuestions\ni) New value of V1\nii) Gain outside no-signal region\niii) Value of Vin for which output reaches Vmax",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q59-1.jpg",
+    "height": 693,
+    "width": 800,
+    "alt": "Figure for Q59 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 60,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Match each step response to the appropriate pole-zero plot in the figure below",
+  "code": null,
+  "problem": "(i) Match each step response to the appropriate pole-zero plot in the figure below.\n(ii) The pole locations of four second-order systems in standard form are given below.\nConsidering their unit step responses, compare all four systems in terms of their maximum overshoots, settling times, rise times.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q60-1.jpg",
+    "height": 721,
+    "width": 480,
+    "alt": "Figure for Q60 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 61,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "What is phase crossover frequency in terms of pole frequency?",
+  "code": null,
+  "problem": "Consider a 3-stage CS amplifier as shown below, is placed in negative feedback with feedback factor = 1.\n\n1)What is phase crossover frequency in terms of pole frequency?\n2) What is the gain crossover frequency in terms of DC gain and pole frequency?\n3) Is this system stable? If not, what is the constraint on W/L of NMOS transistor to make the system stable for the given parameters:\n4) unCox = 2 mA/V^2, Vov = 0.2 V, RD = 2 kΩ\n5) Repeat (1), (2) and (3) if feedback factor = 0.5\n6) Repeat (1), (2) and (3) if RD' = 2RD\n7) Repeat (1), (2) and (3) if C1' = 2C1",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q61-1.jpg",
+    "height": 560,
+    "width": 800,
+    "alt": "Figure for Q61 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 62,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "2nd Order Amplifier – Frequency Response & Phase Margin Insight",
+  "code": null,
+  "problem": "🚀 2nd Order Amplifier – Frequency Response & Phase Margin Insight\n\nConsider the frequency response of a 2nd order amplifier with unity gain feedback.\n\n🔹 Loop Gain:\nLG(s) = A0/[(1+s/wp1)(1+s/wp2)]\n🔹 Given condition:\nwp2 >> 10*wp1\n🔹 Unity gain frequency:\nwu = wp2 (i.e., equal to the second pole frequency)\n\n📈 Bode Magnitude Characteristics:\n\n• Flat gain at low frequencies\n• First pole at wp1 → slope becomes -20 dB/dec\n• Second pole at wp2 → slope becomes -40 dB/dec\n• Unity gain crossover occurs at wp2\n\n❓ Questions:\nWhat is the phase margin of this system?\nWhat happens to the phase margin if the feedback factor is reduced to half?\n\n💡 This is a classic stability problem — tests your intuition on:\nPole separation\nUnity gain crossover\nEffect of feedback scaling on phase margin",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q62-1.jpg",
+    "height": 594,
+    "width": 800,
+    "alt": "Figure for Q62 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 63,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Phase margin of a single-pole loop after adding a pole",
+  "code": null,
+  "problem": "Consider a single-pole system with unity feedback having loop gain as:\nL(s) = A0/(1+s/wp1), wp1 = 1K rad/sec\n\ni) For PM = 120°, determine value of A0 and gain crossover frequency.\n\nii) Now suppose a pole is introduced at frequency wp2 = 2wp1.\nWhat is the value of new gain crossover frequency and phase margin?\nWhat should be the frequency wp2 for PM = 60°?\n\niii) Now an LHP zero is introduced at frequency wz = 2wp2.\nWhat is the value of new gain crossover frequency and phase margin?\nWhat should be the values of wp2 and wz to achieve PM = 60°?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q63-1.jpg",
+    "height": 531,
+    "width": 800,
+    "alt": "Figure for Q63 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 64,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "What is the phase margin?",
+  "code": null,
+  "problem": "Consider a closed-loop frequency response which shows peaking of 2/β at gain crossover frequency.\n\nFeedback factor β = 1\nw0 is the gain crossover frequency\n\n|Y/X(jw)| represents the magnitude response of the closed-loop transfer function.\nThe system has 2 LHP poles.\n\ni) What is the phase margin?\nii) Determine gain crossover frequency w0 for the phase margin calculated in part (i) if wp1 = 1 MHz and wp2 = 2 MHz\niii) Determine low frequency gain of open-loop amplifier.\niv) Determine damping factor and undamped natural frequency for the given system.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q64-1.jpg",
+    "height": 620,
+    "width": 800,
+    "alt": "Figure for Q64 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 65,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Dominant-pole compensation for a three-pole loop",
+  "code": null,
+  "problem": "📘 Control Systems | Loop Gain & Frequency Compensation\n\nLoop Gain\nLG(jω) = β(5000)/[(1 + jω/10⁴)(1 + jω/(5×10⁵))(1 + jω/10⁷)]\n\n🎯 Given Closed-Loop Requirements:\n• Closed-loop low-frequency gain = 100\n• Phase Margin = 60°\n\n⚙️ Design Objective:\nApply dominant pole frequency compensation to shift the pole: ωp₁ = 10⁴ rad/sec\n➡️ Move this pole to a lower frequency such that the required closed-loop specifications are achieved.\n\n🧮 Calculate:\n1️⃣ Feedback factor (β)\n2️⃣ Dominant pole frequency",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q65-1.jpg",
+    "height": 586,
+    "width": 800,
+    "alt": "Figure for Q65 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 66,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Loop gain and phase-margin constraint of a feedback amplifier",
+  "code": null,
+  "problem": "Given\n(W/L)1 = (W/L)2 = (W/L)3 = 50\nISS = Io = 0.1 mA\nλn = 0.1 V⁻¹\nkn' = μₙCox = 100 μA/V²\nC1 = C2 = 1 pF\nRD = 10 kΩ\n\n🧠 Problem Statements:\n1) Determine the loop gain transfer function, LG(s).\n2) Find the constraint on RD to achieve a minimum phase margin of 60°\n3) If C₁ = 1 pF and RD = 10 kΩ, determine the constraint on C₂ for PM ≥ 60°\n4) If C₂ = 1 pF and RD = 10 kΩ, determine the constraint on C₁ for PM ≥ 60°",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q66-1.jpg",
+    "height": 759,
+    "width": 800,
+    "alt": "Figure for Q66 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 67,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Transresistance amplifier (Vout/Iin)",
+  "code": null,
+  "problem": "Transresistance amplifier (Vout/Iin)\n\nGiven\nR1 = 5 kΩ\nR2 = 20 kΩ\ngm1 = gm2 = 1 mA/V\nC1 = C2 = CL = 1 pF\nλ = γ = 0\n\nNeglect loading of R2 and C2 at the Vout node.\n\nDetermine\nGain crossover frequency\nPhase crossover frequency\nPhase margin of the circuit",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q67-1.jpg",
+    "height": 984,
+    "width": 800,
+    "alt": "Figure for Q67 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 68,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "TWO-STAGE CMOS OP-AMP CIRCUIT AND DESIGN PROBLEM",
+  "code": null,
+  "problem": "TWO-STAGE CMOS OP-AMP CIRCUIT AND DESIGN PROBLEM\n\nGIVEN PARAMETERS\nVDD = 3 V, ISS = 1 mA, ID,M5 = ID,M7 = 1 mA, Kn' = 100 µA/V², Kp' = 50 µA/V², Vthn = |Vthp| = 0.5 V, λn = 0.1 V⁻¹, λp = 0.2 V⁻¹\n\nTRANSISTOR SIZING\n(W/L)1 = (W/L)2 = (W/L)3 = (W/L)4 = 100, (W/L)5 = (W/L)7 = 150\n\nCAPACITORS\nC1 = 0.1 pF, C2 = 1 pF\n\nDESIGN OBJECTIVE\nCompensate the given op-amp circuit using a capacitor CC across the input and output of the 2nd stage.\nMinimum required phase margin = 60°\nKeep the RHP zero introduced by CC at 5× unity gain frequency\n\n(i) Determine the frequency location of the RHP zero.\nAlso calculate the required (W/L) of M6 and M8 at this zero frequency.\nFind the location of poles before and after adding compensation capacitor.\n\n(ii) Find the resistance value in series with CC to place the zero on top of the non-dominant pole.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q68-1.jpg",
+    "height": 717,
+    "width": 480,
+    "alt": "Figure for Q68 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 69,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Two-Stage Op-Amp in Negative Unity Feedback",
+  "code": null,
+  "problem": "Two-Stage Op-Amp in Negative Unity Feedback\n\nGiven Parameters\nUnity gain frequency, ωu = 10 Mrad/Sec\nSecond pole frequency, ωp2 = 5ωu\nZero frequency, ωz = 10ωu\nC2 = 10 pF\nKn' = 100 μA/V²\nKp' = 50 μA/V²\nVthn = |Vthp| = 0.5 V\nID (M5) = 50 μA\nID (M7) = 300 μA\n\nFind\nW1/L1, W6/L6, and Cc",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q69-1.jpg",
+    "height": 690,
+    "width": 800,
+    "alt": "Figure for Q69 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 70,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "2-Stage CMOS Op-Amp (Negative Unity Feedback)",
+  "code": null,
+  "problem": "2-Stage CMOS Op-Amp (Negative Unity Feedback)\n\nGIVEN PARAMETERS\nKn′ = 110 µA/V²\nKp′ = 50 µA/V²\nVthn = |Vthp| = 0.7 V\nλn = 0.04 V⁻¹\nλp = 0.05 V⁻¹\nCc = 2 pF\nCL = 10 pF\nLength of all transistors = 1 µm\nSlew rate = 10 V/µs\n+ICMR = 0.8 V, −ICMR = 0 V\nUnity loop gain frequency, ωu = 10 MHz\nPhase margin = 60°\n(gm6 = 10 gm1 and VSG4 = VSG6)\n\nPROBLEM STATEMENT\nDetermine widths of every transistor and the dc currents I5 and I7 to satisfy the given specifications.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q70-1.jpg",
+    "height": 716,
+    "width": 480,
+    "alt": "Figure for Q70 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 71,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Two-stage op-amp in unity feedback: loop gain and UGF",
+  "code": null,
+  "problem": "Consider a 2-stage op-amp connected in unity feedback loop.\n\nVDD = 2.5 V, VSS = −2.5 V\n\nLength of all transistors = 1 µm\nW1 = W2 = W3 = W4 = 10 µm\nW5 = 2 µm\nW6 = W7 = 10 µm\nW8 = W9 = 1 µm\n\nCL = 20 pF, CC = 5 pF\n\nkn' = 110 µA/V²\nkp' = 50 µA/V²\nVthn = |Vthp| = 0.7 V\nλn = λp = 0.04 V⁻¹\n\nDetermine\ni) DC loop gain\nii) Unity loop gain frequency\niii) Poles and zero frequency\niv) Phase margin\n\nNow the 2-stage op-amp is placed in inverting configuration.\nVin = 1 V\nR1 = 10 kΩ\nR2 = 10 kΩ\nNon-inverting input = 0.6 V\n\nDetermine the parameters again for the given non-inverting configuration.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q71-1.jpg",
+    "height": 673,
+    "width": 480,
+    "alt": "Figure for Q71 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 72,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Phase margin and bandwidth of an inverting amplifier versus R2",
+  "code": null,
+  "problem": "Consider an op-amp in inverting configuration with open loop transfer function:\n\nAv(s) = 10^4/[(1 + s/10^4)(1 + s/10^8)]\n\nR1 = 1 kΩ\n0.1kΩ ≤ R2 ≤ 10kΩ\n\nDetermine smallest phase margin, lowest bandwidth, largest time constant of closed loop amplifier. What is the corresponding R2 value for each parameter.\nDetermine R2 value for 76° phase margin. What is corresponding bandwidth and time constant?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q72-1.jpg",
+    "height": 476,
+    "width": 800,
+    "alt": "Figure for Q72 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 73,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Poles and zeros with CL >> C2 >> C1",
+  "code": null,
+  "problem": "Given condition\nCL >> C2 >> C1\n\nAssumptions\nλ = 0 for Gm\nλ ≠ 0 for Rout\n\nProblem\nDetermine poles and zeros of Vout/Vin.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q73-1.jpg",
+    "height": 820,
+    "width": 800,
+    "alt": "Figure for Q73 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": "Abhishek Roy"
+ },
+ {
+  "id": 74,
+  "section": "Frequency response & stability",
+  "sectionSlug": "frequency-response-and-stability",
+  "topic": "Frequency response & stability",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine poles & zeros of Vout/Vin",
+  "code": null,
+  "problem": "Problem\nDetermine poles & zeros of Vout/Vin.\nHow does the poles and zeros change if C3 >> C1 & C2.\n\nAssumptions\nC1 = Cgs1 + Cgs2\nC2 = Cgd1 + Cgd2\nC3 = Cdb1 + Cdb2\n\nM1 → gm1, ro1\nM2 → gm2, ro2",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q74-1.jpg",
+    "height": 485,
+    "width": 800,
+    "alt": "Figure for Q74 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": "Jai Chawla"
+ },
+ {
+  "id": 75,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Input impedance two ways: poles/zeros and loop gain",
+  "code": null,
+  "problem": "1) Determine transfer function Zin = Vin/Iin by using Zin at ω = 0/∞, poles and zeros of Zin.\n\n2) Determine transfer function Zin = Vin/Iin by using feedback factor, open loop gain and loop gain.\n\nConsider λ = γ = 0 for all three circuits.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q75-1.jpg",
+    "height": 548,
+    "width": 800,
+    "alt": "Figure for Q75 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 76,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Differential amplifier in feedback: loop gain and unity-gain frequency",
+  "code": null,
+  "problem": "The given differential amplifier is placed in negative feedback of β = 0.5. Determine:\n\ni) DC loop gain\nii) Pole frequency\niii) Unity-gain frequency",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q76-1.jpg",
+    "height": 407,
+    "width": 800,
+    "alt": "Figure for Q76 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 77,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Node-by-node analysis of a 5T OTA",
+  "code": null,
+  "problem": "Given conditions\nλ_M1, λ_M2 and λ_M3, λ_M4 ≠ 0\nλ_M5 = 0,    gmro >> 1\nM1 and M2 are matched\nM3 and M4 are matched\n\nInputs\nLeft input = VCM + Vid/2\nRight input = VCM − Vid/2\n\nBias\nM5 acts as an ideal current source\nGate voltage of M5 = Vb\n\nNodes\nNode 1 = Left drain node\nNode 2 = Common source node of M1 and M2\nNode 3 = Right drain node/Output node\n\nProblem\nDetermine resistance looking into node 1, 2 and 3.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q77-1.jpg",
+    "height": 515,
+    "width": 800,
+    "alt": "Figure for Q77 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 78,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Gain of a 5T OTA with and without tail output resistance",
+  "code": null,
+  "problem": "λM1, λM2, λM3, λM4 ≠ 0\ngm ro >> 1\n\nDetermine Vout/Vin and Vx/Vin if\n(i) λM5 = 0\n(ii) λM5 ≠ 0",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q78-1.jpg",
+    "height": 503,
+    "width": 800,
+    "alt": "Figure for Q78 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 79,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Single-ended and differential gain of a 5T OTA",
+  "code": null,
+  "problem": "Given conditions\nλ_M1, λ_M2 and λ_M3, λ_M4 ≠ 0\nλ_M5 = 0,  gmro >> 1\nM1 and M2 are matched\nM3 and M4 are matched\n\nProblem\nDetermine voltage gain Vout(1)/Vid and Vout(2)/Vid.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q79-1.jpg",
+    "height": 502,
+    "width": 800,
+    "alt": "Figure for Q79 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 80,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine Vout/VDD and PSRR of the 5T OTA circuit in negative feedback loop",
+  "code": null,
+  "problem": "Determine Vout/VDD and PSRR of the 5T OTA circuit in negative feedback loop.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q80-1.jpg",
+    "height": 342,
+    "width": 800,
+    "alt": "Figure for Q80 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 81,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "PSRR+ and PSRR− of a two-stage op-amp in unity feedback",
+  "code": null,
+  "problem": "Assume two-stage op-amp connected in unity negative feedback, determine positive PSRR (PSRR+) and negative PSRR (PSRR-) of 2-stage op-amp at DC frequency.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q81-1.jpg",
+    "height": 663,
+    "width": 800,
+    "alt": "Figure for Q81 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 82,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Op-amp output and load current across operating regions",
+  "code": null,
+  "problem": "Determine Vo1, Vo2 and IRL for:\n\ni) R1 = 2 kΩ, Vi = 1 V\nii) R1 = 2 kΩ, Vi = 10 V\niii) R1 = 0.5 kΩ, Vi = 10 V",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q82-1.jpg",
+    "height": 476,
+    "width": 800,
+    "alt": "Figure for Q82 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 83,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Output current, resistance and swing of a current mirror",
+  "code": null,
+  "problem": "For the circuit mirror circuit\nGiven Data\nVDD = 5 V, Vthn = |Vthp| = 0.7 V\nkn' = 100 µA/V² , kp' = 50 µA/V²\n(W/L)1 = 10 , (W/L)2 = 20\n(W/L)3 = 50\n\nFor the given data of a current mirror circuit, determine:\ni) Iout? (Ignore λ)\nii) λn = λp = 0.02 V⁻¹ , Rout?\niii) Maximum value of Vout to keep all transistors in saturation region.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q83-1.jpg",
+    "height": 558,
+    "width": 800,
+    "alt": "Figure for Q83 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 84,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Sizing a current mirror for Io = Iref and 2·Iref",
+  "code": null,
+  "problem": "For the Current Mirror circuit\n\nGiven\nIref = 500 µA;  R = 250 Ω;  (W/L)1 = 10;  μₙCox = 2.5 mA/V²\n\n1) Determine (W/L)2 such that Io = Iref and Io = 2*Iref for both circuits (a) and (b).\n2) Find Vo(min) to keep all transistors in saturation region. Also find output resistance Rout. λ = 0.1 V⁻¹.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q84-1.jpg",
+    "height": 773,
+    "width": 800,
+    "alt": "Figure for Q84 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 85,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Low-voltage, high-swing cascode current mirror (Intel)",
+  "code": null,
+  "problem": "🚀 Intel Interview Question on Current Mirror\n(Low Voltage, High Swing Cascode Current Mirror)\n\nConsider a cascode current mirror\nVov = overdrive voltage of M1\nKn′, Vt are same for all transistors\n\n1) Assume: (W/L)₀ = 1; (W/L)₁ = (W/L)₂ = (W/L)₃ = (W/L)₄. Size transistors such that Iout = Iref\n2)Assume: (W/L)₁ = 1; (W/L)₃ = 1/4. Size M₀, M₂, M₄ such that Iout = 2Iref\n3) Repeat part (2) if (W/L)₃ = (W/L)₁ = 1",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q85-1.jpg",
+    "height": 735,
+    "width": 800,
+    "alt": "Figure for Q85 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 86,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Cascode Current Mirror Circuit",
+  "code": null,
+  "problem": "Cascode Current Mirror Circuit\nVb = VGS3 + VDS2\nμnCox = 2.5 mA/V²; Vth = 0.7 V; Iref = 0.5 mA\n(W/L)₁ = (W/L)₂ = (W/L)₃ = 10\n\nDetermine Value of Resistance R to make Iout = Iref ??\ni) Vb = 1.1 V\nii) Vb = 1.5 V",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q86-1.jpg",
+    "height": 501,
+    "width": 800,
+    "alt": "Figure for Q86 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 87,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Wilson Current Mirror circuit",
+  "code": null,
+  "problem": "Wilson Current Mirror circuit\nGiven data\nμnCox = 2.5 mA/V²; (W/L) for transistors M1 to M4 = 10; Vtn = 0.5 V; λ = 0.05 V⁻¹; Iref = 0.5 mA\n\n1) In circuit (a), determine the approximate value of Iout. (M1 and M2 are operating at different VDS values.)\n2) In circuit (b), Iout equals Iref at some value of Vout. If Vout changes by 0.1 V, what is the change in Iout?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q87-1.jpg",
+    "height": 677,
+    "width": 800,
+    "alt": "Figure for Q87 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 88,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Low Voltage, High Swing Cascode Current Mirror",
+  "code": null,
+  "problem": "(Low Voltage, High Swing Cascode Current Mirror)\n\nGiven data\n(W/L)1 = (W/L)2 = (W/L)3 = (W/L)4 = 10/1; (W/L)0 = (1/4)*(10/1)\nIref = 0.5 mA; μnCox = 2.5 mA/V²; Vth = 0.5 V\n\n**Circuit (b) is an alternative implementation of Circuit (a) to avoid the need for a separate reference current (Iref) for biasing transistor M0.\n\nQuestions\n1)Find the value of R such that both circuits have the same minimum output voltage Vout,min.\n2) How does the value of R change if M1 and M2 are biased to have a 100 mV margin i.e. VDS = Vov + 100 mV.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q88-1.jpg",
+    "height": 835,
+    "width": 800,
+    "alt": "Figure for Q88 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 89,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Gain boosting in Current Mirror circuit",
+  "code": null,
+  "problem": "Gain boosting in Current Mirror circuit\n(📌One correction in the question. Source terminal of M4 is grounded.)\n\nGiven parameters\nμnCox = 100 μA/V²; Iin = 25 μA; Ibias = 50 μA; VDD = 5 V\nVtn = 0.4 V; λ = 0.02 V⁻¹; (W/L)1 = 7.5; (W/L)2 = (W/L)3 = 30\n\nQuestions\n1) Determine (W/L) of M4 for good matching between M1 and M2.\n2) What is the value of Iout, Rout, Vout,min.\n3) Advantage and disadvantage of this current mirror topology.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q89-1.jpg",
+    "height": 640,
+    "width": 800,
+    "alt": "Figure for Q89 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 90,
+  "section": "Current mirrors",
+  "sectionSlug": "current-mirrors",
+  "topic": "Current mirrors",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Cascode Current Mirror",
+  "code": null,
+  "problem": "Cascode Current Mirror\nGiven Data\nVDD = 5 V; Iin = 32 μA; Vth = 0.6 V; VB = 1 V\nμnCox = 100 μA/V²; λn = 0.02 V⁻¹\n(W/L)₁ = (W/L)₂ = 4; (W/L)₃ = 16; (W/L)₄ = 4; (W/L)₆ = 2\n\nFind\n(i) Determine (W/L)₅ such that M₁ operates at the edge of saturation.\n(ii) Calculate: Iout & Vout,min.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q90-1.jpg",
+    "height": 918,
+    "width": 800,
+    "alt": "Figure for Q90 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 91,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Bandgap Reference Circuit",
+  "code": null,
+  "problem": "Bandgap Reference Circuit\n\nGiven Data\nR₁ = 1 kΩ; R₂ = 10 kΩ; AE2 = 8AE1\nVT = 26 mV & VBE = 700 mV (at room temperature)\nβ = ∞; (W/L)₁ = (W/L)₂\n\nQuestions\ni) Value of reference voltage Vref\nii) Minimum VDD required to properly operate the BGR circuit\n|VDS,min| across PMOS = 100 mV.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q91-1.jpg",
+    "height": 502,
+    "width": 800,
+    "alt": "Figure for Q91 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 92,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Bandgap Reference Circuit",
+  "code": null,
+  "problem": "Bandgap Reference Circuit\nSupply independent Current reference circuit\nBeta Multiplier Reference (BMR) circuit\n\nGiven Data\nVT = 26 mV, μnCox = 100 μA/V², λ = γ = 0\n\nQuestions\ni) Iref ??\nii) Dependence of Iref on temperature (T): Iref ∝ Tᵐ\nWhat is the value of m? Consider μn ∝ T⁻³ᐟ².",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q92-1.jpg",
+    "height": 997,
+    "width": 800,
+    "alt": "Figure for Q92 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 93,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Correct topology for constant-gm and PTAT bias circuits (Intel, TI)",
+  "code": null,
+  "problem": "Intel, Texas Instruments Interview Question\n\nConstant-gm Bias Circuit\nSelf-Bias PTAT Current Generator Circuit\n\nQuestion\nEvaluate which topology is correct for implementation of Constant-gm bias circuit & self-bias PTAT current generator circuit.\n(Use loop gain method)",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q93-1.jpg",
+    "height": 669,
+    "width": 480,
+    "alt": "Figure for Q93 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 94,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Constant-gm Bias Circuit with differential Amplifier",
+  "code": null,
+  "problem": "Constant-gm Bias Circuit with differential Amplifier\n\nQuestion\nFor the given set of values for k₁, k₂, k₃ & k₄, which are not correct for setting up current in constant-gm bias circuit.\nDetermine Vout/Vid for correct set of values for k₁, k₂, k₃ and k₄.\n\ni) k₁ = k₃ = k₄ = 1, k₂ = 4\nii) k₁ = k₂ = k₄ = 1, k₃ = 4\niii) k₁ = k₃ = 1, k₂ = k₄ = 4\niv) k₁ = k₄ = 1, k₂ = k₃ = 4\nv) k₁ = 2, k₃ = 4, k₂ = k₄ = 1\nvi) k₁ = k₃ = 1, k₂ = 4,  k₄ = 2",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q94-1.jpg",
+    "height": 648,
+    "width": 480,
+    "alt": "Figure for Q94 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 95,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Variants of Constant-gm Bias Circuits",
+  "code": null,
+  "problem": "Synopsys Interview Question (Variants of Constant-gm Bias Circuits)\nBeta Multiplier Circuit\n\nQuestion\n1) Circuit 1: Determine loop gain of the circuit. How does loop gain vary with change in value of N?\n2) Circuit 2: Determine sign of op-amp & loop gain of the circuit.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q95-1.jpg",
+    "height": 653,
+    "width": 480,
+    "alt": "Figure for Q95 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 96,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Stability of a constant-gm bias circuit with an off-chip resistor (Intel)",
+  "code": null,
+  "problem": "Intel Interview Question\n(Constant-gm Bias Circuit/Beta Multiplier Circuit)\n\nGiven that\nR → OFF-chip Resistor.\nCp → Large parasitic capacitance including the chip-pad & board.\nλ = γ = 0\nVtest, Vret = Test & return voltage.\nC1, C2 → other parasitic capacitances.\n\nQuestion\n1) Determine and plot loop gain transfer function, LG(s) = Vret(s)/Vtest(s)\n2) Suggest a way to improve loop gain transfer function characteristics.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q96-1.jpg",
+    "height": 872,
+    "width": 800,
+    "alt": "Figure for Q96 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 97,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "What are the factors to be considered while selecting the value of 'N'",
+  "code": null,
+  "problem": "Synopsys Interview Question\n(Bandgap Reference Circuit)\n\nQuestion\nWhat are the factors to be considered while selecting the value of 'N'.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q97-1.jpg",
+    "height": 775,
+    "width": 800,
+    "alt": "Figure for Q97 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 98,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Constant gm bias Circuit/Beta Multiplier circuit",
+  "code": null,
+  "problem": "(Constant gm bias Circuit/Beta Multiplier circuit)\n\nGiven that\nVDD = 1.8 V\n(W/L)3 = 4(W/L)4\n(W/L)1 = (W/L)2\nλ = γ = 0\nVOV1 = VOV2 = 200 mV\nμnCox = 300 μA/V²\nμpCox = 100 μA/V²\nL = 1 μm\nRequired constant transconductance, gm = 1 mA/V\nPower Dissipation (without op-amp) = 500 μW.\n\nQuestion\nSize the transistors M1, M2, M3, M4 and determine value of resistance, R.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q98-1.jpg",
+    "height": 822,
+    "width": 800,
+    "alt": "Figure for Q98 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 99,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Banba architecture for Bandgap reference circuit",
+  "code": null,
+  "problem": "(Banba architecture for Bandgap reference circuit)\n\nQuestion\nChoose Ra and Ra' such that Vref is independent of temperature & scaled version of Bandgap Voltage.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q99-1.jpg",
+    "height": 517,
+    "width": 800,
+    "alt": "Figure for Q99 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 100,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Banba architecture for Low-voltage Bandgap reference circuit",
+  "code": null,
+  "problem": "(Banba architecture for Low-voltage Bandgap reference circuit)\n\nQuestion\nWhich type of differential-amplifier is better of BGR circuit: 1) NMOS differential input & PMOS current mirror load 2) PMOS differential input & NMOS current mirror load",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q100-1.jpg",
+    "height": 372,
+    "width": 800,
+    "alt": "Figure for Q100 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 101,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Low-voltage Bandgap reference circuit",
+  "code": null,
+  "problem": "(Low-voltage Bandgap reference circuit)\n\nQuestion\n1) Determine refence voltage, Vref in terms of circuit parameters.\n2) What is the component of differential amplifier's offset voltage at output?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q101-1.jpg",
+    "height": 678,
+    "width": 800,
+    "alt": "Figure for Q101 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 102,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine the output voltage, vout for the given op-amp circuit",
+  "code": null,
+  "problem": "Determine the output voltage, vout for the given op-amp circuit.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q102-1.jpg",
+    "height": 436,
+    "width": 800,
+    "alt": "Figure for Q102 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 103,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine signs (all possible combinations of A, B, C, D) of op-amp 1 & 3 to make…",
+  "code": null,
+  "problem": "Determine signs (all possible combinations of A, B, C, D) of op-amp 1 & 3 to make overall feedback loop as negative and corresponding output voltage, Vout.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q103-1.jpg",
+    "height": 844,
+    "width": 1561,
+    "alt": "Figure for Q103 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 104,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "NMOS versus PMOS LDO",
+  "code": null,
+  "problem": "NMOS & PMOS LDO comparison/Linear Voltage Regulators/Low Dropout Regulars\n\n⚡NMOS vs PMOS LDO:\nThe key difference between PMOS and NMOS LDO is the dropout voltage i.e. voltage difference between VDD and Vout terminal. Higher the dropout voltage, lower the power efficiency.\n\nPMOS LDO\n🔹 VSG of the PMOS pass transistor can be varied according to the load current, with the constraint VSD ≥ VSG − |VTHp|\n\n🔹The maximum output voltage can be approximately one overdrive voltage, Veff (~100 mV), below the supply voltage. Therefore, the PMOS LDO can achieve a very low dropout voltage without requiring additional gate-boosting circuitry. This low dropout results in higher power efficiency.\n\nNMOS LDO\n🔹If the error amplifier is operated at same supply voltage as NMOS then assuming that the error amplifier’s output voltage, Vx must be at least one overdrive voltage, Veff below the VDD. To turn ON the NMOS transistor Mn, Vout must be VGS voltage below the gate voltage, Vx (output voltage of error amplifier) i.e. Vout,max = Vx-VGS = Vx-(Veff+Vthn) = VDD-Veff-Vthn. The minimum dropout voltage will be VDD-Vout,max = 2Veff+Vthn.\n\n🔹This dropout can be significantly reduced when a native NMOS with VTHn ≈ 0 is available.\n\n🔹 The charge pump enables very low dropout in an NMOS LDO by boosting the gate voltage above VDD, but it adds circuit complexity, quiescent current and switching noise. Thus, there is a trade-off between lower dropout voltage and higher power consumption/complexity.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q104-1.jpg",
+    "height": 1315,
+    "width": 976,
+    "alt": "Figure for Q104 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 105,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "PMOS LDO output impedance and PSR versus frequency",
+  "code": null,
+  "problem": "PMOS Low Dropout Regulator (LDO) output impedance and Power Supply Rejection (PSR) plot as a function of frequency.\n\nQuestions\n1) Plot Zout and PSR = Vout/VDD as a function of frequency. Assume dominant pole is at output of error amplifier.\n2) How does the PSR change if CC is connected in between supply & output of error amplifier?",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q105-1.jpg",
+    "height": 1040,
+    "width": 1350,
+    "alt": "Figure for Q105 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 106,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "PMOS LDO with off-chip capacitor ESR and ESL",
+  "code": null,
+  "problem": "PMOS Low Dropout Regulator (LDO) output impedance and Power Supply Rejection (PSR) plot as a function of frequency.\n\nCout → off-chip Capacitor\nRESR, LESL → Effective series inductance and\nEffective series resistance of off-chip\ncapacitor.\nCint → ON-chip decoupling Capacitance (Cint < Cout)\n\nQuestion\n* Plot open loop gain (AOL), output impedance (Zout) and power supply rejection (PSR) = Vout/Vdd as a function of frequency.\n(Consider dominant pole at output terminal of LDO)",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q106-1.jpg",
+    "height": 1182,
+    "width": 1296,
+    "alt": "Figure for Q106 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 107,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "LDO / linear regulator concept questions",
+  "code": null,
+  "problem": "Analog circuit design interview questions on Low Dropout Regulator (LDO)/Linear Voltage Regulator (LVR).\n\nQuestions",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q107-1.jpg",
+    "height": 360,
+    "width": 480,
+    "alt": "Figure for Q107 (1 of 5)"
+   },
+   {
+    "src": "/practice/analog/q107-2.jpg",
+    "height": 360,
+    "width": 480,
+    "alt": "Figure for Q107 (2 of 5)"
+   },
+   {
+    "src": "/practice/analog/q107-3.jpg",
+    "height": 360,
+    "width": 480,
+    "alt": "Figure for Q107 (3 of 5)"
+   },
+   {
+    "src": "/practice/analog/q107-4.jpg",
+    "height": 360,
+    "width": 480,
+    "alt": "Figure for Q107 (4 of 5)"
+   },
+   {
+    "src": "/practice/analog/q107-5.jpg",
+    "height": 360,
+    "width": 480,
+    "alt": "Figure for Q107 (5 of 5)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 108,
+  "section": "References, bias & regulators",
+  "sectionSlug": "references-bias-and-regulators",
+  "topic": "References, bias & regulators",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "Designing a PMOS LDO: pass device, divider and output pole",
+  "code": null,
+  "problem": "Analog circuit design interview questions on Low Dropout Regulator (LDO)/Linear Voltage Regulator (LVR).\n\nGiven Data\nDominant pole at output, Cout = 1 µF\nVDD = 1.8 V, Vout (regulated) = 1.2 V\nOverdrive voltage for MP & EA = 200 mV\nMaximum load current = 50 mA\nQuiescent current of R1, R2 = 10 µA\nVref = 0.6 V & Cox = 10 fF/μm²\nλ = 0.1 V⁻¹\nμnCox = 100 µA/V²\nL = 0.5 µm\n\nQuestions\n1) Determine width of PMOS, MP transistor, R1 & R2, and output pole frequency (ωpout).\n2) Assuming DC gain of EA = 30 dB & 45° phase margin, determine bias current of EA.\n3) Determine efficiency of LDO regulator.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q108-1.jpg",
+    "height": 1010,
+    "width": 1122,
+    "alt": "Figure for Q108 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 109,
+  "section": "Op-amps & feedback",
+  "sectionSlug": "op-amps-and-feedback",
+  "topic": "Op-amps & feedback",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Determine poles & zeros of loop gain for given flipped voltage follower (FVF) circuit",
+  "code": null,
+  "problem": "Question\nDetermine poles & zeros of loop gain for given flipped voltage follower (FVF) circuit.\n\nDon’t neglect Cgd of MP transistor.\nBreak the loop at gate terminal of MP transistor.\nCC >> Cout; λ ≠ 0, γ = 0.\nDominant pole is at node F.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q109-1.jpg",
+    "height": 968,
+    "width": 1518,
+    "alt": "Figure for Q109 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 110,
+  "section": "Single-stage amplifiers",
+  "sectionSlug": "single-stage-amplifiers",
+  "topic": "Single-stage amplifiers",
+  "subtopic": "",
+  "type": "Concept",
+  "difficulty": null,
+  "title": "Does Flipped Voltage Follower (FVF) circuit exhibit lower output resistance than a…",
+  "code": null,
+  "problem": "Question\nDoes Flipped Voltage Follower (FVF) circuit exhibit lower output resistance than a conventional source follower circuit over a wide frequency range?\n\nCompare the Bode magnitude plots of Zout for both circuits.\n\nFor the FVF circuit\n(i) When CC >> CL, the dominant pole is at node F.\n(ii) When CL >> CC, the dominant pole is at the output node.\n\nAssumptions\nλ ≠ 0, γ = 0, Neglect internal capacitances of MOSFETs.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q110-1.jpg",
+    "height": 1241,
+    "width": 1225,
+    "alt": "Figure for Q110 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ },
+ {
+  "id": 111,
+  "section": "MOSFET fundamentals",
+  "sectionSlug": "mosfet-fundamentals",
+  "topic": "MOSFET fundamentals",
+  "subtopic": "",
+  "type": "Numerical",
+  "difficulty": null,
+  "title": "PMOS stage: sizing, output swing and input for Vout = 1.5 V",
+  "code": null,
+  "problem": "Given\nIB = 10 µA; VDD = 1.8 V; μpCox = 52 µA/V²; |Vthp| = 0.40 V; VOV = 0.1 V\n\nQuestions\n(a) W/L of M1 and M2.\n(b) Output voltage swing such that both PMOS transistors remain in saturation region.\n(c) Vin for Vout = 1.5 V.",
+  "requirements": [],
+  "constraints": [],
+  "skills": [],
+  "hints": [],
+  "mistakes": [],
+  "notes": "",
+  "figures": [
+   {
+    "src": "/practice/analog/q111-1.jpg",
+    "height": 977,
+    "width": 1536,
+    "alt": "Figure for Q111 (1 of 1)"
+   }
+  ],
+  "solution": null,
+  "solutionFigures": [],
+  "credit": null
+ }
+]

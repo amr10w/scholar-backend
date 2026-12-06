@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./typography.css";
+/* Vendored third-party sites (git subtree) carry their own markup: don't mine it for classes. */
+@source not "../../vendor";
 
 /* Each pair is light, dark. The existing scales are role-ordered:
    low neutral steps are ink; high steps are surfaces. Keep both themes here. */

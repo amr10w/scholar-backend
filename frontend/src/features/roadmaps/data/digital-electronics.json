@@ -1,0 +1,1408 @@
+{
+ "slug": "digital-electronics",
+ "title": "Digital Electronics",
+ "summary": "From logic gates to a verified ASIC: eight tiers mapped against the digital courses taught at Egyptian engineering faculties.",
+ "source": "Digital Electronics Road Map.drawio",
+ "tiers": [
+  {
+   "number": 1,
+   "slug": "digital-logic-fundamentals",
+   "title": "Digital Logic Fundamentals",
+   "topics": [
+    "Numbering Systems",
+    "Representation of Binary Numbers",
+    "Binary Arithmetic",
+    "Binary Codes",
+    "Boolean Algebra",
+    "Transistor-level Logic Gates",
+    "Logic gates",
+    "Truth Table",
+    "Standard Forms of Boolean Expressions",
+    "Karnaugh Map",
+    "Quine-McCluskey method",
+    "Combinational Logic Circuits",
+    "Sequential Logic Circuits",
+    "Finite State Machine",
+    "Programmable Logic Device",
+    "FPGA",
+    "Introduction to VHDL",
+    "Arithmetic Logic Unit",
+    "Register Transfer Logic"
+   ],
+   "courses": [
+    {
+     "university": "Minya University",
+     "term": "Third Year - Second Term",
+     "title": "Digital Circuit Design",
+     "instructors": [
+      "Dr.Kamel Hussin"
+     ],
+     "topics": [],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1kQgfYuly1-TLvqKpUDa3aHeajnzuJDcm",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Minya University",
+     "term": "Second Year - First Term",
+     "title": "Digital Electronics",
+     "instructors": [
+      "Dr. Hussien Mogahed"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Representation of Binary Numbers",
+      "Binary Arithmetic",
+      "Boolean Algebra",
+      "Transistor-level Logic Gates",
+      "Logic gates",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Combinational Logic Circuits",
+      "Sequential Logic Circuits",
+      "Finite State Machine",
+      "Programmable Logic Device",
+      "FPGA",
+      "Introduction to VHDL",
+      "Arithmetic Logic Unit",
+      "Register Transfer Logic"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1EddHS5EfEeN8zh1ihCOGGZDkbn0wckIL",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Minya University",
+     "term": "Fourth Year - Second Term",
+     "title": "Digital Circuits Design",
+     "instructors": [
+      "Dr. Kamel Hussin"
+     ],
+     "topics": [],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1aW915eMmjNTE1Bf0pBu72_ewqM4DERdF?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Al-Azhar University",
+     "term": "Second Year - First Term",
+     "title": "Digital Circuits 1",
+     "instructors": [
+      "Dr. Abdallah Hassan"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Binary Codes",
+      "Boolean Algebra",
+      "Logic gates",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Combinational Logic Circuits",
+      "Sequential Logic Circuits"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1BDkab-HrpD9ERXC8E8zBKzLHhHPwS_rg?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Ain Shams University",
+     "term": "Second Year - First Term",
+     "title": "Digital Logic Design",
+     "instructors": [
+      "Dr. Ayman Wahba"
+     ],
+     "topics": [],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Dr. Ayman Wahba Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PL6ElMp8lKLCCOk7-MmhJ42erd7wf67I08&si=p5dti8Hx3bFF8Lx-",
+       "kind": "youtube"
+      }
+     ]
+    },
+    {
+     "university": "Suez University",
+     "term": "First Year - First Term",
+     "title": "Logic Circuits",
+     "instructors": [
+      "Dr. Ahmed El-Wakeel"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Representation of Binary Numbers",
+      "Binary Arithmetic",
+      "Binary Codes",
+      "Boolean Algebra",
+      "Logic gates",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Combinational Logic Circuits",
+      "Sequential Logic Circuits",
+      "Programmable Logic Device"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1JJyHgDzZ394ytgKc_KTe5PEYZC_SCo73",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Beni-Suef University",
+     "term": "First Year - Second Term",
+     "title": "Logic Circuits",
+     "instructors": [
+      "Dr. Fathy Elmisery"
+     ],
+     "topics": [
+      "Boolean Algebra",
+      "Logic gates",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Combinational Logic Circuits",
+      "Sequential Logic Circuits"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1phlpjzjqMg4i4sqgpCl4gDoDEFK0Yucc?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Mansoura University",
+     "term": "First Year - Second Term",
+     "title": "Logic and Digital Circuits",
+     "instructors": [
+      "Dr. Mohamed Labib"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Representation of Binary Numbers",
+      "Boolean Algebra",
+      "Logic gates",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Combinational Logic Circuits"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1nzLNxQwmm82O6xA0PHS3ylO6eNRHVKdc?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Alexandria University",
+     "term": "First Year - Second Term",
+     "title": "Introduction to Logic Circuits & Computer Programming",
+     "instructors": [
+      "Dr. M. El-Habrouk",
+      "Dr. HossamEldin"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Representation of Binary Numbers",
+      "Logic gates",
+      "Quine-McCluskey method",
+      "Combinational Logic Circuits",
+      "Introduction to VHDL"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1v43zFjavZ9fN-QshCOvt0hs3XxMz1YOx",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Alexandria University",
+     "term": "Second Year - First Term",
+     "title": "Logic Circuit Design",
+     "instructors": [
+      "Dr. Muhammad El Bana"
+     ],
+     "topics": [
+      "Binary Arithmetic",
+      "Binary Codes",
+      "Boolean Algebra",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Sequential Logic Circuits",
+      "Finite State Machine",
+      "Programmable Logic Device"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1uZgk3phbUVdLrYZZpjdjUNsTku7dHDST",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Cairo University",
+     "term": "First Year - First Term",
+     "title": "Logic Circuits",
+     "instructors": [
+      "Dr. Nemat Abdelkader",
+      "Dr. Ibrahim Qamar"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Representation of Binary Numbers",
+      "Binary Arithmetic",
+      "Binary Codes",
+      "Boolean Algebra",
+      "Logic gates",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Combinational Logic Circuits",
+      "Sequential Logic Circuits",
+      "Finite State Machine"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/16XkIuXjO7Ca1Aqb_4ywXykVpQ-XLzsQq",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Nemat Abdelkader Voice Records",
+       "url": "https://drive.google.com/drive/folders/1KBbQ9CZc639ctIgebXPN9nR1j7SlNumx?usp=drive_link",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Ibrahim Qamar Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLm0BTSPNOKJSTc8bvjPIAi75lfCM5ZCs-&si=SV1s32NnhoEUwXbx",
+       "kind": "youtube"
+      },
+      {
+       "label": "Tutorials Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLfgGeadDOfmgmEwuzQdO9iibJKqBRqgeV&si=8tmzb43so_ebyAcL",
+       "kind": "youtube"
+      }
+     ]
+    },
+    {
+     "university": "Sohag University",
+     "term": "First Year - Second Term",
+     "title": "Digital Circuits Design",
+     "instructors": [
+      "Dr. Safwat Ramzey"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Representation of Binary Numbers",
+      "Binary Arithmetic",
+      "Binary Codes",
+      "Boolean Algebra",
+      "Logic gates",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Combinational Logic Circuits",
+      "Sequential Logic Circuits",
+      "Finite State Machine"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1xKy3STyGTvaJOg3jAZjFR4FpDXk6aCLx",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Sohag University",
+     "term": "First Year - First Term",
+     "title": "Digital Circuits",
+     "instructors": [
+      "Dr. Ahmed Kassem"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Representation of Binary Numbers",
+      "Binary Arithmetic",
+      "Binary Codes",
+      "Boolean Algebra",
+      "Logic gates",
+      "Truth Table",
+      "Standard Forms of Boolean Expressions",
+      "Karnaugh Map",
+      "Combinational Logic Circuits",
+      "Sequential Logic Circuits",
+      "Finite State Machine"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/136KmfEz1GD2m9U9rmUSv3Lh7nlUygNVa",
+       "kind": "drive"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "slug": "computer-architecture-and-datapath-design",
+   "title": "Computer Architecture and Datapath Design",
+   "topics": [
+    "Numbering Systems",
+    "Memory Types",
+    "Programmable Logic Devices",
+    "FPGA",
+    "Look Up Tables",
+    "Data Representation in Computer",
+    "Assembly Language",
+    "Arithmetic Logic Unit",
+    "Register Transfer Logic",
+    "Embedded Systems Architecture",
+    "Memory Transfer",
+    "Data Path",
+    "Simple CPU Design",
+    "CISC",
+    "RISC",
+    "Instruction Set Architecture",
+    "MIPS",
+    "ARM Processors",
+    "Basic I/O Interface",
+    "Microprocessor Buses",
+    "Combinational Logic Circuits",
+    "Sequential Logic Circuits",
+    "VHDL",
+    "Performance & Issues",
+    "Pipeline",
+    "8085 Microprocessors",
+    "8086/8088 Microprocessors",
+    "8288 Bus Controller",
+    "Clock Generator 8284A",
+    "Memory Addressing",
+    "Stack Memory",
+    "Memory Interface",
+    "File System",
+    "Interrupts",
+    "8259A Interrupt Controller",
+    "DOS and BIOS"
+   ],
+   "courses": [
+    {
+     "university": "Qena University",
+     "term": "Second Year - Second Term or Fourth Year - Second Term",
+     "title": "Computer Interfacing Circuits",
+     "instructors": [
+      "Dr. Rasha"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Memory Types",
+      "Data Representation in Computer",
+      "Arithmetic Logic Unit",
+      "MIPS",
+      "Basic I/O Interface",
+      "Microprocessor Buses",
+      "File System"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1BbRrBQZTeOHggZc4AMJXfe7KSt5oqyYr",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Fayoum University",
+     "term": "Third Year - First Term",
+     "title": "Microprocessors",
+     "instructors": [
+      "Dr. Ahmed Mostafa"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Memory Types",
+      "Data Representation in Computer",
+      "Assembly Language",
+      "Instruction Set Architecture",
+      "Basic I/O Interface",
+      "Microprocessor Buses",
+      "Pipeline",
+      "8086/8088 Microprocessors",
+      "8288 Bus Controller",
+      "Clock Generator 8284A",
+      "Memory Addressing",
+      "Stack Memory",
+      "Memory Interface"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1LQQX2fn4nhXtf-vwN2VHy8AByxteTCES",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Suez University",
+     "term": "First Year - Second Term",
+     "title": "Computer Architecture",
+     "instructors": [
+      "Dr. Adel Khaled"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Memory Types",
+      "Programmable Logic Devices",
+      "Assembly Language",
+      "Memory Transfer",
+      "Simple CPU Design",
+      "Instruction Set Architecture",
+      "ARM Processors",
+      "Sequential Logic Circuits",
+      "VHDL",
+      "8086/8088 Microprocessors",
+      "Stack Memory",
+      "DOS and BIOS"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/17CTRcVfXonqLE7VZXqALsby7an7qtOYW?usp=sharing",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Suez University",
+     "term": "Second Year - Second Term",
+     "title": "Digital Logic Circuits",
+     "instructors": [
+      "Dr. Mohamed Ismail"
+     ],
+     "topics": [
+      "FPGA",
+      "Look Up Tables",
+      "Register Transfer Logic",
+      "Microprocessor Buses",
+      "Memory Addressing",
+      "Interrupts"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1heCeZr5gLB29xGnyt4WgI9NuGzFF5-qE?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Beni-Suef University",
+     "term": "Second Year - Second Term",
+     "title": "Computer Organization",
+     "instructors": [
+      "Dr. Fathy Elmisery"
+     ],
+     "topics": [
+      "Data Representation in Computer",
+      "Assembly Language",
+      "Arithmetic Logic Unit",
+      "Register Transfer Logic",
+      "Data Path",
+      "Instruction Set Architecture",
+      "MIPS",
+      "Microprocessor Buses",
+      "Performance & Issues",
+      "Pipeline",
+      "Memory Addressing",
+      "Stack Memory"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1vtewnRf8s3Z0lFSRhPcsdp3Burv3spqY",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Mansoura University",
+     "term": "Third Year - First Term",
+     "title": "Microprocessors Design and Architecture",
+     "instructors": [
+      "Dr. Eman Elgendi"
+     ],
+     "topics": [
+      "Memory Types",
+      "Assembly Language",
+      "Arithmetic Logic Unit",
+      "Register Transfer Logic",
+      "Memory Transfer",
+      "CISC",
+      "RISC",
+      "Instruction Set Architecture",
+      "Microprocessor Buses",
+      "Combinational Logic Circuits",
+      "8085 Microprocessors",
+      "8086/8088 Microprocessors",
+      "Memory Addressing"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/18UTAQFRSgmqM0EM5B0Ag8BDBud87pG9P?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Alexandria University",
+     "term": "Second Year - Second Term",
+     "title": "Microprocessors and Interfacing",
+     "instructors": [
+      "Dr. Nayera Sadek"
+     ],
+     "topics": [
+      "Memory Types",
+      "Data Representation in Computer",
+      "Assembly Language",
+      "Memory Transfer",
+      "Basic I/O Interface",
+      "8086/8088 Microprocessors",
+      "Clock Generator 8284A",
+      "Memory Addressing",
+      "Stack Memory",
+      "Memory Interface",
+      "Interrupts",
+      "8259A Interrupt Controller"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1y2KJlEf2s1vZhKt4K41SKn14X0ltqRoA",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Nayera Sadek Part 1 Videos",
+       "url": "https://drive.google.com/drive/folders/1SgJJwhE_weNrrETjRJ0AYVTs1Cqfmrh_?usp=drive_link",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Nayera Sadek Part 2 Videos",
+       "url": "https://drive.google.com/drive/folders/1r-Db8haRc3L5s0XKG-Z7V35A720xYoAT?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Cairo University",
+     "term": "Second Year - First Term",
+     "title": "Microprocessors",
+     "instructors": [
+      "Dr. Ibrahim Qamar"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Memory Types",
+      "Programmable Logic Devices",
+      "FPGA",
+      "Look Up Tables",
+      "Data Representation in Computer",
+      "Assembly Language",
+      "Arithmetic Logic Unit",
+      "Register Transfer Logic",
+      "Embedded Systems Architecture",
+      "Memory Transfer",
+      "Data Path",
+      "Simple CPU Design",
+      "CISC",
+      "RISC",
+      "Instruction Set Architecture",
+      "MIPS",
+      "ARM Processors",
+      "Microprocessor Buses"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1cZWG0H7V3MRwh18dm3gOqcetONB544HY?usp=drive_link",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Ibrahim Qamar Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLrMQqoBV94HnUrbh5IHCDV2-jW5KK9ymY&si=FuH7tZvX_zgmtJsf",
+       "kind": "youtube"
+      },
+      {
+       "label": "Tutorials Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLfgGeadDOfmiRa-vSOESKXwN6Zu4qGYWL&si=uq6pf-uXFbW11TIe",
+       "kind": "youtube"
+      }
+     ]
+    },
+    {
+     "university": "Al-Azhar University",
+     "term": "Third Year - First Term",
+     "title": "Computer Organization",
+     "instructors": [
+      "Dr. Abdallah hassan"
+     ],
+     "topics": [
+      "Numbering Systems",
+      "Data Representation in Computer",
+      "Assembly Language",
+      "Memory Transfer",
+      "Data Path",
+      "Instruction Set Architecture",
+      "MIPS",
+      "8086/8088 Microprocessors"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1yzCfimYoBORXcH9r6TS_EDSopkpoD21e",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Al-Azhar University",
+     "term": "Third Year - Second Term",
+     "title": "Microprocessors",
+     "instructors": [
+      "Dr. Abdellatif Moustafa"
+     ],
+     "topics": [
+      "Arithmetic Logic Unit",
+      "Simple CPU Design",
+      "RISC",
+      "Basic I/O Interface",
+      "Microprocessor Buses",
+      "Performance & Issues",
+      "Pipeline",
+      "Memory Addressing"
+     ],
+     "outline": [],
+     "resources": []
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "slug": "advanced-computer-architecture",
+   "title": "Advanced Computer Architecture",
+   "topics": [
+    "Performance",
+    "Pipelines",
+    "Dependences and hazards",
+    "Multi-cycle Execution Pipelines",
+    "Branch Prediction",
+    "Branch History Table/1-Bit Prediction",
+    "2-Bit Prediction",
+    "Multiple Pipelines",
+    "Dynamic scheduling",
+    "Instruction-Level Parallelism",
+    "Very Long Instruction Word",
+    "Memories",
+    "Caches",
+    "Interleaved Memories",
+    "Virtual Memory",
+    "Caching the Page Table",
+    "Bus Fundamentals",
+    "Bus Synchronization",
+    "Serial & Parallel Communication",
+    "ARM AMBA (AHB and APB)",
+    "Serial Buses",
+    "I2C Bus",
+    "I/O Buses and Interfaces",
+    "Digital-to-Analog Conversion",
+    "Interfacing ADCs to a Microprocessor",
+    "ADC 0808/0809",
+    "Interfacing 0808 with 8086",
+    "MIPS",
+    "Datapath",
+    "ALU",
+    "Data-level parallelism",
+    "Thread-level parallelism",
+    "Tomasulo’s Algorithm",
+    "Vector processor/VMIPS",
+    "Multithreading",
+    "Synchronization"
+   ],
+   "courses": [
+    {
+     "university": "Alexandria University",
+     "term": "Fourth Year - Second Term",
+     "title": "Computer Architecture",
+     "instructors": [],
+     "topics": [
+      "Performance",
+      "Pipelines",
+      "Dependences and hazards",
+      "Multi-cycle Execution Pipelines",
+      "Branch Prediction",
+      "Branch History Table/1-Bit Prediction",
+      "2-Bit Prediction",
+      "Dynamic scheduling",
+      "Instruction-Level Parallelism",
+      "Very Long Instruction Word",
+      "Caches",
+      "MIPS",
+      "Datapath",
+      "ALU",
+      "Data-level parallelism",
+      "Thread-level parallelism",
+      "Tomasulo’s Algorithm",
+      "Vector processor/VMIPS",
+      "Multithreading",
+      "Synchronization"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1EYHhuYvpJRv0059PxcVt3lL2MgqmY40M",
+       "kind": "drive"
+      },
+      {
+       "label": "Lectures Videos",
+       "url": "https://drive.google.com/drive/folders/1TDeeJfjME5kTZzVWn8x9T4xSZxfaP7e5?usp=drive_link",
+       "kind": "drive"
+      },
+      {
+       "label": "Tutorials Videos",
+       "url": "https://drive.google.com/drive/folders/1msZnbis2z6xNhP46cgTYmWytHiw0NhTn?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Cairo University",
+     "term": "Third Year - First Term",
+     "title": "Advanced Microprocessor",
+     "instructors": [
+      "Dr. Hossam Fahmy",
+      "Dr. Rania Osama"
+     ],
+     "topics": [
+      "Performance",
+      "Pipelines",
+      "Dependences and hazards",
+      "Multi-cycle Execution Pipelines",
+      "Branch Prediction",
+      "Branch History Table/1-Bit Prediction",
+      "2-Bit Prediction",
+      "Multiple Pipelines",
+      "Dynamic scheduling",
+      "Instruction-Level Parallelism",
+      "Very Long Instruction Word",
+      "Memories",
+      "Caches",
+      "Interleaved Memories",
+      "Virtual Memory",
+      "Caching the Page Table",
+      "Bus Fundamentals",
+      "Bus Synchronization",
+      "Serial & Parallel Communication",
+      "ARM AMBA (AHB and APB)",
+      "Serial Buses",
+      "I2C Bus",
+      "I/O Buses and Interfaces",
+      "Digital-to-Analog Conversion",
+      "Interfacing ADCs to a Microprocessor",
+      "ADC 0808/0809",
+      "Interfacing 0808 with 8086",
+      "MIPS",
+      "Datapath",
+      "ALU"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1Kuz7_i8LvUo9k-BfeDx8ttkkj-TZakp7",
+       "kind": "drive"
+      },
+      {
+       "label": "Lectures Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLm0BTSPNOKJT72exFI9P8-gruuVgfHEWI&si=5NI4Hp4SzybDfFd_",
+       "kind": "youtube"
+      },
+      {
+       "label": "Tutorials Videos",
+       "url": "https://youtube.com/playlist?list=PLm0BTSPNOKJTgk4UyuIz8pTFpZU25DHAU&si=-He6xgAtgFYpQz-h",
+       "kind": "youtube"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "slug": "transistor-level-digital-ic-design",
+   "title": "Transistor-level Digital IC Design",
+   "topics": [
+    "Long Channel MOSFET Model",
+    "Static CMOS Inverter",
+    "Single Time Constant Propagation Delay",
+    "Transistor Capacitance and Resistance",
+    "Static CMOS Gates",
+    "Synthesizing a CMOS Gate",
+    "Sizing Logic Gates",
+    "Sizing in a Chain",
+    "Design Using Logical Effort",
+    "Optimizing an Inverter Chain",
+    "Optimizing a Chain of Random Logic",
+    "Dynamic CMOS Logic",
+    "Leakage and Charge Sharing",
+    "NP Logic and Domino Logic",
+    "Logical Effort in Dynamic CMOS",
+    "Static Latches and Registers",
+    "Dynamic Latches and Registers",
+    "Hold Time and Clock Overlaps",
+    "I/O Pipelining",
+    "Internal Pipelining",
+    "Paths & Critical path & Slacks",
+    "Setup and Hold-time Violations",
+    "Process Variations and Violations",
+    "LOCOS Process",
+    "Layouts",
+    "Introduction to Design Flow",
+    "Memory Array Architecture",
+    "NOR and NAND ROM",
+    "SRAM Cells and Arrays",
+    "DRAMs",
+    "Column Decoders",
+    "Sense Amplifiers",
+    "Row Decoders",
+    "Delay & Power",
+    "Cost of Integrated Circuits",
+    "Scaling & Limits",
+    "Power & Power Density Limits",
+    "Interconnect Parasitics",
+    "Digital Circuit Implementation Approaches",
+    "VHDL Overview",
+    "Digital Adders Variations",
+    "Multipliers Variations",
+    "Shifters Variations",
+    "Comparators Variations"
+   ],
+   "courses": [
+    {
+     "university": "Beni-Suef University",
+     "term": "Second Year - Second Term",
+     "title": "Digital Electronic Circuits",
+     "instructors": [],
+     "topics": [
+      "Long Channel MOSFET Model",
+      "Static CMOS Inverter",
+      "Single Time Constant Propagation Delay",
+      "Transistor Capacitance and Resistance",
+      "Static CMOS Gates",
+      "Synthesizing a CMOS Gate",
+      "Sizing Logic Gates",
+      "Sizing in a Chain",
+      "Design Using Logical Effort",
+      "Optimizing an Inverter Chain",
+      "Optimizing a Chain of Random Logic",
+      "Dynamic CMOS Logic",
+      "Logical Effort in Dynamic CMOS"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1xBxMSYXUfq2t_5P4L_vRPZ_L-Pet57My?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Ain Shams University",
+     "term": "Third Year - Second Term",
+     "title": "VLSI Design",
+     "instructors": [
+      "Dr. DiaaEldin Sayed Mahmoud Khalil"
+     ],
+     "topics": [
+      "LOCOS Process",
+      "Layouts",
+      "Introduction to Design Flow",
+      "Memory Array Architecture",
+      "NOR and NAND ROM",
+      "SRAM Cells and Arrays",
+      "DRAMs",
+      "Column Decoders",
+      "Sense Amplifiers",
+      "Row Decoders",
+      "Delay & Power",
+      "Cost of Integrated Circuits",
+      "Scaling & Limits",
+      "Power & Power Density Limits",
+      "Interconnect Parasitics",
+      "Digital Circuit Implementation Approaches",
+      "VHDL Overview",
+      "Digital Adders Variations",
+      "Multipliers Variations",
+      "Shifters Variations"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/18aclrnT7mKdppjasSAR_0UmxMLvIKvJW",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. DiaaEldin Sayed Mahmoud Khalil Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLn8yg3bTmnBPVg_kiuFYpVSiSvQxSNOhL&si=-3Bz59f6be9xsD-E",
+       "kind": "youtube"
+      }
+     ]
+    },
+    {
+     "university": "Al-Azhar University",
+     "term": "Fourth Year - First Term",
+     "title": "Integrated Circuits and Applications",
+     "instructors": [
+      "Dr. Ahmed Yahya"
+     ],
+     "topics": [],
+     "outline": [],
+     "resources": []
+    },
+    {
+     "university": "Fayoum University",
+     "term": "Fourth Year - Second Term",
+     "title": "Electronics System",
+     "instructors": [],
+     "topics": [
+      "Static Latches and Registers",
+      "Dynamic Latches and Registers",
+      "Hold Time and Clock Overlaps",
+      "Setup and Hold-time Violations",
+      "Layouts",
+      "Digital Adders Variations",
+      "Multipliers Variations",
+      "Shifters Variations",
+      "Comparators Variations"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1GzshzFYouNkGExA6iLWjIqYL-9sxPF5U?usp=sharing",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Cairo University",
+     "term": "Fourth Year - First Term",
+     "title": "Digital IC",
+     "instructors": [
+      "Dr. Kareem Osama"
+     ],
+     "topics": [
+      "Long Channel MOSFET Model",
+      "Static CMOS Inverter",
+      "Single Time Constant Propagation Delay",
+      "Transistor Capacitance and Resistance",
+      "Static CMOS Gates",
+      "Synthesizing a CMOS Gate",
+      "Sizing Logic Gates",
+      "Sizing in a Chain",
+      "Design Using Logical Effort",
+      "Optimizing an Inverter Chain",
+      "Optimizing a Chain of Random Logic",
+      "Dynamic CMOS Logic",
+      "Leakage and Charge Sharing",
+      "NP Logic and Domino Logic",
+      "Logical Effort in Dynamic CMOS",
+      "Static Latches and Registers",
+      "Dynamic Latches and Registers",
+      "Hold Time and Clock Overlaps",
+      "I/O Pipelining",
+      "Internal Pipelining",
+      "Paths & Critical path & Slacks",
+      "Setup and Hold-time Violations",
+      "Process Variations and Violations",
+      "LOCOS Process",
+      "Layouts",
+      "Introduction to Design Flow",
+      "Memory Array Architecture",
+      "NOR and NAND ROM",
+      "SRAM Cells and Arrays",
+      "DRAMs",
+      "Column Decoders",
+      "Sense Amplifiers",
+      "Row Decoders",
+      "Delay & Power"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1EnkMy6BHvFuNyIDlJN2Znp8AnL6bXEtY?usp=drive_link",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Kareem Osama Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLW1DIFUhCz3tnDoNDZFk210z7uNhL5OyO&si=p_gCJzZr_Z8BMm3S",
+       "kind": "youtube"
+      },
+      {
+       "label": "Tutorials Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLfgGeadDOfminanY63uLZsRfzjd9DfSnf&si=C-W9dzV-umkSJlJ8",
+       "kind": "youtube"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "slug": "introduction-to-hdl",
+   "title": "Introduction To HDL",
+   "topics": [
+    "Memory Types",
+    "Programmable Logic Devices",
+    "FPGA",
+    "Look Up Tables",
+    "Sequential Logic Circuits",
+    "VHDL",
+    "Combinational Logic Circuits",
+    "One-shots (Monostable Multivibrators)",
+    "The 555 timer",
+    "Binary Counters",
+    "Finite State Machine",
+    "Registers",
+    "Universal Asynchronous Receiver Transmitter UART",
+    "Keyboard Encoder",
+    "Serial to parallel converter",
+    "Cache"
+   ],
+   "courses": [
+    {
+     "university": "Al-Azhar University",
+     "term": "Second Year - Second Term",
+     "title": "Digital Circuits 2",
+     "instructors": [
+      "Dr. Ali Abd Al-Hamid"
+     ],
+     "topics": [
+      "VHDL"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/19jzn2RGouCELMyR-JoJ1agTmhn_EDTWm?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Mansoura University",
+     "term": "Second Year - First Term",
+     "title": "Digital Design",
+     "instructors": [
+      "Dr. Mohamed El-Morsy"
+     ],
+     "topics": [
+      "Memory Types",
+      "Sequential Logic Circuits",
+      "VHDL",
+      "Combinational Logic Circuits",
+      "One-shots (Monostable Multivibrators)",
+      "The 555 timer",
+      "Binary Counters",
+      "Finite State Machine",
+      "Registers",
+      "Universal Asynchronous Receiver Transmitter UART",
+      "Keyboard Encoder",
+      "Serial to parallel converter",
+      "Cache"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1pnNQkhxga0IDmpzaQi4h-64Sui8C38HC?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    },
+    {
+     "university": "Suez University",
+     "term": "Second Year - Second Term",
+     "title": "Digital Logic Circuits",
+     "instructors": [
+      "Dr. Mohamed Ismail"
+     ],
+     "topics": [
+      "Memory Types",
+      "Programmable Logic Devices",
+      "FPGA",
+      "Look Up Tables",
+      "Sequential Logic Circuits",
+      "VHDL"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1heCeZr5gLB29xGnyt4WgI9NuGzFF5-qE?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "slug": "advanced-physical-level-digital-ic-design",
+   "title": "Advanced Physical-level Digital IC Design",
+   "topics": [
+    "Basics of Wires",
+    "Lumped C Wires",
+    "Resistive Wires",
+    "Wire Scaling",
+    "Supply and Ground Balance",
+    "Clock Skew and Jitter",
+    "Clock Networks",
+    "Design with Latches",
+    "Crossing Clock Domains",
+    "Synchronization",
+    "Digital Adders Variations",
+    "High-Level Design Flow",
+    "Design Paradigm: Datapath vs. Controller",
+    "Number Representation",
+    "Fixed-Point Arithmetic and Wordlength",
+    "Multipliers and Implementation Alternatives",
+    "Speed, Throughput, Latency and Power",
+    "Architectural Techniques",
+    "Cost of Arithmetic",
+    "Controller Design",
+    "Hardware Description",
+    "Entities & Types",
+    "Operators",
+    "Architectures and Structural Design",
+    "Scalable Architectures",
+    "Processes",
+    "Signal and Variables",
+    "Multiplexers and Latches",
+    "Registers and Pipelines",
+    "Memories and Counters"
+   ],
+   "courses": [
+    {
+     "university": "Cairo University",
+     "term": "Fourth Year - Second Term",
+     "title": "Digital IC 2",
+     "instructors": [
+      "Dr. Kareem Osama"
+     ],
+     "topics": [
+      "Basics of Wires",
+      "Lumped C Wires",
+      "Resistive Wires",
+      "Wire Scaling",
+      "Supply and Ground Balance",
+      "Clock Skew and Jitter",
+      "Clock Networks",
+      "Design with Latches",
+      "Crossing Clock Domains",
+      "Synchronization",
+      "Digital Adders Variations",
+      "High-Level Design Flow",
+      "Design Paradigm: Datapath vs. Controller",
+      "Number Representation",
+      "Fixed-Point Arithmetic and Wordlength",
+      "Multipliers and Implementation Alternatives",
+      "Speed, Throughput, Latency and Power",
+      "Architectural Techniques",
+      "Cost of Arithmetic",
+      "Controller Design",
+      "Hardware Description",
+      "Entities & Types",
+      "Operators",
+      "Architectures and Structural Design",
+      "Scalable Architectures",
+      "Processes",
+      "Signal and Variables",
+      "Multiplexers and Latches",
+      "Registers and Pipelines",
+      "Memories and Counters"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1KQdxKuIj2NHVewp8njrnrAeQ99zU0QfM?usp=drive_link",
+       "kind": "drive"
+      },
+      {
+       "label": "Dr. Kareem Osama Youtube Videos",
+       "url": "https://youtube.com/playlist?list=PLW1DIFUhCz3tnDoNDZFk210z7uNhL5OyO&si=p_gCJzZr_Z8BMm3S",
+       "kind": "youtube"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "slug": "full-asic-design-flow",
+   "title": "Full ASIC Design Flow",
+   "topics": [
+    "EDA Introduction",
+    "Sequential Design",
+    "Verilog Overview",
+    "Verilog Testbench",
+    "FSM Design",
+    "RTL Verification",
+    "Synthesis",
+    "DFT",
+    "Automatic Placement & Routing",
+    "Logic Optimization"
+   ],
+   "courses": [
+    {
+     "university": "Ain Shams University",
+     "term": "Fourth Year - First Term",
+     "title": "ASIC Design and Automation",
+     "instructors": [
+      "Dr. DiaaEldin Sayed Mahmoud Khalil"
+     ],
+     "topics": [
+      "EDA Introduction",
+      "Sequential Design",
+      "Verilog Overview",
+      "Verilog Testbench",
+      "FSM Design",
+      "RTL Verification",
+      "Synthesis",
+      "DFT",
+      "Automatic Placement & Routing",
+      "Logic Optimization"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1kJs3mvZeb7CfR31hXtkHNT3JvjA0EQqj?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "slug": "digital-verification",
+   "title": "Digital Verification",
+   "topics": [
+    "Digital Design Recap",
+    "Verilog",
+    "Synthesizable vs Non-Synthesizable Code",
+    "SystemVerilog",
+    "Verification vs. Testing",
+    "Verification vs. Validation",
+    "Simulation-based verification",
+    "Formal Verification",
+    "Hardware-Accelerated Simulation/Emulation",
+    "HW/SW Co-verification",
+    "SystemVerilog Assertions",
+    "OOP Revision",
+    "Code Coverage",
+    "Functional Coverage",
+    "Constrained-Randomization"
+   ],
+   "courses": [
+    {
+     "university": "Minya University",
+     "term": "Fourth Year - Second Term",
+     "title": "Digital Verification",
+     "instructors": [
+      "Dr. Alhassan Elsayed"
+     ],
+     "topics": [
+      "Digital Design Recap",
+      "Verilog",
+      "Synthesizable vs Non-Synthesizable Code",
+      "SystemVerilog",
+      "Verification vs. Testing",
+      "Verification vs. Validation",
+      "Simulation-based verification",
+      "Formal Verification",
+      "Hardware-Accelerated Simulation/Emulation",
+      "HW/SW Co-verification",
+      "SystemVerilog Assertions",
+      "OOP Revision",
+      "Code Coverage",
+      "Functional Coverage",
+      "Constrained-Randomization"
+     ],
+     "outline": [],
+     "resources": [
+      {
+       "label": "Google Drive",
+       "url": "https://drive.google.com/drive/folders/1EqIA8Cxb-8ojfZisky1eEq0oG2Z4zVq5?usp=drive_link",
+       "kind": "drive"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
