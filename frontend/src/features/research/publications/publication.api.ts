@@ -173,27 +173,37 @@ function toApiWritePayload(
 
 export const PUBLICATIONS_PAGE_SIZE = 12;
 
-export function buildPublicationParams({
+type PublicationFacetQuery = Omit<PublicationQuery, "page" | "limit" | "sortBy" | "sortOrder">;
+
+function buildPublicationFacetParams({
   search,
-  page = 1,
-  limit = PUBLICATIONS_PAGE_SIZE,
-  sortBy,
-  sortOrder,
   categoryIds,
   publicationTypes,
   accessModels,
   publishers,
   quartiles,
-}: PublicationQuery = {}): Record<string, string | number | undefined> {
-  const params: Record<string, string | number | undefined> = {
+}: PublicationFacetQuery) {
+  return {
     search: search?.trim() || undefined,
-    page,
-    limit,
     categoryIds: categoryIds?.join(",") || undefined,
     publicationTypes: publicationTypes?.join(",") || undefined,
     accessModels: accessModels?.join(",") || undefined,
     publishers: publishers?.join(",") || undefined,
     quartiles: quartiles?.join(",") || undefined,
+  };
+}
+
+export function buildPublicationParams({
+  page = 1,
+  limit = PUBLICATIONS_PAGE_SIZE,
+  sortBy,
+  sortOrder,
+  ...filters
+}: PublicationQuery = {}): Record<string, string | number | undefined> {
+  const params: Record<string, string | number | undefined> = {
+    ...buildPublicationFacetParams(filters),
+    page,
+    limit,
   };
   if (sortBy) params.sortBy = sortBy;
   if (sortOrder) params.sortOrder = sortOrder;
@@ -228,11 +238,12 @@ export async function fetchPublications(
 }
 
 export async function fetchPublicationFacets(
+  query?: PublicationFacetQuery,
   signal?: AbortSignal,
 ): Promise<PublicationFacets> {
   const { data } = await api.get<ApiResponse<PublicationFacets>>(
     "/publications/filters",
-    { signal },
+    { ...(query && { params: buildPublicationFacetParams(query) }), signal },
   );
   return data.data;
 }

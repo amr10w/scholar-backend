@@ -13,6 +13,10 @@ interface CachedYearCounts {
 
 const CACHE_MS = 60_000;
 
+export function yearCountsBody(counts: YearCount[]) {
+    return { success: true as const, data: counts.map(({ year }) => year), counts };
+}
+
 export function yearCountsHandler(load: () => Promise<YearCount[]>): RequestHandler {
     let cached: CachedYearCounts | undefined;
     let pending: Promise<CachedYearCounts> | undefined;
@@ -22,7 +26,7 @@ export function yearCountsHandler(load: () => Promise<YearCount[]>): RequestHand
             .then(counts => {
                 cached = {
                     expiresAt: Date.now() + CACHE_MS,
-                    body: { success: true, data: counts.map(({ year }) => year), counts },
+                    body: yearCountsBody(counts),
                 };
                 return cached;
             })

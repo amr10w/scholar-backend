@@ -125,14 +125,14 @@ export function normalizeJob(raw: unknown): Job {
 }
 
 export function sortDisciplines(disciplines: string[]): string[] {
-  return [...new Set(disciplines.map((d) => d.trim()).filter(Boolean))].sort(
+  return [...new Set(disciplines.filter((discipline) => discipline.trim()))].sort(
     (a, b) => {
-      const aIdx = PRIORITY_DISCIPLINES.indexOf(a.toLowerCase());
-      const bIdx = PRIORITY_DISCIPLINES.indexOf(b.toLowerCase());
+      const aIdx = PRIORITY_DISCIPLINES.indexOf(a.trim().toLowerCase());
+      const bIdx = PRIORITY_DISCIPLINES.indexOf(b.trim().toLowerCase());
       if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
       if (aIdx !== -1) return -1;
       if (bIdx !== -1) return 1;
-      return a.localeCompare(b);
+      return a.trim().localeCompare(b.trim());
     },
   );
 }
@@ -144,17 +144,27 @@ export function buildJobsQuery(filters: JobFilters): string {
     sortBy: filters.sort === "title" ? "title" : "postedAt",
     sortOrder: filters.sort === "newest" ? "desc" : "asc",
   });
+  appendJobFilters(params, filters);
+  return params.toString();
+}
+
+export function buildJobFacetsQuery(filters: JobFilters): string {
+  const params = new URLSearchParams();
+  appendJobFilters(params, filters);
+  return params.toString();
+}
+
+function appendJobFilters(params: URLSearchParams, filters: JobFilters) {
   for (const key of ["search", "source", "type", "seniority"] as const) {
-    const value = filters[key].trim();
-    if (value) params.set(key, value);
+    const value = filters[key];
+    if (value.trim()) params.set(key, key === "search" ? value.trim() : value);
   }
   for (const key of ["countries", "disciplines", "companyIds"] as const) {
     for (const value of filters[key]) {
-      const str = String(value).trim();
-      if (str) params.append(key, str);
+      const str = String(value);
+      if (str.trim()) params.append(key, str);
     }
   }
-  return params.toString();
 }
 
 export async function fetchJobs(
@@ -183,36 +193,24 @@ export async function fetchJobs(
   }
 }
 
-export async function fetchJobFacets(signal?: AbortSignal): Promise<JobFacets> {
+export async function fetchJobFacets(
+  query = "",
+  signal?: AbortSignal,
+): Promise<JobFacets> {
   try {
     const { data } = await api.get<ApiResponse<Partial<JobFacets>>>(
       "/jobs/filters",
-      { signal },
+      { params: new URLSearchParams(query), signal },
     );
     const payload = data?.data ?? {};
     const countries = Array.isArray(payload.countries)
-      ? [
-          ...new Set(
-            payload.countries
-              .filter((c): c is string => typeof c === "string" && !!c.trim())
-              .map((c) => normalizeCountryName(c))
-              .filter((c): c is string => Boolean(c)),
-          ),
-        ]
+      ? payload.countries.filter((value) => typeof value === "string" && value.trim())
       : [];
-    const rawCounts =
-      payload.countryCounts && typeof payload.countryCounts === "object"
-        ? payload.countryCounts
-        : {};
-    const countryCounts: Record<string, number> = {};
-    for (const [k, v] of Object.entries(rawCounts)) {
-      if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
-        const canonical = normalizeCountryName(k);
-        if (canonical) {
-          countryCounts[canonical] = (countryCounts[canonical] ?? 0) + v;
-        }
-      }
-    }
+    const countryCounts = Object.fromEntries(
+      Object.entries(payload.countryCounts ?? {}).filter(
+        ([, count]) => typeof count === "number" && Number.isFinite(count) && count > 0,
+      ),
+    );
     const disciplines = Array.isArray(payload.disciplines)
       ? sortDisciplines(
           payload.disciplines.filter((d): d is string => typeof d === "string"),
@@ -235,9 +233,21 @@ export async function fetchJobFacets(signal?: AbortSignal): Promise<JobFacets> {
       : [];
     const sources = Array.isArray(payload.sources)
       ? payload.sources.filter((s): s is string => typeof s === "string" && !!s.trim())
-      : ["linkedin", "wuzzuf"];
+      : [];
 
-    return { countries, countryCounts, disciplines, companies, sources };
+    return {
+      countries,
+      countryCounts,
+      disciplines,
+      companies,
+      sources,
+      types: Array.isArray(payload.types)
+        ? payload.types.filter((type) => VALID_JOB_TYPES.has(type))
+        : [],
+      seniorities: Array.isArray(payload.seniorities)
+        ? payload.seniorities.filter((seniority) => VALID_SENIORITIES.has(seniority))
+        : [],
+    };
   } catch (cause) {
     if (axios.isCancel(cause)) throw cause;
     throw classifyApiError(cause);

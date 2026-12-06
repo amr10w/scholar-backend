@@ -4,15 +4,19 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import SearchableFacet from "./SearchableFacet";
 
-function UniversityFilter() {
+function UniversityFilter({ available = true }: { available?: boolean }) {
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <SearchableFacet
       label="Universities"
-      options={[
-        { value: "cairo", label: "Cairo University" },
-        { value: "ain", label: "Ain Shams University" },
-      ]}
+      options={
+        available
+          ? [
+              { value: "cairo", label: "Cairo University" },
+              { value: "ain", label: "Ain Shams University" },
+            ]
+          : []
+      }
       selected={selected}
       onChange={setSelected}
     />
@@ -20,6 +24,19 @@ function UniversityFilter() {
 }
 
 describe("SearchableFacet", () => {
+  it("keeps the label of a removable selection after its option disappears", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<UniversityFilter />);
+
+    await user.click(screen.getByRole("button", { name: "Universities" }));
+    await user.click(screen.getByRole("checkbox", { name: "Cairo University" }));
+    rerender(<UniversityFilter available={false} />);
+
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Remove Cairo University" }));
+    expect(screen.queryByRole("button", { name: "Remove Cairo University" })).toBeNull();
+  });
+
   it("keeps selections visible while searching and allows removal while collapsed", async () => {
     const user = userEvent.setup();
     render(<UniversityFilter />);

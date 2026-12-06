@@ -3,15 +3,17 @@
 import { Search } from "lucide-react";
 import Button from "@/src/components/ui/Button/Button";
 import FilterPill from "@/src/components/ui/FilterPill/FilterPill";
-import CatalogFacetLoader from "@/src/components/catalog/CatalogFacetLoader";
+import { CatalogFacetStatus, useCatalogFacets } from "@/src/components/catalog/CatalogFacetLoader";
 import SearchableFacet, {
   textFacetOptions,
 } from "@/src/components/ui/SearchableFacet/SearchableFacet";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
 import { Input } from "@/src/components/ui/InputField/Input";
 import { OptionList } from "@/src/components/ui/OptionList/OptionList";
+import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
+import { buildJobFacetsQuery, fetchJobFacets } from "../jobs.api";
 import { EMPTY_FILTERS, JOB_TYPES, SENIORITY_LEVELS } from "../jobs.constants";
-import type { JobFacets, JobFilters } from "../jobs.type";
+import type { JobFilters, JobType, Seniority } from "../jobs.type";
 
 interface Props {
   filters: JobFilters;
@@ -25,6 +27,21 @@ const SORT_OPTIONS: { value: JobFilters["sort"]; label: string }[] = [
 ];
 
 export default function JobFilterBar({ filters, onChange }: Props) {
+  const debouncedSearch = useDebouncedValue(filters.search, 300);
+  const facetQuery = buildJobFacetsQuery({ ...filters, search: debouncedSearch });
+  const facetsState = useCatalogFacets(
+    facetQuery,
+    (signal) => fetchJobFacets(facetQuery, signal),
+    filters.search.trim() === debouncedSearch.trim(),
+  );
+  const facets = facetsState.data;
+  const types = (Object.keys(JOB_TYPES) as JobType[]).filter(
+    (type) => type === filters.type || facets?.types.includes(type),
+  );
+  const seniorities = (Object.keys(SENIORITY_LEVELS) as Seniority[]).filter(
+    (seniority) => seniority === filters.seniority || facets?.seniorities.includes(seniority),
+  );
+
   function update<K extends keyof JobFilters>(key: K, value: JobFilters[K]) {
     onChange({ ...filters, [key]: value, page: 1 });
   }
@@ -38,33 +55,28 @@ export default function JobFilterBar({ filters, onChange }: Props) {
 
   return (
     <div className="flex w-full flex-col gap-1">
-      <CatalogFacetLoader<JobFacets> catalog="jobs">
-        {(facets) => (
-          <>
-            <SearchableFacet
-              label="Country"
-              options={textFacetOptions(facets.countries)}
-              selected={filters.countries}
-              onChange={(values) => update("countries", values)}
-            />
-            <SearchableFacet
-              label="Discipline"
-              options={textFacetOptions(facets.disciplines)}
-              selected={filters.disciplines}
-              onChange={(values) => update("disciplines", values)}
-            />
-            <SearchableFacet
-              label="Company"
-              options={facets.companies.map(({ id, name }) => ({
-                value: id,
-                label: name,
-              }))}
-              selected={filters.companyIds}
-              onChange={(values) => update("companyIds", values)}
-            />
-          </>
-        )}
-      </CatalogFacetLoader>
+      <CatalogFacetStatus {...facetsState} />
+      <SearchableFacet
+        label="Country"
+        options={textFacetOptions(facets?.countries ?? [])}
+        selected={filters.countries}
+        onChange={(values) => update("countries", values)}
+      />
+      <SearchableFacet
+        label="Discipline"
+        options={textFacetOptions(facets?.disciplines ?? [])}
+        selected={filters.disciplines}
+        onChange={(values) => update("disciplines", values)}
+      />
+      <SearchableFacet
+        label="Company"
+        options={(facets?.companies ?? []).map(({ id, name }) => ({
+          value: id,
+          label: name,
+        }))}
+        selected={filters.companyIds}
+        onChange={(values) => update("companyIds", values)}
+      />
       <FilterAccordion
         label="Job type"
         activeCount={filters.type ? 1 : 0}
@@ -74,9 +86,9 @@ export default function JobFilterBar({ filters, onChange }: Props) {
           inputType="radio"
           options={[
             { value: "", label: "All job types" },
-            ...Object.entries(JOB_TYPES).map(([value, label]) => ({
-              value: value as JobFilters["type"],
-              label,
+            ...types.map((value) => ({
+              value,
+              label: JOB_TYPES[value],
             })),
           ]}
           selected={[filters.type]}
@@ -92,9 +104,9 @@ export default function JobFilterBar({ filters, onChange }: Props) {
           inputType="radio"
           options={[
             { value: "", label: "All seniority levels" },
-            ...Object.entries(SENIORITY_LEVELS).map(([value, label]) => ({
-              value: value as JobFilters["seniority"],
-              label,
+            ...seniorities.map((value) => ({
+              value,
+              label: SENIORITY_LEVELS[value],
             })),
           ]}
           selected={[filters.seniority]}

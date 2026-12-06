@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { CatalogCardsSkeleton } from "@/src/components/catalog/CatalogCard";
+import { useCatalogFacets } from "@/src/components/catalog/CatalogFacetLoader";
 import CatalogPagination from "@/src/components/catalog/CatalogPagination";
 import Button from "@/src/components/ui/Button/Button";
 import FilterPill from "@/src/components/ui/FilterPill/FilterPill";
@@ -19,13 +20,13 @@ import { OptionList } from "@/src/components/ui/OptionList/OptionList";
 import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
 import {
   buildCompaniesQuery,
+  buildCompanyFacetsQuery,
   fetchCompanies,
   fetchCompanyFacets,
 } from "../companies.api";
 import { EMPTY_COMPANY_FILTERS } from "../jobs.constants";
 import type {
   CompaniesResponse,
-  CompanyFacets,
   CompanyFilters,
   CompanySummary,
 } from "../jobs.type";
@@ -47,42 +48,19 @@ export default function CompaniesPanel({
     null,
   );
 
-  // Independent facets fetch (failure never blocks companies list)
-  const [facetsRetry, setFacetsRetry] = useState(0);
-  const [facetsState, setFacetsState] = useState<{
-    data?: CompanyFacets;
-    error?: string;
-    loading: boolean;
-  }>({ loading: true });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchCompanyFacets(controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setFacetsState({ data, loading: false });
-        }
-      })
-      .catch((cause: unknown) => {
-        if (!controller.signal.aborted && !axios.isCancel(cause)) {
-          setFacetsState({
-            error:
-              cause instanceof Error
-                ? cause.message
-                : "Couldn't load company filter options.",
-            loading: false,
-          });
-        }
-      });
-    return () => controller.abort();
-  }, [facetsRetry]);
-
-  // Debounced companies list fetch
   const debouncedSearch = useDebouncedValue(filters.search, 300);
+  const searchPending = filters.search.trim() !== debouncedSearch.trim();
   const appliedFilters: CompanyFilters = {
     ...filters,
     search: debouncedSearch,
   };
+  const facetQuery = buildCompanyFacetsQuery(appliedFilters);
+  const facetsState = useCatalogFacets(
+    facetQuery,
+    (signal) => fetchCompanyFacets(facetQuery, signal),
+    !searchPending,
+  );
+  const facets = facetsState.data;
   const query = buildCompaniesQuery(appliedFilters);
   const [listRetry, setListRetry] = useState(0);
   const requestKey = `${query}:${listRetry}`;
@@ -114,16 +92,17 @@ export default function CompaniesPanel({
     return () => controller.abort();
   }, [query, requestKey]);
 
-  const loading =
-    listState?.key !== requestKey || filters.search !== debouncedSearch;
+  const loading = searchPending || listState?.key !== requestKey;
   const currentError = listState?.key === requestKey ? listState.error : undefined;
-  // Keep previous results visible while refetching so filter changes never flash skeletons
   const data = listState?.data;
   const showInitialSkeleton = loading && !data;
   const isRefetching = loading && Boolean(data);
   const companies = data?.data ?? [];
   const pagination = data?.pagination;
-  const facets = facetsState.data;
+  const categories = new Set([...(facets?.categories ?? []), filters.category]);
+  const sizes = new Set([...(facets?.sizes ?? []), filters.size]);
+  categories.delete("");
+  sizes.delete("");
 
   const updateFilter = <K extends keyof CompanyFilters>(
     key: K,
@@ -210,7 +189,7 @@ export default function CompaniesPanel({
               inputType="radio"
               options={[
                 { value: "", label: "All Categories" },
-                ...(facets?.categories ?? []).map((cat) => ({
+                ...Array.from(categories, (cat) => ({
                   value: cat,
                   label: cat,
                 })),
@@ -227,7 +206,7 @@ export default function CompaniesPanel({
               inputType="radio"
               options={[
                 { value: "", label: "All Sizes" },
-                ...(facets?.sizes ?? []).map((sz) => ({
+                ...Array.from(sizes, (sz) => ({
                   value: sz,
                   label: sz,
                 })),
@@ -253,6 +232,11 @@ export default function CompaniesPanel({
         </div>
       </div>
 
+      {facetsState.loading && (
+        <p role="status" className="text-sm text-neutral-300">
+          Loading company filter options…
+        </p>
+      )}
       {facetsState.error && (
         <div
           role="alert"
@@ -261,7 +245,7 @@ export default function CompaniesPanel({
           <span>Couldn&apos;t load company filter options.</span>
           <button
             type="button"
-            onClick={() => setFacetsRetry((v) => v + 1)}
+            onClick={facetsState.retry}
             className="font-semibold text-accent-300 underline-offset-2 hover:underline cursor-pointer"
           >
             Retry
@@ -406,6 +390,7 @@ export default function CompaniesPanel({
         selectedCountries={filters.countries}
         countryCounts={facets?.countryCounts ?? {}}
         availableCountries={facets?.countries ?? []}
+        loading={facetsState.loading}
         itemNoun="company"
         onConfirm={(countries) => updateFilter("countries", countries)}
       />

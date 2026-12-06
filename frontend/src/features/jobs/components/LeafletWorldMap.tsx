@@ -5,6 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { GeoJsonObject } from "geojson";
 import worldGeoJSON from "../data/world.geo.json";
+import { normalizeCountryName } from "../jobs.utils";
 
 export interface LeafletWorldMapProps {
   selectedCountries: string[];
@@ -17,7 +18,7 @@ const COUNTRY_CENTERS: Record<string, [number, number]> = {
   Egypt: [26.8206, 30.8025],
   "Saudi Arabia": [23.8859, 45.0792],
   "United Arab Emirates": [23.4241, 53.8478],
-  "United States of America": [39.8283, -98.5795],
+  "United States": [39.8283, -98.5795],
   "United Kingdom": [55.3781, -3.436],
   Germany: [51.1657, 10.4515],
   France: [46.2276, 2.2137],
@@ -111,7 +112,7 @@ export default function LeafletWorldMap({
 
     const geoLayer = L.geoJSON(worldGeoJSON as GeoJsonObject, {
       style: (feature) => {
-        const name = String(feature?.properties?.name ?? "");
+        const name = normalizeCountryName(String(feature?.properties?.name ?? "")) ?? "";
         const isSelected = selectedRef.current.includes(name);
         return {
           fillColor: isSelected ? palette.selectedFill : palette.baseFill,
@@ -122,7 +123,7 @@ export default function LeafletWorldMap({
         };
       },
       onEachFeature: (feature, layer) => {
-        const name = String(feature?.properties?.name ?? "");
+        const name = normalizeCountryName(String(feature?.properties?.name ?? "")) ?? "";
         const count = countryCounts[name] ?? 0;
         layer.bindTooltip(
           `${name}: ${count} ${pluralizeNoun(itemNoun, count)}`,
@@ -177,7 +178,7 @@ export default function LeafletWorldMap({
     if (geoLayer) {
       geoLayer.eachLayer((layer) => {
         const feature = (layer as L.GeoJSON & { feature?: { properties?: { name?: string } } }).feature;
-        const name = String(feature?.properties?.name ?? "");
+        const name = normalizeCountryName(feature?.properties?.name) ?? "";
         const isSelected = selectedCountries.includes(name);
         (layer as L.Path).setStyle({
           fillColor: isSelected ? palette.selectedFill : palette.baseFill,

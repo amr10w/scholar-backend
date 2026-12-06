@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+    getCompanyFacets,
     getCompaniesController,
     getCompanyByIdController,
     createCompanyController,
@@ -13,6 +14,7 @@ const router = Router();
 
 
 router.get("/", getCompaniesController);
+router.get("/filters", getCompanyFacets);
 
 import { 
     getCompanyMonthlyStatsController, 

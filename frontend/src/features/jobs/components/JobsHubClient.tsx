@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EMPTY_COMPANY_FILTERS, EMPTY_FILTERS } from "../jobs.constants";
-import type { CompanyFilters, JobFilters, JobsTabId } from "../jobs.type";
+import type {
+  CompanyFilters,
+  JobCompanyFacet,
+  JobFilters,
+  JobsTabId,
+} from "../jobs.type";
 import CareerMapPanel from "./CareerMapPanel";
 import CompaniesPanel from "./CompaniesPanel";
 
@@ -30,6 +35,9 @@ export default function JobsHubClient({
   // Each page keeps its own isolated filter state & map selection across tab switches
   const [jobFilters, setJobFilters] = useState<JobFilters>(EMPTY_FILTERS);
   const [brandSearch, setBrandSearch] = useState("");
+  const [selectedBrands, setSelectedBrands] = useState<Record<number, JobCompanyFacet>>(
+    {},
+  );
   const [companyFilters, setCompanyFilters] = useState<CompanyFilters>(
     EMPTY_COMPANY_FILTERS,
   );
@@ -78,6 +86,10 @@ export default function JobsHubClient({
           onFiltersChange={setJobFilters}
           brandSearch={brandSearch}
           onBrandSearchChange={setBrandSearch}
+          selectedBrands={selectedBrands}
+          onBrandSelected={(brand) =>
+            setSelectedBrands((previous) => ({ ...previous, [brand.id]: brand }))
+          }
         />
       )}
     </div>

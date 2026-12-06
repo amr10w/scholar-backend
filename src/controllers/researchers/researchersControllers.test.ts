@@ -213,6 +213,65 @@ describe("researchersControllers (universityStaff)", () => {
         expect(db.$queryRaw).toHaveBeenCalledTimes(4);
     });
 
+    it("narrows researcher facets using the same criteria as the results list", async () => {
+        vi.mocked(db.$queryRaw)
+            .mockResolvedValueOnce([{ name: "AUC" }, { name: "Cairo" }])
+            .mockResolvedValueOnce([{ name: "Engineering" }, { name: "Science" }])
+            .mockResolvedValueOnce([{ name: "Physics" }, { name: "History" }])
+            .mockResolvedValueOnce([{ topic: "Photonics" }, { topic: "History" }])
+            .mockResolvedValueOnce([{ id: 42 }, { id: 43 }])
+            .mockResolvedValueOnce([{ id: 42 }, { id: 43 }]);
+        await getResearcherFacets({ query: {} } as never, mockRes() as never, vi.fn());
+
+        vi.mocked(db.universityStaff.findMany).mockResolvedValueOnce([
+            makeStaffRow({
+                faculty: { name: "Science" },
+                department: { name: "Physics" },
+                researchInterests: ["Photonics", "Optics"],
+            }) as never,
+            makeStaffRow({
+                faculty: { name: "Main" },
+                department: { name: "unknown" },
+                researchInterests: ["photonics", "Not specified"],
+            }) as never,
+        ]);
+        const query = { researcher: " Ahmed Meguid ", universities: ["AUC"], topics: ["Photonics"] };
+        const res = mockRes();
+        await getResearcherFacets({ query } as never, res as never, vi.fn());
+        await getResearchersController({ query }, mockRes());
+
+        const [facetArgs, listArgs] = vi.mocked(db.universityStaff.findMany).mock.calls.map(([args]) => args);
+        expect(facetArgs?.where).toEqual(listArgs?.where);
+        expect(facetArgs?.where).toEqual({ AND: [
+            { name: { contains: "Ahmed", mode: "insensitive" } },
+            { name: { contains: "Meguid", mode: "insensitive" } },
+            { university: { name: { in: ["AUC"], mode: "insensitive" } } },
+            { id: { in: [42, 43] } },
+        ] });
+        expect(facetArgs?.take).toBeUndefined();
+        expect(res.json).toHaveBeenCalledWith({
+            success: true,
+            data: {
+                topics: ["Optics", "Photonics"],
+                departments: ["Physics"],
+                faculties: ["Science"],
+                universities: ["AUC"],
+            },
+        });
+    });
+
+    it("returns empty facets when a selected topic matches no researchers", async () => {
+        vi.mocked(db.$queryRaw).mockResolvedValueOnce([]);
+        const res = mockRes();
+        await getResearcherFacets({ query: { topics: ["Nonexistent"] } } as never, res as never, vi.fn());
+
+        expect(db.universityStaff.findMany).not.toHaveBeenCalled();
+        expect(res.json).toHaveBeenCalledWith({
+            success: true,
+            data: { topics: [], departments: [], faculties: [], universities: [] },
+        });
+    });
+
     it("fetches researcher by id with 400/404 handling", async () => {
         const badRes = mockRes();
         await getResearcherByIdController({ params: { id: "abc" } }, badRes);

@@ -28,6 +28,7 @@ interface CountryMapModalProps {
   selectedCountries: string[];
   countryCounts: Record<string, number>;
   availableCountries: string[];
+  loading: boolean;
   itemNoun: "opening" | "company";
   onConfirm: (countries: string[]) => void;
 }
@@ -38,6 +39,7 @@ export default function CountryMapModal({
   selectedCountries,
   countryCounts,
   availableCountries,
+  loading,
   itemNoun,
   onConfirm,
 }: CountryMapModalProps) {
@@ -54,21 +56,16 @@ export default function CountryMapModal({
     setPrevOpen(false);
   }
 
+  const available = new Set(availableCountries);
+
   const toggleCountry = (country: string) => {
-    setDraft((prev) =>
-      prev.includes(country)
-        ? prev.filter((item) => item !== country)
-        : [...prev, country],
-    );
+    setDraft((prev) => {
+      if (prev.includes(country)) return prev.filter((item) => item !== country);
+      return available.has(country) ? [...prev, country] : prev;
+    });
   };
 
-  const allCountries = [
-    ...new Set([
-      ...availableCountries,
-      ...Object.keys(countryCounts),
-      ...draft,
-    ]),
-  ].sort(
+  const allCountries = [...new Set([...available, ...draft])].sort(
     (a, b) =>
       (countryCounts[b] ?? 0) - (countryCounts[a] ?? 0) || a.localeCompare(b),
   );
@@ -126,7 +123,11 @@ export default function CountryMapModal({
             intent="primary"
             size="md"
             onClick={() => {
-              onConfirm(draft);
+              onConfirm(
+                draft.filter((country) =>
+                  available.has(country) || selectedCountries.includes(country),
+                ),
+              );
               onClose();
             }}
           >
@@ -171,7 +172,7 @@ export default function CountryMapModal({
           <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
             {filteredList.length === 0 ? (
               <p className="py-6 text-center text-xs text-neutral-300">
-                No matching countries.
+                {loading ? "Loading countries…" : "No matching countries."}
               </p>
             ) : (
               filteredList.map((country) => {

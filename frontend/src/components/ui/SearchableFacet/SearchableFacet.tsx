@@ -10,6 +10,8 @@ export function textFacetOptions(values: string[]) {
   return values.map((value) => ({ value, label: value.trim() }));
 }
 
+type FacetOption<T> = { value: T; label: string; hint?: string };
+
 export default function SearchableFacet<T extends string | number>({
   label,
   options,
@@ -17,11 +19,14 @@ export default function SearchableFacet<T extends string | number>({
   onChange,
 }: {
   label: string;
-  options: { value: T; label: string; hint?: string }[];
+  options: FacetOption<T>[];
   selected: T[];
   onChange: (values: T[]) => void;
 }) {
   const [search, setSearch] = useState("");
+  const [selectedOptions, setSelectedOptions] = useState(
+    () => new Map<T, FacetOption<T>>(),
+  );
   const container = useRef<HTMLDivElement>(null);
   const term = search.trim().toLocaleLowerCase();
   const visibleOptions = options.filter((option) =>
@@ -30,11 +35,20 @@ export default function SearchableFacet<T extends string | number>({
   const choices = new Map(options.map((option) => [option.value, option]));
 
   function toggle(value: T) {
-    onChange(
-      selected.includes(value)
-        ? selected.filter((item) => item !== value)
-        : [...selected, value],
-    );
+    if (selected.includes(value)) {
+      onChange(selected.filter((item) => item !== value));
+      return;
+    }
+
+    const choice = choices.get(value);
+    if (choice) {
+      const options = new Map(
+        [...selectedOptions].filter(([key]) => selected.includes(key)),
+      );
+      options.set(value, choice);
+      setSelectedOptions(options);
+    }
+    onChange([...selected, value]);
   }
 
   return (
@@ -50,7 +64,7 @@ export default function SearchableFacet<T extends string | number>({
               className="flex flex-wrap gap-1.5 px-1 pb-2"
             >
               {selected.map((value) => {
-                const choice = choices.get(value);
+                const choice = choices.get(value) ?? selectedOptions.get(value);
                 const text = choice?.label ?? String(value).trim();
                 const name = choice?.hint ? `${text} — ${choice.hint}` : text;
                 return (

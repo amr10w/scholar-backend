@@ -54,6 +54,8 @@ export interface JobFacets {
   disciplines: string[];
   companies: JobCompanyFacet[];
   sources: string[];
+  types: JobType[];
+  seniorities: Seniority[];
 }
 
 export type JobsResponse = Paginated<Job>;

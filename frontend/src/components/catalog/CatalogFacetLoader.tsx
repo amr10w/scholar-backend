@@ -1,47 +1,68 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import Button from "@/src/components/ui/Button/Button";
-import { api, type ApiResponse } from "@/src/lib/api-client";
 
-export default function CatalogFacetLoader<T>({
-  catalog,
-  load,
-  children,
-}: {
-  catalog: "jobs" | "researchers" | "projects" | "publications";
-  load?: (signal: AbortSignal) => Promise<T>;
-  children: (facets: T) => ReactNode;
-}) {
-  const [result, setResult] = useState<{ facets: T } | { error: true }>();
+export function useCatalogFacets<T>(
+  requestKey: string,
+  load: (signal: AbortSignal) => Promise<T>,
+  enabled = true,
+) {
+  const [result, setResult] = useState<
+    { key: string; attempt: number } & ({ data: T } | { error: true })
+  >();
   const [attempt, setAttempt] = useState(0);
+  const loadFacets = useEffectEvent(load);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const request = load
-      ? load(controller.signal)
-      : api
-          .get<ApiResponse<T>>(`/${catalog}/filters`, {
-            signal: controller.signal,
-          })
-          .then(({ data }) => data.data);
-    request
-      .then((facets) => {
-        if (!controller.signal.aborted) setResult({ facets });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setResult({ error: true });
-      });
-    return () => controller.abort();
-  }, [catalog, load, attempt]);
+    if (!enabled) return;
 
-  if (!result)
+    const controller = new AbortController();
+    async function refresh() {
+      try {
+        const data = await loadFacets(controller.signal);
+        if (!controller.signal.aborted) {
+          setResult({ key: requestKey, attempt, data });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setResult({ key: requestKey, attempt, error: true });
+        }
+      }
+    }
+
+    void refresh();
+    return () => controller.abort();
+  }, [requestKey, attempt, enabled]);
+
+  const current =
+    enabled && result?.key === requestKey && result.attempt === attempt
+      ? result
+      : undefined;
+  return {
+    data: current && "data" in current ? current.data : undefined,
+    loading: !current,
+    error: Boolean(current && "error" in current),
+    retry: () => setAttempt((value) => value + 1),
+  };
+}
+
+export function CatalogFacetStatus({
+  loading,
+  error,
+  retry,
+}: {
+  loading: boolean;
+  error: boolean;
+  retry: () => void;
+}) {
+  if (loading)
     return (
       <p role="status" className="text-sm text-neutral-300">
         Loading filters…
       </p>
     );
-  if ("facets" in result) return children(result.facets);
+  if (!error) return null;
 
   return (
     <div className="text-sm text-neutral-200">
@@ -50,10 +71,7 @@ export default function CatalogFacetLoader<T>({
         type="button"
         variant="link"
         intent="accent"
-        onClick={() => {
-          setResult(undefined);
-          setAttempt((value) => value + 1);
-        }}
+        onClick={retry}
       >
         Try again
       </Button>

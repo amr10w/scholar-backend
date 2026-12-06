@@ -1,5 +1,7 @@
+import type { Prisma } from "@prisma/client";
+import asyncHandler from "../../lib/async.handler.js";
 import { parseYearBounds } from "../../utils/parseYearBounds.js";
-import { yearCountsHandler } from "../../utils/yearCounts.js";
+import { yearCountsBody, yearCountsHandler } from "../../utils/yearCounts.js";
 import { db } from "../../db/db_config.js";
 
 
@@ -9,16 +11,34 @@ const serializePaper = (paper) => ({
 });
 
 
-export const getPaperYears = yearCountsHandler(async () => {
+function paperSearchWhere(value: unknown): Prisma.ResearchPaperWhereInput {
+    const search = typeof value === "string" ? value.trim() : "";
+    if (!search) return {};
+
+    const fields = ["title", "subtitle", "journalTitle", "doi", "sourceName"] as const;
+    return {
+        OR: fields.map(field => ({ [field]: { contains: search, mode: "insensitive" } })),
+    };
+}
+
+async function loadPaperYears(where: Prisma.ResearchPaperWhereInput = {}) {
     const rows = await db.researchPaper.groupBy({
         by: ["publicationYear"],
         _count: { _all: true },
-        where: { publicationYear: { gt: 0, lte: 9999 } },
+        where: { ...where, publicationYear: { gt: 0, lte: 9999 } },
         orderBy: { publicationYear: "asc" },
     });
     return rows.flatMap(row => row.publicationYear === null
         ? []
         : [{ year: row.publicationYear, count: row._count._all }]);
+}
+
+const getUnfilteredPaperYears = yearCountsHandler(loadPaperYears);
+
+export const getPaperYears = asyncHandler(async (req, res, next) => {
+    const where = paperSearchWhere(req.query.search);
+    if (!where.OR) return getUnfilteredPaperYears(req, res, next);
+    res.json(yearCountsBody(await loadPaperYears(where)));
 });
 
 export const getPapersController = async (req, res) => {
@@ -52,40 +72,7 @@ export const getPapersController = async (req, res) => {
         }
 
         const where = {
-            ...(search.trim() && {
-                OR: [
-                    {
-                        title: {
-                            contains: search.trim(),
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        subtitle: {
-                            contains: search.trim(),
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        journalTitle: {
-                            contains: search.trim(),
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        doi: {
-                            contains: search.trim(),
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        sourceName: {
-                            contains: search.trim(),
-                            mode: "insensitive" as const,
-                        },
-                    },
-                ],
-            }),
+            ...paperSearchWhere(search),
             ...(yearBounds && { publicationYear: yearBounds }),
             ...(yearNum && { publicationYear: yearNum }),
         };

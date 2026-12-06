@@ -1,4 +1,4 @@
-import { StrictMode, useSyncExternalStore, type ReactNode } from "react";
+import { StrictMode, useSyncExternalStore } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 
@@ -66,11 +66,8 @@ const FACETS: ResearcherFacets = {
 };
 
 vi.mock("@/src/components/catalog/CatalogFacetLoader", () => ({
-  default: ({
-    children,
-  }: {
-    children: (facets: ResearcherFacets) => ReactNode;
-  }) => children(FACETS),
+  useCatalogFacets: () => ({ data: FACETS, loading: false, error: false, retry: vi.fn() }),
+  CatalogFacetStatus: () => null,
 }));
 
 function makePage(

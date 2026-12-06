@@ -17,6 +17,7 @@ vi.mock("@/src/lib/api-client", async (importOriginal) => {
 import { ApiError } from "@/src/lib/api-client";
 import {
   JobsApiError,
+  buildJobFacetsQuery,
   buildJobsQuery,
   classifyApiError,
   fetchJobById,
@@ -27,6 +28,7 @@ import {
 } from "./jobs.api";
 import {
   buildCompaniesQuery,
+  buildCompanyFacetsQuery,
   fetchCompanies,
   fetchCompanyById,
   fetchCompanyFacets,
@@ -70,6 +72,12 @@ describe("jobs & companies data layer", () => {
     expect(params.get("sortBy")).toBe("title");
     expect(params.get("sortOrder")).toBe("asc");
     expect(params.get("page")).toBe("2");
+    expect(buildJobFacetsQuery({
+      ...EMPTY_FILTERS,
+      countries: ["Egypt"],
+      page: 2,
+      sort: "oldest",
+    })).toBe("countries=Egypt");
 
     const cq = buildCompaniesQuery({
       ...EMPTY_COMPANY_FILTERS,
@@ -83,6 +91,12 @@ describe("jobs & companies data layer", () => {
     expect(cParams.get("industry")).toBe("Multinational (Design & R&D)");
     expect(cParams.get("size")).toBe("10,001+");
     expect(cParams.getAll("countries")).toEqual(["Egypt", "Germany"]);
+    expect(buildCompanyFacetsQuery({
+      ...EMPTY_COMPANY_FILTERS,
+      category: "Design",
+      countries: ["Egypt", "Germany"],
+      page: 2,
+    })).toBe("industry=Design&countries=Egypt&countries=Germany");
   });
 
   it("defensively normalizes jobs & companies and strips unsafe URLs", () => {
@@ -177,12 +191,21 @@ describe("jobs & companies data layer", () => {
           disciplines: ["Software Engineering", "AI", "Digital"],
           companies: [{ id: 1, name: "ST", featured: true }],
           sources: ["linkedin", "wuzzuf"],
+          types: ["fullTime"],
+          seniorities: ["junior"],
         },
       },
     });
-    const facets = await fetchJobFacets();
+    const signal = new AbortController().signal;
+    const facets = await fetchJobFacets("countries=Egypt", signal);
+    expect(get).toHaveBeenLastCalledWith("/jobs/filters", {
+      params: new URLSearchParams("countries=Egypt"),
+      signal,
+    });
     expect(facets.disciplines.slice(0, 2)).toEqual(["AI", "Digital"]);
     expect(facets.countryCounts.Egypt).toBe(28);
+    expect(facets.types).toEqual(["fullTime"]);
+    expect(facets.seniorities).toEqual(["junior"]);
 
     get.mockResolvedValueOnce({ data: { success: true, data: { id: 1, title: "RTL" } } });
     expect((await fetchJobById(1)).title).toBe("RTL");
@@ -195,25 +218,11 @@ describe("jobs & companies data layer", () => {
     get.mockResolvedValueOnce({
       data: { success: true, data: { countries: ["Egypt"], countryCounts: { Egypt: 19 }, categories: ["Software"], sizes: ["10,001+"] } },
     });
-    expect((await fetchCompanyFacets()).countryCounts.Egypt).toBe(19);
-
-    // Fallback when /companies/filters is missing on the real backend (hits /:id with 400)
-    get
-      .mockRejectedValueOnce(new ApiError(400, "Invalid company ID provided"))
-      .mockResolvedValueOnce({
-        data: {
-          success: true,
-          data: [
-            { id: 1, name: "ST", industry: "Semiconductors", size: "10,001+", headquartersCountry: "Egypt" },
-            { id: 2, name: "Siemens EDA", industry: "EDA", size: "5,001-10,000", headquartersCountry: "Egypt" },
-          ],
-          pagination: { total: 2, page: 1, limit: 100, totalPages: 1 },
-        },
-      });
-    const derived = await fetchCompanyFacets();
-    expect(derived.countryCounts).toEqual({ Egypt: 2 });
-    expect(derived.categories).toEqual(["EDA", "Semiconductors"]);
-    expect(derived.sizes).toEqual(["10,001+", "5,001-10,000"]);
+    expect((await fetchCompanyFacets("countries=Egypt&countries=Germany", signal)).countryCounts.Egypt).toBe(19);
+    expect(get).toHaveBeenLastCalledWith("/companies/filters", {
+      params: new URLSearchParams("countries=Egypt&countries=Germany"),
+      signal,
+    });
 
     get.mockResolvedValueOnce({ data: { success: true, data: { id: 1, name: "ST", jobs: [] } } });
     expect((await fetchCompanyById(1)).name).toBe("ST");

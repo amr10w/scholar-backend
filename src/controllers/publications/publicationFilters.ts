@@ -6,6 +6,7 @@ const list = <T extends z.ZodType<unknown, string>>(item: T) =>
     z.string().transform(value => value.split(",")).pipe(z.array(item)).optional();
 
 export const publicationFilterSchema = z.object({
+    search: z.coerce.string().optional().transform(value => value?.trim() ?? ""),
     categoryIds: list(z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(z.number().int().max(2147483647))),
     publicationTypes: list(z.enum(PublicationType)),
     accessModels: list(z.enum(PublicationAccessType)),
@@ -26,10 +27,27 @@ const latestMetrics = Prisma.sql`
     ORDER BY "publicationId", "metricYear" DESC, id DESC
 `;
 
+const publicationSearchFields = [
+    "title",
+    "acronym",
+    "URL",
+    "imprint",
+    "specificFocusScope",
+    "journalScope",
+    "issn",
+    "eissn",
+    "issnCdrom",
+] as const;
+
 export async function publicationFilterWhere({
-    categoryIds, publicationTypes, accessModels, publishers, quartiles,
+    search, categoryIds, publicationTypes, accessModels, publishers, quartiles,
 }: PublicationFilters): Promise<Prisma.AcademicPublicationWhereInput> {
     const where: Prisma.AcademicPublicationWhereInput = {
+        ...(search && {
+            OR: publicationSearchFields.map(field => ({
+                [field]: { contains: search, mode: "insensitive" },
+            })),
+        }),
         ...(categoryIds?.length && { subCategoryId: { in: categoryIds } }),
         ...(publicationTypes?.length && { publicationType: { in: publicationTypes } }),
         ...(accessModels?.length && { openAccessType: { in: accessModels } }),
@@ -47,21 +65,45 @@ export async function publicationFilterWhere({
     return where;
 }
 
-export async function getPublicationFacets() {
+function publicationQuartiles(where: Prisma.AcademicPublicationWhereInput) {
+    if (Object.keys(where).length === 0) {
+        return db.$queryRaw<{ quartile: Quartile }[]>`
+            SELECT DISTINCT quartile FROM (${latestMetrics}) AS latest
+            WHERE quartile IS NOT NULL
+            ORDER BY quartile
+        `.then(rows => rows.map(row => row.quartile));
+    }
+
+    return db.academicPublication.findMany({
+        where,
+        select: {
+            yearlyMetrics: {
+                orderBy: publicationMetricOrder,
+                take: 1,
+                select: { quartile: true },
+            },
+        },
+    }).then(rows => {
+        const quartiles = rows.flatMap(({ yearlyMetrics }) => {
+            const quartile = yearlyMetrics[0]?.quartile;
+            return quartile ? [quartile] : [];
+        });
+        return [...new Set(quartiles)].sort();
+    });
+}
+
+export async function getPublicationFacets(where: Prisma.AcademicPublicationWhereInput) {
     const [subjects, groups, latestQuartiles] = await Promise.all([
         db.publicationSubCategory.findMany({
-            where: { publications: { some: {} } },
+            where: { publications: { some: where } },
             select: { id: true, name: true, domainId: true, domain: { select: { id: true, name: true } } },
             orderBy: [{ domain: { name: "asc" } }, { name: "asc" }, { id: "asc" }],
         }),
         db.academicPublication.groupBy({
+            where,
             by: ["publicationType", "openAccessType", "publisher"],
         }),
-        db.$queryRaw<{ quartile: Quartile }[]>`
-            SELECT DISTINCT quartile FROM (${latestMetrics}) AS latest
-            WHERE quartile IS NOT NULL
-            ORDER BY quartile
-        `,
+        publicationQuartiles(where),
     ]);
 
     return {
@@ -69,6 +111,6 @@ export async function getPublicationFacets() {
         publicationTypes: [...new Set(groups.map(group => group.publicationType))].sort(),
         accessModels: [...new Set(groups.map(group => group.openAccessType))].sort(),
         publishers: [...new Set(groups.map(group => group.publisher))].sort(),
-        quartiles: latestQuartiles.map(metric => metric.quartile),
+        quartiles: latestQuartiles,
     };
 }

@@ -124,7 +124,12 @@ const PublicationsExplorer = ({ initialPage }: PublicationsExplorerProps) => {
         resultsLabel="Publication results"
         activeFilterCount={activeFilterCount}
         filters={
-          <PublicationFilterBar filters={filters} onChange={updateFilters} />
+          <PublicationFilterBar
+            filters={filters}
+            search={debounced}
+            searchPending={pending}
+            onChange={updateFilters}
+          />
         }
         search={
           <Input

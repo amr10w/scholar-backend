@@ -1,14 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
 
 const { fetchResearchYears } = vi.hoisted(() => ({ fetchResearchYears: vi.fn() }));
 vi.mock("../researchYears.api", () => ({ fetchResearchYears }));
 
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
-const { fetchProjects } = vi.hoisted(() => ({ fetchProjects: vi.fn() }));
-vi.mock("./project.api", () => ({ fetchProjects, PROJECTS_PAGE_SIZE: 12 }));
+const { fetchProjects, fetchProjectFacets } = vi.hoisted(() => ({
+  fetchProjects: vi.fn(),
+  fetchProjectFacets: vi.fn(),
+}));
+vi.mock("./project.api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./project.api")>(),
+  fetchProjects,
+  fetchProjectFacets,
+}));
 
 import ProjectsExplorer from "./ProjectsExplorer";
 import { makePage, makeProject, makeProjects } from "./project.test-fixtures";
@@ -17,11 +23,8 @@ import type { ProjectFacets } from "./project.type";
 const FACETS: ProjectFacets = {
   universities: ["Ain Shams University", "Cairo University"],
   fields: ["Antennas", "Microwave"],
+  sponsorships: ["sponsored", "unsponsored"],
 };
-
-vi.mock("@/src/components/catalog/CatalogFacetLoader", () => ({
-  default: ({ children }: { children: (facets: ProjectFacets) => ReactNode }) => children(FACETS),
-}));
 
 const cards = () => screen.queryAllByRole("article");
 const lastQuery = () => fetchProjects.mock.calls.at(-1)?.[0];
@@ -30,24 +33,27 @@ beforeEach(() => {
   // mockClear, not mockReset: after mockReset, Vitest 4.1 surfaces a handled
   // rejection from this mock as a test failure. Each test sets its own response.
   fetchResearchYears.mockReset().mockImplementation(() => new Promise(() => {}));
+  fetchProjectFacets.mockReset().mockResolvedValue(FACETS);
   fetchProjects.mockClear();
   fetchProjects.mockImplementation(() => new Promise(() => {}));
 });
 
 describe("ProjectsExplorer", () => {
-  it("renders the server's first page without refetching", () => {
+  it("renders the server's first page without refetching", async () => {
     render(<ProjectsExplorer initialPage={makePage(makeProjects(3), 31)} />);
 
     expect(cards()).toHaveLength(3);
-    expect(screen.getByRole("status").textContent).toContain("31");
+    expect(within(screen.getByRole("region", { name: "Project results" })).getByRole("status"))
+      .toHaveTextContent("of 31 projects");
     expect(fetchProjects).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByText("Loading filters…")).toBeNull());
   });
 
-  it("shows searchable checkboxes and keeps the sponsorship dropdown", () => {
+  it("shows searchable checkboxes and keeps the sponsorship dropdown", async () => {
     render(<ProjectsExplorer initialPage={makePage([])} />);
 
     fireEvent.click(screen.getByRole("button", { name: "University" }));
-    expect(screen.getByRole("checkbox", { name: "Cairo University" })).toBeVisible();
+    expect(await screen.findByRole("checkbox", { name: "Cairo University" })).toBeVisible();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search university" }), {
       target: { value: "ain" },
     });
@@ -59,14 +65,44 @@ describe("ProjectsExplorer", () => {
       .toEqual(["Sponsorship", "Sponsored", "Not sponsored"]);
   });
 
+  it("updates sponsorship choices and the available years after selecting a university", async () => {
+    const user = userEvent.setup();
+    fetchProjectFacets.mockImplementation(async ({ universities }) => ({
+      ...FACETS,
+      sponsorships: universities.length ? ["sponsored"] : FACETS.sponsorships,
+    }));
+    fetchResearchYears.mockImplementation(async (_catalog, _signal, params) => ({
+      years: params.universities.length ? [2026] : [2024, 2026],
+      counts: [],
+    }));
+    render(<ProjectsExplorer initialPage={makePage([])} />);
+
+    await user.click(screen.getByRole("button", { name: "Year" }));
+    expect(await screen.findByRole("slider", { name: "Project year minimum" }))
+      .toHaveAttribute("aria-valuetext", "2024");
+    await user.click(screen.getByRole("button", { name: "Sponsorship" }));
+    expect(screen.getByRole("option", { name: "Not sponsored" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "University" }));
+    await user.click(screen.getByRole("checkbox", { name: "Cairo University" }));
+
+    expect(await screen.findByText("Only 2026 is available.")).toBeVisible();
+    expect(screen.getByRole("option", { name: "Sponsored" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Not sponsored" })).toBeNull();
+    expect(fetchResearchYears).toHaveBeenLastCalledWith(
+      "projects",
+      expect.any(AbortSignal),
+      expect.objectContaining({ universities: ["Cairo University"] }),
+    );
+  });
+
   it("refetches page 1 with the selected filters", async () => {
     const user = userEvent.setup();
     fetchProjects.mockResolvedValue(makePage([makeProject({ id: 50, projectTitle: "Antenna array" })], 1));
     render(<ProjectsExplorer initialPage={makePage(makeProjects(3), 31)} />);
 
     await user.click(screen.getByRole("button", { name: "University" }));
-    await user.click(screen.getByRole("checkbox", { name: "Cairo University" }));
-    await user.click(screen.getByRole("checkbox", { name: "Ain Shams University" }));
+    await user.click(await screen.findByRole("checkbox", { name: "Cairo University" }));
+    await user.click(await screen.findByRole("checkbox", { name: "Ain Shams University" }));
     await user.click(screen.getByRole("button", { name: "Sponsorship" }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Sponsorship" }), "sponsored");
 
@@ -78,7 +114,7 @@ describe("ProjectsExplorer", () => {
       sponsorship: "sponsored",
     });
     expect(screen.getByRole("article", { name: "Antenna array" })).toBeInTheDocument();
-    expect(screen.getByRole("status").textContent).toContain("1");
+    expect(screen.getByText("Showing 1–1 of 1 project")).toBeInTheDocument();
   });
 
   it("debounces the search before calling the API", async () => {

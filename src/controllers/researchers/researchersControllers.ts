@@ -297,7 +297,16 @@ async function resolveTaxonomyIds(input: {
     return { universityId, facultyId, departmentId };
 }
 
-export const getResearcherFacets: RequestHandler = asyncHandler(async (_req, res) => {
+export const getResearcherFacets: RequestHandler = asyncHandler(async (req, res) => {
+    const conditions = await getResearcherFilterConditions(req.query ?? {});
+    if (conditions === null || conditions.length > 0) {
+        const data = conditions ? await getFilteredResearcherFacets({ AND: conditions }) : {
+            topics: [], departments: [], faculties: [], universities: [],
+        };
+        res.json({ success: true, data });
+        return;
+    }
+
     const now = Date.now();
     if (facetsCache && facetsCache.expiresAt > now) {
         res.json({ success: true, data: facetsCache.data });
@@ -349,6 +358,67 @@ export const getResearcherFacets: RequestHandler = asyncHandler(async (_req, res
     facetsCache = { data, expiresAt: now + FACETS_TTL_MS };
     res.json({ success: true, data });
 });
+
+function rankedFacetValues(counts: Map<string, number>, limit: number): string[] {
+    return catalogFacetValues([...counts]
+        .sort(([a, aCount], [b, bCount]) => bCount - aCount || a.localeCompare(b))
+        .slice(0, limit)
+        .map(([value]) => value));
+}
+
+async function getFilteredResearcherFacets(
+    where: Prisma.UniversityStaffWhereInput,
+): Promise<ResearcherFacetsPayload> {
+    const rows = await db.universityStaff.findMany({
+        where,
+        select: {
+            researchInterests: true,
+            university: { select: { name: true } },
+            faculty: { select: { name: true } },
+            department: { select: { name: true } },
+        },
+    });
+
+    const universities: string[] = [];
+    const faculties: string[] = [];
+    const departments = new Map<string, number>();
+    const topics = new Map<string, { label: string; count: number }>();
+    for (const row of rows) {
+        const university = row.university?.name;
+        if (university && university.trim().toLowerCase() !== "sample university") {
+            universities.push(university);
+        }
+        const faculty = row.faculty?.name;
+        if (faculty && cleanLabel(faculty, GENERIC_FACULTY_NAMES)) faculties.push(faculty);
+
+        const department = row.department?.name;
+        if (department && cleanLabel(department, PLACEHOLDER_NAMES)) {
+            departments.set(department, (departments.get(department) ?? 0) + 1);
+        }
+        for (const interest of row.researchInterests) {
+            const label = cleanLabel(interest, PLACEHOLDER_NAMES);
+            if (!label) continue;
+            const key = label.toLowerCase();
+            const existing = topics.get(key);
+            if (existing) {
+                existing.count += 1;
+                if (label < existing.label) existing.label = label;
+            } else {
+                topics.set(key, { label, count: 1 });
+            }
+        }
+    }
+
+    return {
+        universities: catalogFacetValues(universities),
+        faculties: catalogFacetValues(faculties),
+        departments: rankedFacetValues(departments, MAX_DEPARTMENT_FACETS),
+        topics: rankedFacetValues(
+            new Map([...topics.values()].map(({ label, count }) => [label, count])),
+            MAX_TOPIC_FACETS,
+        ),
+    };
+}
 
 async function findStaffIdsMatchingTopics(
     topics: string[],
@@ -423,119 +493,116 @@ function buildOrderBy(
     }
 }
 
+async function getResearcherFilterConditions(
+    query: Record<string, unknown>,
+): Promise<Prisma.UniversityStaffWhereInput[] | null> {
+    const {
+        id,
+        search,
+        firstName,
+        lastName,
+        mainTopic,
+        institutionName,
+        university,
+        faculty,
+        researcher,
+        scholarId,
+        department,
+    } = query;
+
+    const topics = readFacetValues(query.topics);
+    const departments = readFacetValues(query.departments);
+    const faculties = readFacetValues(query.faculties);
+    const universities = readFacetValues(query.universities);
+    const mode = "insensitive" as const;
+
+    const andConditions: Prisma.UniversityStaffWhereInput[] = [];
+
+    const parsedId = id ? parseInt(id as string, 10) : NaN;
+    if (id && !Number.isNaN(parsedId)) {
+        andConditions.push({ id: parsedId });
+    }
+
+    // Token-based full-name search (works for multi-word Egyptian names even skipping middle names)
+    const nameQuery =
+        typeof researcher === "string" && researcher.trim()
+            ? researcher.trim()
+            : typeof search === "string" && search.trim()
+              ? search.trim()
+              : "";
+
+    if (nameQuery) {
+        const tokens = nameQuery.split(/\s+/).filter(Boolean);
+        for (const token of tokens) {
+            andConditions.push({ name: { contains: token, mode } });
+        }
+    }
+
+    if (typeof firstName === "string" && firstName.trim()) {
+        andConditions.push({ name: { contains: firstName.trim(), mode } });
+    }
+    if (typeof lastName === "string" && lastName.trim()) {
+        andConditions.push({ name: { contains: lastName.trim(), mode } });
+    }
+
+    if (typeof scholarId === "string" && scholarId.trim()) {
+        andConditions.push({
+            googleScholarLink: { contains: scholarId.trim(), mode },
+        });
+    }
+
+    if (universities.length > 0) {
+        andConditions.push({ university: { name: { in: universities, mode } } });
+    } else {
+        const uniSingle =
+            typeof institutionName === "string" && institutionName.trim()
+                ? institutionName.trim()
+                : typeof university === "string" && university.trim()
+                  ? university.trim()
+                  : "";
+        if (uniSingle) {
+            andConditions.push({ university: { name: { contains: uniSingle, mode } } });
+        }
+    }
+
+    if (faculties.length > 0) {
+        andConditions.push({ faculty: { name: { in: faculties, mode } } });
+    } else if (typeof faculty === "string" && faculty.trim()) {
+        andConditions.push({ faculty: { name: { contains: faculty.trim(), mode } } });
+    }
+
+    if (departments.length > 0) {
+        andConditions.push({ department: { name: { in: departments, mode } } });
+    } else if (typeof department === "string" && department.trim()) {
+        andConditions.push({ department: { name: { contains: department.trim(), mode } } });
+    }
+
+    const topicStaffIds = await findStaffIdsMatchingTopics(
+        topics,
+        typeof mainTopic === "string" ? mainTopic : undefined,
+    );
+    if (topicStaffIds !== null) {
+        if (topicStaffIds.length === 0) return null;
+        andConditions.push({ id: { in: topicStaffIds } });
+    }
+    return andConditions;
+}
+
 export const getResearchersController = async (req, res) => {
     try {
-        const {
-            page = "1",
-            limit = "10",
-            sortBy,
-            sortOrder,
-            id,
-            search,
-            firstName,
-            lastName,
-            mainTopic,
-            institutionName,
-            university,
-            faculty,
-            researcher,
-            scholarId,
-            department,
-        } = req.query;
-
+        const { page = "1", limit = "10", sortBy, sortOrder } = req.query;
         const pageNumber = Math.max(1, parseInt(page as string, 10) || 1);
         const limitNumber = Math.min(100, Math.max(1, parseInt(limit as string, 10) || 10));
 
-        const topics = readFacetValues(req.query.topics);
-        const departments = readFacetValues(req.query.departments);
-        const faculties = readFacetValues(req.query.faculties);
-        const universities = readFacetValues(req.query.universities);
-        const mode = "insensitive" as const;
-
-        const andConditions: Prisma.UniversityStaffWhereInput[] = [];
-
-        const parsedId = id ? parseInt(id as string, 10) : NaN;
-        if (id && !Number.isNaN(parsedId)) {
-            andConditions.push({ id: parsedId });
-        }
-
-        // Token-based full-name search (works for multi-word Egyptian names even skipping middle names)
-        const nameQuery =
-            typeof researcher === "string" && researcher.trim()
-                ? researcher.trim()
-                : typeof search === "string" && search.trim()
-                  ? search.trim()
-                  : "";
-
-        if (nameQuery) {
-            const tokens = nameQuery.split(/\s+/).filter(Boolean);
-            for (const token of tokens) {
-                andConditions.push({ name: { contains: token, mode } });
-            }
-        }
-
-        if (typeof firstName === "string" && firstName.trim()) {
-            andConditions.push({ name: { contains: firstName.trim(), mode } });
-        }
-        if (typeof lastName === "string" && lastName.trim()) {
-            andConditions.push({ name: { contains: lastName.trim(), mode } });
-        }
-
-        if (typeof scholarId === "string" && scholarId.trim()) {
-            andConditions.push({
-                googleScholarLink: { contains: scholarId.trim(), mode },
+        const conditions = await getResearcherFilterConditions(req.query);
+        if (conditions === null) {
+            return res.json({
+                success: true,
+                data: [],
+                pagination: { total: 0, page: pageNumber, limit: limitNumber, totalPages: 0 },
             });
         }
-
-        if (universities.length > 0) {
-            andConditions.push({ university: { name: { in: universities, mode } } });
-        } else {
-            const uniSingle =
-                typeof institutionName === "string" && institutionName.trim()
-                    ? institutionName.trim()
-                    : typeof university === "string" && university.trim()
-                      ? university.trim()
-                      : "";
-            if (uniSingle) {
-                andConditions.push({ university: { name: { contains: uniSingle, mode } } });
-            }
-        }
-
-        if (faculties.length > 0) {
-            andConditions.push({ faculty: { name: { in: faculties, mode } } });
-        } else if (typeof faculty === "string" && faculty.trim()) {
-            andConditions.push({ faculty: { name: { contains: faculty.trim(), mode } } });
-        }
-
-        if (departments.length > 0) {
-            andConditions.push({ department: { name: { in: departments, mode } } });
-        } else if (typeof department === "string" && department.trim()) {
-            andConditions.push({ department: { name: { contains: department.trim(), mode } } });
-        }
-
-        const topicStaffIds = await findStaffIdsMatchingTopics(
-            topics,
-            typeof mainTopic === "string" ? mainTopic : undefined,
-        );
-        if (topicStaffIds !== null) {
-            if (topicStaffIds.length === 0) {
-                return res.json({
-                    success: true,
-                    data: [],
-                    pagination: {
-                        total: 0,
-                        page: pageNumber,
-                        limit: limitNumber,
-                        totalPages: 0,
-                    },
-                });
-            }
-            andConditions.push({ id: { in: topicStaffIds } });
-        }
-
-        const where: Prisma.UniversityStaffWhereInput =
-            andConditions.length > 0 ? { AND: andConditions } : {};
-
+        const where = conditions.length > 0 ? { AND: conditions } : {};
         const orderBy = buildOrderBy(
             typeof sortBy === "string" ? sortBy : undefined,
             typeof sortOrder === "string" ? sortOrder : undefined,

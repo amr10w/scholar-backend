@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ResearchYearParams, YearRange } from "../researchYears.api";
 
 const {
   fetchPapers,
@@ -7,12 +8,14 @@ const {
   useCatalogDetail,
   mockSearchParams,
   mockSimilarCache,
+  renderYearFilter,
 } = vi.hoisted(() => ({
   fetchPapers: vi.fn(),
   explorePapers: vi.fn(),
   useCatalogDetail: vi.fn(),
   mockSearchParams: { current: new URLSearchParams() },
   mockSimilarCache: new Map<number, unknown>(),
+  renderYearFilter: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -22,16 +25,23 @@ vi.mock("next/navigation", () => ({
 vi.mock("../ResearchYearFilter", () => ({
   default: ({
     onChange,
+    params,
+    pending,
   }: {
-    onChange: (range: { fromYear: number; toYear: number } | null) => void;
-  }) => (
-    <button
-      type="button"
-      onClick={() => onChange({ fromYear: 2021, toYear: 2024 })}
-    >
-      Apply mock year range
-    </button>
-  ),
+    onChange: (range: YearRange) => void;
+    params: ResearchYearParams;
+    pending: boolean;
+  }) => {
+    renderYearFilter({ params, pending });
+    return (
+      <button
+        type="button"
+        onClick={() => onChange({ fromYear: 2021, toYear: 2024 })}
+      >
+        Apply mock year range
+      </button>
+    );
+  },
 }));
 
 vi.mock("./paper.api", async (importOriginal) => {
@@ -235,10 +245,18 @@ describe("PapersExplorer (list, search, sort, year filter, and link safety)", ()
     fireEvent.change(screen.getByRole("searchbox", { name: "Search papers" }), {
       target: { value: "  CMOS  " },
     });
+    expect(renderYearFilter).toHaveBeenLastCalledWith({
+      params: { search: undefined },
+      pending: true,
+    });
     fireEvent.click(screen.getByRole("button", { name: "Apply mock year range" }));
     act(() => vi.advanceTimersByTime(300));
     await flushAsync();
 
+    expect(renderYearFilter).toHaveBeenLastCalledWith({
+      params: { search: "CMOS" },
+      pending: false,
+    });
     expect(fetchPapers).toHaveBeenLastCalledWith(
       {
         search: "CMOS",

@@ -48,12 +48,9 @@ function optionalString(value: unknown): string | null | undefined {
   return typeof value === "string" ? value : null;
 }
 
-/** Builds clean query params for GET /api/researchers, omitting empty values. */
-export function buildResearcherParams({
-  page = 1,
-  limit = RESEARCHERS_PAGE_SIZE,
-  sortBy,
-  sortOrder,
+type ResearcherFacetQuery = Omit<ResearcherQuery, "page" | "limit" | "sortBy" | "sortOrder">;
+
+function buildResearcherFacetParams({
   researcher,
   firstName,
   lastName,
@@ -65,11 +62,8 @@ export function buildResearcherParams({
   institutionName,
   faculty,
   department,
-}: ResearcherQuery = {}): Record<string, string | number | string[]> {
-  const params: Record<string, string | number | string[]> = { page, limit };
-  if (sortBy) params.sortBy = sortBy;
-  if (sortOrder) params.sortOrder = sortOrder;
-
+}: ResearcherFacetQuery): Record<string, string | string[]> {
+  const params: Record<string, string | string[]> = {};
   const trimmedResearcher = nonEmpty(researcher);
   const trimmedFirstName = nonEmpty(firstName);
   const trimmedLastName = nonEmpty(lastName);
@@ -90,6 +84,24 @@ export function buildResearcherParams({
   if (trimmedFaculty) params.faculty = trimmedFaculty;
   if (trimmedDepartment) params.department = trimmedDepartment;
 
+  return params;
+}
+
+/** Builds clean query params for GET /api/researchers, omitting empty values. */
+export function buildResearcherParams({
+  page = 1,
+  limit = RESEARCHERS_PAGE_SIZE,
+  sortBy,
+  sortOrder,
+  ...filters
+}: ResearcherQuery = {}): Record<string, string | number | string[]> {
+  const params: Record<string, string | number | string[]> = {
+    page,
+    limit,
+    ...buildResearcherFacetParams(filters),
+  };
+  if (sortBy) params.sortBy = sortBy;
+  if (sortOrder) params.sortOrder = sortOrder;
   return params;
 }
 
@@ -207,8 +219,17 @@ export async function fetchResearchers(
   };
 }
 
-export async function fetchResearcherFacets(signal?: AbortSignal): Promise<ResearcherFacets> {
-  const { data } = await api.get<ApiResponse<ResearcherFacets>>("/researchers/filters", { signal });
+export async function fetchResearcherFacets(
+  filters?: ResearcherFacetQuery,
+  signal?: AbortSignal,
+): Promise<ResearcherFacets> {
+  const { data } = await api.get<ApiResponse<ResearcherFacets>>("/researchers/filters", {
+    ...(filters && {
+      params: buildResearcherFacetParams(filters),
+      paramsSerializer: { indexes: null },
+    }),
+    signal,
+  });
   return {
     topics: Array.isArray(data?.data?.topics) ? data.data.topics : [],
     departments: Array.isArray(data?.data?.departments) ? data.data.departments : [],

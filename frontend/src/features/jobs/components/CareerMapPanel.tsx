@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { CatalogCardsSkeleton } from "@/src/components/catalog/CatalogCard";
+import { useCatalogFacets } from "@/src/components/catalog/CatalogFacetLoader";
 import CatalogPagination from "@/src/components/catalog/CatalogPagination";
 import Button from "@/src/components/ui/Button/Button";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
@@ -21,6 +22,7 @@ import { Input } from "@/src/components/ui/InputField/Input";
 import { OptionList } from "@/src/components/ui/OptionList/OptionList";
 import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
 import {
+  buildJobFacetsQuery,
   buildJobsQuery,
   fetchJobFacets,
   fetchJobs,
@@ -29,9 +31,11 @@ import {
 import { EMPTY_FILTERS, JOB_TYPES, SENIORITY_LEVELS } from "../jobs.constants";
 import type {
   Job,
-  JobFacets,
+  JobCompanyFacet,
   JobFilters,
+  JobType,
   JobsResponse,
+  Seniority,
 } from "../jobs.type";
 import { formatSourceLabel } from "../jobs.utils";
 import CountryMapModal from "./CountryMapModal";
@@ -49,6 +53,8 @@ interface CareerMapPanelProps {
   onFiltersChange: (next: JobFilters) => void;
   brandSearch: string;
   onBrandSearchChange: (next: string) => void;
+  selectedBrands: Record<number, JobCompanyFacet>;
+  onBrandSelected: (brand: JobCompanyFacet) => void;
 }
 
 export default function CareerMapPanel({
@@ -56,6 +62,8 @@ export default function CareerMapPanel({
   onFiltersChange,
   brandSearch,
   onBrandSearchChange,
+  selectedBrands,
+  onBrandSelected,
 }: CareerMapPanelProps) {
   const [showAllBrands, setShowAllBrands] = useState(false);
   const [disciplineSearch, setDisciplineSearch] = useState("");
@@ -67,39 +75,14 @@ export default function CareerMapPanel({
   );
   const lastVisitedOpenRef = useRef<string | null>(null);
 
-  // Independent facets loading (failure never blocks jobs list)
-  const [facetsRetry, setFacetsRetry] = useState(0);
-  const [facetsState, setFacetsState] = useState<{
-    data?: JobFacets;
-    error?: string;
-    loading: boolean;
-  }>({ loading: true });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchJobFacets(controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setFacetsState({ data, loading: false });
-        }
-      })
-      .catch((cause: unknown) => {
-        if (!controller.signal.aborted && !axios.isCancel(cause)) {
-          setFacetsState({
-            error:
-              cause instanceof Error
-                ? cause.message
-                : "Couldn't load filter options.",
-            loading: false,
-          });
-        }
-      });
-    return () => controller.abort();
-  }, [facetsRetry]);
-
-  // Debounced jobs list fetch
   const debouncedSearch = useDebouncedValue(filters.search, 300);
   const appliedFilters: JobFilters = { ...filters, search: debouncedSearch };
+  const facetQuery = buildJobFacetsQuery(appliedFilters);
+  const facetsState = useCatalogFacets(
+    facetQuery,
+    (signal) => fetchJobFacets(facetQuery, signal),
+    filters.search.trim() === debouncedSearch.trim(),
+  );
   const query = buildJobsQuery(appliedFilters);
   const [jobsRetry, setJobsRetry] = useState(0);
   const requestKey = `${query}:${jobsRetry}`;
@@ -146,17 +129,26 @@ export default function CareerMapPanel({
   );
 
   const facets = facetsState.data;
-  const allBrands = facets?.companies ?? [];
-  const featuredBrands = allBrands.filter((b) => b.featured);
-  const otherBrands = allBrands.filter((b) => !b.featured);
+  const brandsById = new Map(
+    (facets?.companies ?? []).map((brand) => [brand.id, brand]),
+  );
+  const selectedBrandIds = new Set(filters.companyIds);
+  for (const id of filters.companyIds) {
+    if (!brandsById.has(id)) {
+      brandsById.set(id, selectedBrands[id] ?? { id, name: `Brand #${id}` });
+    }
+  }
+  const allBrands = [...brandsById.values()];
+  const featuredBrands = allBrands.filter((brand) => brand.featured || selectedBrandIds.has(brand.id));
+  const otherBrands = allBrands.filter((brand) => !brand.featured && !selectedBrandIds.has(brand.id));
   const brandTerm = brandSearch.trim().toLowerCase();
 
   const filterAndSortBrands = (list: typeof allBrands) =>
     list
       .filter((b) => !brandTerm || b.name.toLowerCase().includes(brandTerm))
       .sort((a, b) => {
-        const aSel = filters.companyIds.includes(a.id);
-        const bSel = filters.companyIds.includes(b.id);
+        const aSel = selectedBrandIds.has(a.id);
+        const bSel = selectedBrandIds.has(b.id);
         if (aSel && !bSel) return -1;
         if (!aSel && bSel) return 1;
         return 0;
@@ -166,10 +158,19 @@ export default function CareerMapPanel({
   const visibleOtherBrands = filterAndSortBrands(otherBrands);
 
   const disciplineTerm = disciplineSearch.trim().toLowerCase();
-  const disciplineOptions = (facets?.disciplines ?? []).filter(
-    (d) => !disciplineTerm || d.toLowerCase().includes(disciplineTerm),
+  const disciplines = new Set([...(facets?.disciplines ?? []), ...filters.disciplines]);
+  const disciplineOptions = [...disciplines].filter(
+    (discipline) =>
+      filters.disciplines.includes(discipline) ||
+      discipline.toLowerCase().includes(disciplineTerm),
   );
-  const sourceOptions = facets?.sources ?? ["linkedin", "wuzzuf"];
+  const sourceOptions = [...new Set([...(facets?.sources ?? []), filters.source])].filter(Boolean);
+  const typeOptions = (Object.keys(JOB_TYPES) as JobType[]).filter(
+    (type) => type === filters.type || facets?.types.includes(type),
+  );
+  const seniorityOptions = (Object.keys(SENIORITY_LEVELS) as Seniority[]).filter(
+    (seniority) => seniority === filters.seniority || facets?.seniorities.includes(seniority),
+  );
 
   const updateFilter = <K extends keyof JobFilters>(
     key: K,
@@ -179,10 +180,15 @@ export default function CareerMapPanel({
   };
 
   const toggleCompanyId = (id: number) => {
-    const next = filters.companyIds.includes(id)
-      ? filters.companyIds.filter((c) => c !== id)
-      : [...filters.companyIds, id];
-    updateFilter("companyIds", next);
+    if (filters.companyIds.includes(id)) {
+      updateFilter("companyIds", filters.companyIds.filter((companyId) => companyId !== id));
+      return;
+    }
+    const brand = brandsById.get(id);
+    if (brand) {
+      onBrandSelected(brand);
+      updateFilter("companyIds", [...filters.companyIds, id]);
+    }
   };
 
   const hasActiveFilters = Boolean(
@@ -233,7 +239,7 @@ export default function CareerMapPanel({
   };
 
   const brandNameById = (id: number) =>
-    allBrands.find((b) => b.id === id)?.name ?? `Brand #${id}`;
+    brandsById.get(id)?.name ?? `Brand #${id}`;
 
   const renderSidebarContent = () => (
     <div className="flex flex-col gap-3">
@@ -247,7 +253,7 @@ export default function CareerMapPanel({
           </p>
           <button
             type="button"
-            onClick={() => setFacetsRetry((v) => v + 1)}
+            onClick={facetsState.retry}
             className="mt-1.5 font-semibold text-accent-300 underline-offset-2 hover:underline cursor-pointer"
           >
             Retry
@@ -370,9 +376,9 @@ export default function CareerMapPanel({
             inputType="radio"
             options={[
               { value: "", label: "All job types" },
-              ...Object.entries(JOB_TYPES).map(([value, label]) => ({
-                value: value as JobFilters["type"],
-                label,
+              ...typeOptions.map((value) => ({
+                value,
+                label: JOB_TYPES[value],
               })),
             ]}
             selected={[filters.type]}
@@ -389,9 +395,9 @@ export default function CareerMapPanel({
             inputType="radio"
             options={[
               { value: "", label: "All seniority levels" },
-              ...Object.entries(SENIORITY_LEVELS).map(([value, label]) => ({
-                value: value as JobFilters["seniority"],
-                label,
+              ...seniorityOptions.map((value) => ({
+                value,
+                label: SENIORITY_LEVELS[value],
               })),
             ]}
             selected={[filters.seniority]}
@@ -553,6 +559,12 @@ export default function CareerMapPanel({
           </button>
         </div>
       </div>
+
+      {facetsState.loading && (
+        <p role="status" className="text-sm text-neutral-300">
+          Loading job filter options…
+        </p>
+      )}
 
       {/* Main Content: Sticky Desktop Sidebar + Jobs Grid */}
       <div className="flex flex-col items-start gap-6 lg:flex-row">
@@ -776,7 +788,8 @@ export default function CareerMapPanel({
         onClose={() => setIsMapOpen(false)}
         selectedCountries={filters.countries}
         countryCounts={facets?.countryCounts ?? {}}
-        availableCountries={[...(facets?.countries ?? []), "Remote"]}
+        availableCountries={facets?.countries ?? []}
+        loading={facetsState.loading}
         itemNoun="opening"
         onConfirm={(countries) => updateFilter("countries", countries)}
       />

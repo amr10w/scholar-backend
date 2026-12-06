@@ -6,7 +6,10 @@ import CatalogLayout from "@/src/components/catalog/CatalogLayout";
 import { CatalogCardsSkeleton } from "@/src/components/catalog/CatalogCard";
 import CatalogPagination from "@/src/components/catalog/CatalogPagination";
 import Button from "@/src/components/ui/Button/Button";
-import CatalogFacetLoader from "@/src/components/catalog/CatalogFacetLoader";
+import {
+  CatalogFacetStatus,
+  useCatalogFacets,
+} from "@/src/components/catalog/CatalogFacetLoader";
 import SearchableFacet, {
   textFacetOptions,
 } from "@/src/components/ui/SearchableFacet/SearchableFacet";
@@ -27,7 +30,6 @@ import {
 } from "./researcher.utils";
 import type {
   AcademicResearcher,
-  ResearcherFacets,
   ResearcherFilters,
 } from "./researcher.type";
 
@@ -82,14 +84,12 @@ export function useResearcherListing(
   useEffect(() => {
     if (pending || resultKey === key) return;
     const controller = new AbortController();
+    const { search, ...selected } = applied;
 
     fetchResearchers(
       {
-        researcher: applied.search.trim(),
-        topics: applied.topics,
-        faculties: applied.faculties,
-        departments: applied.departments,
-        universities: applied.universities,
+        researcher: search.trim(),
+        ...selected,
         page,
         limit: pageSize,
       },
@@ -133,6 +133,8 @@ export function useResearcherListing(
 
   return {
     filters,
+    applied,
+    pending,
     page,
     result,
     loading,
@@ -149,7 +151,14 @@ export default function ResearcherListing({
   listing: ReturnType<typeof useResearcherListing>;
   onViewProfile: (id: number) => void;
 }) {
-  const { filters, page, result, loading, update, setPage, retry } = listing;
+  const { filters, applied, pending, page, result, loading, update, setPage, retry } =
+    listing;
+  const { search, ...selected } = applied;
+  const { data: facets, ...facetStatus } = useCatalogFacets(
+    researcherFiltersKey(applied),
+    (signal) => fetchResearcherFacets({ researcher: search, ...selected }, signal),
+    !pending,
+  );
   const showInitialSkeleton = loading && !result;
   const isRefetching = loading && Boolean(result);
   const currentError = !loading ? result?.error : undefined;
@@ -177,24 +186,23 @@ export default function ResearcherListing({
       }
       filters={
         <div className="flex flex-col gap-1">
-          <CatalogFacetLoader<ResearcherFacets>
-            catalog="researchers"
-            load={fetchResearcherFacets}
-          >
-            {(facets) =>
-              fields
-                .filter(({ key, optional }) => !optional || (facets[key]?.length ?? 0) > 0)
-                .map(({ key, label }) => (
-                  <SearchableFacet
-                    key={key}
-                    label={label}
-                    options={textFacetOptions(facets[key] ?? [])}
-                    selected={filters[key]}
-                    onChange={(values) => update({ ...filters, [key]: values })}
-                  />
-                ))
-            }
-          </CatalogFacetLoader>
+          <CatalogFacetStatus {...facetStatus} />
+          {fields
+            .filter(({ key, optional }) =>
+              !optional ||
+              facetStatus.loading ||
+              filters[key].length > 0 ||
+              (facets?.[key]?.length ?? 0) > 0,
+            )
+            .map(({ key, label }) => (
+              <SearchableFacet
+                key={key}
+                label={label}
+                options={textFacetOptions(facets?.[key] ?? [])}
+                selected={filters[key]}
+                onChange={(values) => update({ ...filters, [key]: values })}
+              />
+            ))}
           {hasActiveResearcherFilters(filters) && (
             <Button
               type="button"

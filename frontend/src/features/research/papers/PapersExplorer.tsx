@@ -240,6 +240,8 @@ export default function PapersExplorer() {
             <ResearchYearFilter
               catalog="papers"
               value={yearRange}
+              params={{ search: debouncedTerm || undefined }}
+              pending={term !== debouncedTerm}
               onChange={(value) => {
                 setYearRange(value);
                 setPage(1);

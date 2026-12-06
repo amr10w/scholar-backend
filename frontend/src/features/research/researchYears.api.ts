@@ -63,13 +63,17 @@ export function normalizeResearchYears(
   return { years, counts };
 }
 
+export type ResearchYearParams = Record<string, string | number | string[] | undefined>;
+
 export async function fetchResearchYears(
   catalog: YearCatalog,
   signal: AbortSignal,
+  params?: ResearchYearParams,
 ): Promise<ResearchYears> {
   const { data } = await api.get<
     ApiResponse<number[]> & { counts?: YearCount[] }
   >(`/${catalog}/years`, {
+    ...(params && { params, paramsSerializer: { indexes: null } }),
     signal,
   });
   return normalizeResearchYears(data?.data, data?.counts);

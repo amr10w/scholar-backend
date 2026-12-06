@@ -1,20 +1,23 @@
 "use client";
 
-import CatalogFacetLoader from "@/src/components/catalog/CatalogFacetLoader";
+import {
+  CatalogFacetStatus,
+  useCatalogFacets,
+} from "@/src/components/catalog/CatalogFacetLoader";
 import SearchableFacet, {
   textFacetOptions,
 } from "@/src/components/ui/SearchableFacet/SearchableFacet";
 import { ChevronDown } from "lucide-react";
 import ResearchYearFilter from "../ResearchYearFilter";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
-import type {
-  ProjectFacets,
-  ProjectFilters,
-  Sponsorship,
-} from "./project.type";
+import { buildProjectFilterParams, fetchProjectFacets } from "./project.api";
+import type { ProjectFilters, Sponsorship } from "./project.type";
+import { filtersKey } from "./project.utils";
 
 interface ProjectFiltersPanelProps {
   filters: ProjectFilters;
+  applied: ProjectFilters;
+  searchPending: boolean;
   onChange: (filters: ProjectFilters) => void;
 }
 
@@ -65,48 +68,57 @@ const FilterSelect = ({
   </FilterAccordion>
 );
 
-const SPONSORSHIP_OPTIONS: { value: Sponsorship; label: string }[] = [
+const SPONSORSHIP_OPTIONS: { value: Exclude<Sponsorship, "">; label: string }[] = [
   { value: "sponsored", label: "Sponsored" },
   { value: "unsponsored", label: "Not sponsored" },
 ];
 
 const ProjectFiltersPanel = ({
   filters,
+  applied,
+  searchPending,
   onChange,
 }: ProjectFiltersPanelProps) => {
   const set = (patch: Partial<ProjectFilters>) =>
     onChange({ ...filters, ...patch });
 
+  const pending = searchPending || filters.yearRange !== applied.yearRange;
+  const { data: options, ...facetStatus } = useCatalogFacets(
+    filtersKey(applied),
+    (signal) => fetchProjectFacets(applied, signal),
+    !pending,
+  );
+  const yearParams = buildProjectFilterParams({ ...applied, yearRange: null });
+
   return (
     <div className="flex w-full flex-col gap-1">
-      <CatalogFacetLoader<ProjectFacets> catalog="projects">
-        {(facets) => (
-          <>
-            <SearchableFacet
-              label="University"
-              options={textFacetOptions(facets.universities)}
-              selected={filters.universities}
-              onChange={(universities) => set({ universities })}
-            />
-            <SearchableFacet
-              label="Project Field"
-              options={textFacetOptions(facets.fields)}
-              selected={filters.projectFields}
-              onChange={(projectFields) => set({ projectFields })}
-            />
-          </>
-        )}
-      </CatalogFacetLoader>
+      <CatalogFacetStatus {...facetStatus} />
+      <SearchableFacet
+        label="University"
+        options={textFacetOptions(options?.universities ?? [])}
+        selected={filters.universities}
+        onChange={(universities) => set({ universities })}
+      />
+      <SearchableFacet
+        label="Project Field"
+        options={textFacetOptions(options?.fields ?? [])}
+        selected={filters.projectFields}
+        onChange={(projectFields) => set({ projectFields })}
+      />
       <ResearchYearFilter
         catalog="projects"
         value={filters.yearRange}
         onChange={(yearRange) => set({ yearRange })}
+        params={yearParams}
+        pending={searchPending}
       />
       <FilterSelect
         id="project-sponsorship"
         label="Sponsorship"
         value={filters.sponsorship}
-        options={SPONSORSHIP_OPTIONS}
+        options={SPONSORSHIP_OPTIONS.filter(({ value }) =>
+          value === filters.sponsorship || options?.sponsorships?.includes(value),
+        )}
         onChange={(sponsorship) =>
           set({ sponsorship: sponsorship as Sponsorship })
         }

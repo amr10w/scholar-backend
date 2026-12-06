@@ -79,7 +79,7 @@ vi.mock("../companies.api", async (importOriginal) => {
   };
 });
 
-import type { CompanyDetail, CompanySummary, Job } from "../jobs.type";
+import type { CompanyDetail, CompanySummary, Job, JobFacets } from "../jobs.type";
 import JobsHubClient from "./JobsHubClient";
 
 const JOB_1: Job = {
@@ -114,6 +114,19 @@ const JOB_NO_LINK: Job = {
   title: "Mock Unsafe Link Opening",
   applyLink: null,
   numberVisited: 0,
+};
+
+const JOB_FACETS: JobFacets = {
+  countries: ["Egypt", "Germany"],
+  countryCounts: { Egypt: 28, Germany: 7 },
+  disciplines: ["AI", "Physical Design"],
+  companies: [
+    { id: 1, name: "STMicroelectronics (ST)", featured: true },
+    { id: 19, name: "Other Lab", featured: false },
+  ],
+  sources: ["linkedin", "wuzzuf"],
+  types: ["fullTime", "internship"],
+  seniorities: ["junior", "senior"],
 };
 
 const COMP_1: CompanySummary = {
@@ -165,16 +178,7 @@ beforeEach(() => {
     data: [JOB_1, JOB_NO_LINK],
     pagination: { total: 2, page: 1, limit: 12, totalPages: 1 },
   });
-  fetchJobFacets.mockReset().mockResolvedValue({
-    countries: ["Egypt", "Germany"],
-    countryCounts: { Egypt: 28, Germany: 7 },
-    disciplines: ["AI", "Physical Design"],
-    companies: [
-      { id: 1, name: "STMicroelectronics (ST)", featured: true },
-      { id: 19, name: "Other Lab", featured: false },
-    ],
-    sources: ["linkedin", "wuzzuf"],
-  });
+  fetchJobFacets.mockReset().mockResolvedValue(JOB_FACETS);
   recordJobVisit.mockReset().mockResolvedValue(14);
 
   fetchCompanies.mockReset().mockResolvedValue({
@@ -197,6 +201,37 @@ afterEach(() => {
 });
 
 describe("JobsHubClient (Career Map + Companies + Map + Modals)", () => {
+  it("updates available sources after a country selection and restores them on removal", async () => {
+    fetchJobFacets.mockImplementation(async (query: string) =>
+      new URLSearchParams(query).has("countries")
+        ? { ...JOB_FACETS, countries: ["Egypt"], sources: ["linkedin"] }
+        : JOB_FACETS,
+    );
+    render(<JobsHubClient />);
+    await flushAsync();
+
+    const sources = screen.getByRole("button", { name: /All Sources/ });
+    fireEvent.click(sources);
+    expect(screen.getByRole("radio", { name: "Wuzzuf" })).toBeInTheDocument();
+    fireEvent.click(sources);
+
+    fireEvent.click(screen.getByRole("button", { name: /Select Countries/ }));
+    const map = screen.getByRole("dialog");
+    fireEvent.click(within(map).getByRole("checkbox", { name: /Egypt/ }));
+    fireEvent.click(within(map).getByRole("button", { name: "Confirm" }));
+    fireEvent.click(sources);
+    expect(screen.queryByRole("radio", { name: "Wuzzuf" })).not.toBeInTheDocument();
+    await flushAsync();
+
+    expect(fetchJobFacets).toHaveBeenLastCalledWith("countries=Egypt", expect.any(AbortSignal));
+    expect(screen.getByRole("radio", { name: "LinkedIn" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Wuzzuf" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove country Egypt" }));
+    await flushAsync();
+    expect(screen.getByRole("radio", { name: "Wuzzuf" })).toBeInTheDocument();
+  });
+
   it("renders Career Map, opens JobDetailModal, increments visit count once under StrictMode, and resets all filters", async () => {
     render(
       <StrictMode>

@@ -168,7 +168,12 @@ const ProjectsExplorer = ({
           />
         }
         filters={
-          <ProjectFiltersPanel filters={filters} onChange={updateFilters} />
+          <ProjectFiltersPanel
+            filters={filters}
+            applied={applied}
+            searchPending={filters.search.trim() !== debouncedSearch.trim()}
+            onChange={updateFilters}
+          />
         }
         activeFilterCount={
           [

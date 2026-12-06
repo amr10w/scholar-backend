@@ -50,6 +50,7 @@ export interface ProjectQuery extends Partial<ProjectFilters> {
 export interface ProjectFacets {
   universities: string[];
   fields: string[];
+  sponsorships: Exclude<Sponsorship, "">[];
 }
 
 /** Everything a project card shows; optional rows are omitted when absent */

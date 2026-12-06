@@ -1,4 +1,85 @@
+import type { Prisma } from "@prisma/client";
+import type { Request, RequestHandler } from "express";
 import { db } from "../../db/db_config.js";
+import asyncHandler from "../../lib/async.handler.js";
+import { expandCatalogCountries, summarizeCatalogCountries } from "../../utils/catalogCountryFacets.js";
+import { catalogFacetValues, readFacetValues } from "../../utils/catalogFacets.js";
+
+function buildCompaniesWhere(query: Request["query"]): Prisma.CompanyWhereInput {
+    const { search, name, industry, size, headquartersCountry } = query;
+    const countries = readFacetValues(query.countries);
+    return {
+        ...(search && {
+            OR: [
+                {
+                    name: {
+                        contains: search as string,
+                        mode: "insensitive" as const,
+                    },
+                },
+                {
+                    industry: {
+                        contains: search as string,
+                        mode: "insensitive" as const,
+                    },
+                },
+            ],
+        }),
+
+        ...(name && {
+            name: {
+                contains: name as string,
+                mode: "insensitive" as const,
+            },
+        }),
+
+        ...(industry && {
+            industry: {
+                contains: industry as string,
+                mode: "insensitive" as const,
+            },
+        }),
+
+        ...(size && {
+            size: {
+                equals: size as string,
+                mode: "insensitive" as const,
+            },
+        }),
+
+        ...(countries.length ? {
+            headquartersCountry: {
+                in: expandCatalogCountries(countries),
+                mode: "insensitive" as const,
+            },
+        } : headquartersCountry && {
+            headquartersCountry: {
+                contains: headquartersCountry as string,
+                mode: "insensitive" as const,
+            },
+        }),
+    };
+}
+
+export const getCompanyFacets: RequestHandler = asyncHandler(async (req, res) => {
+    const rows = await db.company.groupBy({
+        by: ["headquartersCountry", "industry", "size"],
+        where: buildCompaniesWhere(req.query),
+        _count: { _all: true },
+    });
+
+    res.json({
+        success: true,
+        data: {
+            ...summarizeCatalogCountries(rows.map((row) => ({
+                country: row.headquartersCountry,
+                count: row._count._all,
+            }))),
+            categories: catalogFacetValues(rows.map((row) => row.industry)),
+            sizes: catalogFacetValues(rows.map((row) => row.size)),
+        },
+    });
+});
 
 export const getCompaniesController = async (req, res) => {
     try {
@@ -7,11 +88,6 @@ export const getCompaniesController = async (req, res) => {
             limit = "10",
             sortBy = "id",
             sortOrder = "asc",
-            search,
-            name,
-            industry,
-            size,
-            headquartersCountry,
         } = req.query;
 
         const pageNumber = Math.max(1, parseInt(page as string, 10) || 1);
@@ -35,52 +111,7 @@ export const getCompaniesController = async (req, res) => {
 
         const sortDirection = sortOrder === "desc" ? "desc" : "asc";
 
-        const where: any = {
-            ...(search && {
-                OR: [
-                    {
-                        name: {
-                            contains: search as string,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        industry: {
-                            contains: search as string,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                ],
-            }),
-
-            ...(name && {
-                name: {
-                    contains: name as string,
-                    mode: "insensitive" as const,
-                },
-            }),
-
-            ...(industry && {
-                industry: {
-                    contains: industry as string,
-                    mode: "insensitive" as const,
-                },
-            }),
-
-            ...(size && {
-                size: {
-                    equals: size as string,
-                    mode: "insensitive" as const,
-                },
-            }),
-
-            ...(headquartersCountry && {
-                headquartersCountry: {
-                    contains: headquartersCountry as string,
-                    mode: "insensitive" as const,
-                },
-            }),
-        };
+        const where = buildCompaniesWhere(req.query);
 
         const [companies, total] = await Promise.all([
             db.company.findMany({
