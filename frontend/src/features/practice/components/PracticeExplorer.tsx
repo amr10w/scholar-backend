@@ -18,6 +18,7 @@ import { DIFFICULTY_STYLE, PANEL } from "../practice.style";
 import type { PracticeFacets, QuestionSummary } from "../practice.type";
 import useSolved, { resetSolved, toggleSolved } from "../useProgress";
 import DifficultyChip from "./DifficultyChip";
+import { textDir } from "../practice.type";
 
 const PAGE = 40;
 
@@ -234,6 +235,8 @@ const PracticeExplorer = ({ questions, facets, bank, basePath }: PracticeExplore
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`${basePath}/${q.id}`}
+                      lang={q.lang}
+                      dir={textDir(q.lang)}
                       className="font-main text-base tracking-normal text-neutral-50 after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none group-focus-within:text-accent-200"
                     >
                       {q.title}

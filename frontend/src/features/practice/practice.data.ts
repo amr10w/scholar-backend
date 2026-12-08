@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import analogRaw from "./data/analog.json";
+import qaRaw from "./data/qa.json";
 import systemverilogRaw from "./data/systemverilog.json";
 import siliconDVRaw from "../../../vendor/silicondv/practice/data/problems.json";
 import { SILICONDV_AUTHOR, fromSiliconDV, interviewFromSiliconDV, type SdvData } from "./silicondv.adapter";
@@ -65,6 +66,14 @@ const DEFS: BankDef[] = [
     source: `Written by ${SILICONDV_AUTHOR} for SiliconDV (silicondv.com) and shared here with her permission. Every question and answer is hers.`,
     raw: interviewFromSiliconDV(siliconDVSite),
   },
+  {
+    slug: "qa",
+    name: "Software Testing (QA) · Arabic",
+    description:
+      "196 Arabic interview questions with model answers for QA roles: manual testing, API testing, Playwright, Cypress, Selenium, JMeter, SQL, AI in testing, and scenario and HR questions.",
+    source: "An Arabic QA interview guide shared with the Nexus team. Answers are in Arabic, with the technical terms in English.",
+    raw: qaRaw,
+  },
 ];
 
 interface Bank extends Omit<BankDef, "raw"> {
@@ -103,7 +112,7 @@ export const getQuestions = (slug: string): Question[] => bank(slug)?.questions 
 export const getQuestion = (slug: string, id: number): Question | undefined => bank(slug)?.byId.get(id);
 
 export const getSummaries = (slug: string): QuestionSummary[] =>
-  getQuestions(slug).map(({ id, section, sectionSlug, topic, type, difficulty, title, code, skills, figures, solution, solutionCode }) => ({
+  getQuestions(slug).map(({ id, section, sectionSlug, topic, type, difficulty, title, code, skills, figures, solution, solutionCode, solutionHtml, lang }) => ({
     id,
     section,
     sectionSlug,
@@ -111,10 +120,11 @@ export const getSummaries = (slug: string): QuestionSummary[] =>
     type,
     difficulty,
     title,
+    lang,
     skills,
     hasCode: Boolean(code?.trim()),
     hasFigure: Boolean(figures?.length),
-    hasSolution: Boolean(solution?.trim() || solutionCode?.trim()),
+    hasSolution: Boolean(solution?.trim() || solutionCode?.trim() || solutionHtml?.trim()),
   }));
 
 export const getFacets = (slug: string): PracticeFacets => {
@@ -152,7 +162,7 @@ export const getBankStats = (slug: string): BankStat[] => {
     types.length > 1
       ? { value: count((q) => q.type === types[0]), label: types[0] }
       : { value: count((q) => Boolean(q.code?.trim())), label: "Code samples" },
-    { value: count((q) => Boolean(q.solution?.trim())), label: "Worked solutions" },
+    { value: count((q) => Boolean(q.solution?.trim() || q.solutionCode?.trim() || q.solutionHtml?.trim())), label: "Worked solutions" },
   ];
 };
 
