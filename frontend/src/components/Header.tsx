@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, LogIn, LogOut, Menu, User, X } from "lucide-react";
 import { useAuth } from "@/src/features/auth/AuthContext";
 import { userAvatarTone, userInitials } from "@/src/features/auth/auth.utils";
@@ -11,7 +11,9 @@ import ThemeToggle from "./ui/ThemeToggle/ThemeToggle";
 import Button from "./ui/Button/Button";
 
 type NavLink = { label: string; href: string };
-type NavItem = NavLink & { children?: NavLink[] };
+/** `tab` links open one tab of a page; `defaultTab` is the tab that page shows when the URL names none. */
+type NavChild = NavLink & { tab?: string; defaultTab?: boolean };
+type NavItem = NavLink & { children?: NavChild[] };
 
 // Two umbrellas: Research and Industry. A group's own href is its first child's page.
 const navItems: NavItem[] = [
@@ -20,7 +22,10 @@ const navItems: NavItem[] = [
     label: "Research",
     href: "/research",
     children: [
-      { label: "Research hub", href: "/research" },
+      { label: "Researchers", href: "/research?tab=researchers", tab: "researchers", defaultTab: true },
+      { label: "Papers", href: "/research?tab=papers", tab: "papers" },
+      { label: "Publications", href: "/research?tab=publications", tab: "publications" },
+      { label: "Projects", href: "/research?tab=projects", tab: "projects" },
       { label: "Roadmaps", href: "/roadmaps" },
     ],
   },
@@ -28,7 +33,8 @@ const navItems: NavItem[] = [
     label: "Industry",
     href: "/jobs",
     children: [
-      { label: "Jobs & companies", href: "/jobs" },
+      { label: "Career map", href: "/jobs?tab=career-map", tab: "career-map", defaultTab: true },
+      { label: "Companies", href: "/jobs?tab=companies", tab: "companies" },
       { label: "Practice", href: "/practice" },
       { label: "Tools", href: "/tools" },
     ],
@@ -37,8 +43,43 @@ const navItems: NavItem[] = [
   { label: "About", href: "/about" },
 ];
 
-const isOnPath = (pathname: string, href: string) =>
-  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+const pathOf = (href: string) => href.split("?")[0]!;
+
+const isOnPath = (pathname: string, href: string) => {
+  const path = pathOf(href);
+  return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
+};
+
+/** A tab link is active only on its own tab; other links on any page under their path. */
+const isChildActive = (child: NavChild, pathname: string, tab: string | null | undefined) =>
+  child.tab
+    ? pathname === pathOf(child.href) && (tab ? tab === child.tab : !!child.defaultTab)
+    : isOnPath(pathname, child.href);
+
+const childLinkClass = (active: boolean) =>
+  `flex min-h-11 items-center rounded-xl px-3 py-2 font-main text-sm tracking-normal transition-colors focus-visible:outline-2 focus-visible:outline-accent-200 ${
+    active ? "bg-accent-400/15 text-neutral-50" : "text-neutral-100 hover:bg-overlay/10 hover:text-neutral-50"
+  }`;
+
+type ChildLinkProps = { child: NavChild; pathname: string; onNavigate: () => void };
+
+const ChildLinkView = ({ child, onNavigate, active }: Omit<ChildLinkProps, "pathname"> & { active: boolean }) => (
+  <Link aria-current={active ? "page" : undefined} href={child.href} onClick={onNavigate} className={childLinkClass(active)}>
+    {child.label}
+  </Link>
+);
+
+// Reading the query needs a Suspense boundary so static pages can still prerender the header.
+const TabAwareChildLink = ({ child, pathname, onNavigate }: ChildLinkProps) => {
+  const tab = useSearchParams()?.get("tab");
+  return <ChildLinkView child={child} onNavigate={onNavigate} active={isChildActive(child, pathname, tab)} />;
+};
+
+const ChildLink = (props: ChildLinkProps) => (
+  <Suspense fallback={<ChildLinkView {...props} active={isChildActive(props.child, props.pathname, undefined)} />}>
+    <TabAwareChildLink {...props} />
+  </Suspense>
+);
 
 export default function Header() {
   const pathname = usePathname();
@@ -349,25 +390,11 @@ export default function Header() {
                       aria-label={`${item.label} pages`}
                       className="ml-4 mt-1 flex flex-col gap-1 border-l border-neutral-700 pl-3 lg:invisible lg:absolute lg:left-1/2 lg:top-full lg:z-50 lg:ml-0 lg:mt-0 lg:min-w-52 lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:border-neutral-500/80 lg:bg-surface lg:p-2 lg:pl-2 lg:opacity-0 lg:shadow-2xl lg:transition-opacity lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100"
                     >
-                      {item.children.map((child) => {
-                        const isChildActive = isOnPath(pathname, child.href);
-                        return (
-                          <li key={child.href}>
-                            <Link
-                              aria-current={isChildActive ? "page" : undefined}
-                              href={child.href}
-                              onClick={() => setIsMenuOpen(false)}
-                              className={`flex min-h-11 items-center rounded-xl px-3 py-2 font-main text-sm tracking-normal transition-colors focus-visible:outline-2 focus-visible:outline-accent-200 ${
-                                isChildActive
-                                  ? "bg-accent-400/15 text-neutral-50"
-                                  : "text-neutral-100 hover:bg-overlay/10 hover:text-neutral-50"
-                              }`}
-                            >
-                              {child.label}
-                            </Link>
-                          </li>
-                        );
-                      })}
+                      {item.children.map((child) => (
+                        <li key={child.href}>
+                          <ChildLink child={child} pathname={pathname} onNavigate={() => setIsMenuOpen(false)} />
+                        </li>
+                      ))}
                     </ul>
                   ) : null}
                 </li>
