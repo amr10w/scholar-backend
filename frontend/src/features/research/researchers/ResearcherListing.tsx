@@ -32,10 +32,10 @@ import type {
 } from "./researcher.type";
 
 const fields = [
-  { key: "topics", label: "Topics", optional: false },
+  { key: "universities", label: "Universities", optional: false },
   { key: "faculties", label: "Faculties", optional: true },
   { key: "departments", label: "Departments", optional: false },
-  { key: "universities", label: "Universities", optional: false },
+  { key: "topics", label: "Topics", optional: false },
 ] as const;
 
 interface ResearcherResults {
