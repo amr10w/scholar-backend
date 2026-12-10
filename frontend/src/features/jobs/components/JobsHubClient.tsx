@@ -1,23 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { Building2, MapPinned } from "lucide-react";
+import {
+  HubInfoCard,
+  HubTabs,
+  type HubInfoCardProps,
+} from "@/src/components/hub";
 import { EMPTY_COMPANY_FILTERS, EMPTY_FILTERS } from "../jobs.constants";
 import type { CompanyFilters, JobFilters, JobsTabId } from "../jobs.type";
 import CareerMapPanel from "./CareerMapPanel";
 import CompaniesPanel from "./CompaniesPanel";
 
-const JOBS_TABS: { id: JobsTabId; label: string }[] = [
-  { id: "career-map", label: "Career Map" },
-  { id: "companies", label: "Companies" },
-];
+const JOBS_INFO: Record<JobsTabId, HubInfoCardProps> = {
+  "career-map": {
+    title: "Explore the Career Map",
+    icon: <MapPinned className="size-8" />,
+    description:
+      "Browse open roles on the map and filter them by field, level and location.",
+  },
+  companies: {
+    title: "Discover Companies",
+    icon: <Building2 className="size-8" />,
+    description:
+      "Explore semiconductor and engineering companies worldwide and the roles they offer.",
+  },
+};
 
 export default function JobsHubClient({
   initialTab = "career-map",
 }: {
   initialTab?: JobsTabId;
 }) {
-  const pathname = usePathname() || "/jobs";
   const searchParams = useSearchParams();
   const paramTab = searchParams?.get("tab");
   const activeTab: JobsTabId =
@@ -34,38 +49,10 @@ export default function JobsHubClient({
     EMPTY_COMPANY_FILTERS,
   );
 
-  const handleTabChange = (tab: JobsTabId) => {
-    const params = new URLSearchParams(searchParams?.toString() ?? "");
-    params.set("tab", tab);
-    window.history.pushState(null, "", `${pathname}?${params.toString()}`);
-  };
-
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">
-      {/* Research-Hub-Style Tab Bar */}
-      <nav
-        aria-label="Jobs sections"
-        className="relative z-10 flex w-full items-center gap-2 overflow-x-auto pb-1"
-      >
-        {JOBS_TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              aria-current={isActive ? "page" : undefined}
-              onClick={() => handleTabChange(tab.id)}
-              className={`shrink-0 cursor-pointer rounded-xl px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 sm:px-6 sm:text-base ${
-                isActive
-                  ? "bg-accent-700/30 text-accent-200"
-                  : "text-neutral-200 hover:bg-overlay/5 hover:text-neutral-50"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </nav>
+      <HubInfoCard {...JOBS_INFO[activeTab]} />
+      <HubTabs hub="industry" />
 
       {activeTab === "companies" ? (
         <CompaniesPanel

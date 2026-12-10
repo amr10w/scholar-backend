@@ -24,6 +24,24 @@ vi.mock("next/navigation", () => ({
     ),
 }));
 
+// Hub tabs are links: navigate the way the app router does, by updating the URL in place.
+vi.mock("next/link", () => ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `scroll` is a Link-only prop, not an <a> attribute
+  default: ({ href, children, scroll: _scroll, ...rest }: { href: string; children: React.ReactNode; scroll?: boolean }) => (
+    <a
+      href={href}
+      {...rest}
+      onClick={(e) => {
+        e.preventDefault();
+        window.history.pushState(null, "", href);
+        urlStore.emit();
+      }}
+    >
+      {children}
+    </a>
+  ),
+}));
+
 vi.mock("next/dynamic", () => ({
   default: () =>
     function MockLeafletMap({
@@ -263,7 +281,7 @@ describe("JobsHubClient (Career Map + Companies + Map + Modals)", () => {
     render(<JobsHubClient />);
     await flushAsync();
 
-    fireEvent.click(screen.getByRole("button", { name: "Companies" }));
+    fireEvent.click(screen.getByRole("link", { name: "Companies" }));
     await flushAsync();
 
     expect(window.location.search).toContain("tab=companies");

@@ -1,85 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, LogIn, LogOut, Menu, User, X } from "lucide-react";
 import { useAuth } from "@/src/features/auth/AuthContext";
 import { userAvatarTone, userInitials } from "@/src/features/auth/auth.utils";
+import { hubOf, isUnder, type HubId } from "./hub";
 import LogoIcon from "./Icons/Logo";
 import ThemeToggle from "./ui/ThemeToggle/ThemeToggle";
 import Button from "./ui/Button/Button";
 
-type NavLink = { label: string; href: string };
-/** `tab` links open one tab of a page; `defaultTab` is the tab that page shows when the URL names none. */
-type NavChild = NavLink & { tab?: string; defaultTab?: boolean };
-type NavItem = NavLink & { children?: NavChild[] };
+type NavItem = { label: string; href: string; hub?: HubId };
 
-// Two umbrellas: Research and Industry. A group's own href is its first child's page.
+// Research and Industry open their hub; each hub's pages are reached from its tab bar.
 const navItems: NavItem[] = [
   { label: "Home", href: "/" },
-  {
-    label: "Research",
-    href: "/research",
-    children: [
-      { label: "Researchers", href: "/research?tab=researchers", tab: "researchers", defaultTab: true },
-      { label: "Papers", href: "/research?tab=papers", tab: "papers" },
-      { label: "Publications", href: "/research?tab=publications", tab: "publications" },
-      { label: "Projects", href: "/research?tab=projects", tab: "projects" },
-      { label: "Roadmaps", href: "/roadmaps" },
-    ],
-  },
-  {
-    label: "Industry",
-    href: "/jobs",
-    children: [
-      { label: "Career map", href: "/jobs?tab=career-map", tab: "career-map", defaultTab: true },
-      { label: "Companies", href: "/jobs?tab=companies", tab: "companies" },
-      { label: "Practice", href: "/practice" },
-      { label: "Tools", href: "/tools" },
-    ],
-  },
+  { label: "Research", href: "/research", hub: "research" },
+  { label: "Industry", href: "/jobs", hub: "industry" },
   { label: "Feed", href: "/feed" },
   { label: "About", href: "/about" },
 ];
-
-const pathOf = (href: string) => href.split("?")[0]!;
-
-const isOnPath = (pathname: string, href: string) => {
-  const path = pathOf(href);
-  return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
-};
-
-/** A tab link is active only on its own tab; other links on any page under their path. */
-const isChildActive = (child: NavChild, pathname: string, tab: string | null | undefined) =>
-  child.tab
-    ? pathname === pathOf(child.href) && (tab ? tab === child.tab : !!child.defaultTab)
-    : isOnPath(pathname, child.href);
-
-const childLinkClass = (active: boolean) =>
-  `flex min-h-11 items-center rounded-xl px-3 py-2 font-main text-sm tracking-normal transition-colors focus-visible:outline-2 focus-visible:outline-accent-200 ${
-    active ? "bg-accent-400/15 text-neutral-50" : "text-neutral-100 hover:bg-overlay/10 hover:text-neutral-50"
-  }`;
-
-type ChildLinkProps = { child: NavChild; pathname: string; onNavigate: () => void };
-
-const ChildLinkView = ({ child, onNavigate, active }: Omit<ChildLinkProps, "pathname"> & { active: boolean }) => (
-  <Link aria-current={active ? "page" : undefined} href={child.href} onClick={onNavigate} className={childLinkClass(active)}>
-    {child.label}
-  </Link>
-);
-
-// Reading the query needs a Suspense boundary so static pages can still prerender the header.
-const TabAwareChildLink = ({ child, pathname, onNavigate }: ChildLinkProps) => {
-  const tab = useSearchParams()?.get("tab");
-  return <ChildLinkView child={child} onNavigate={onNavigate} active={isChildActive(child, pathname, tab)} />;
-};
-
-const ChildLink = (props: ChildLinkProps) => (
-  <Suspense fallback={<ChildLinkView {...props} active={isChildActive(props.child, props.pathname, undefined)} />}>
-    <TabAwareChildLink {...props} />
-  </Suspense>
-);
 
 export default function Header() {
   const pathname = usePathname();
@@ -350,9 +291,7 @@ export default function Header() {
         >
           <ul className="flex flex-col gap-2 lg:flex-row lg:gap-6.5">
             {navItems.map((item) => {
-              const isActive = item.children
-                ? item.children.some((child) => isOnPath(pathname, child.href))
-                : isOnPath(pathname, item.href);
+              const isActive = item.hub ? hubOf(pathname) === item.hub : isUnder(pathname, item.href);
 
               const navLinkClassName =
                 `relative isolate flex h-12.5 items-center justify-start lg:justify-center overflow-visible rounded-xl px-4 lg:px-2.5 font-main tracking-display capitalize transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300 ${
@@ -362,9 +301,9 @@ export default function Header() {
                 }`.trim();
 
               return (
-                <li key={item.label} className="group relative shrink-0">
+                <li key={item.label} className="shrink-0">
                   <Link
-                    aria-current={isActive && !item.children ? "page" : undefined}
+                    aria-current={isActive ? "page" : undefined}
                     className={navLinkClassName}
                     href={item.href}
                     onClick={() => setIsMenuOpen(false)}
@@ -376,27 +315,7 @@ export default function Header() {
                       />
                     ) : null}
                     <span className="relative z-10">{item.label}</span>
-                    {item.children ? (
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="relative z-10 ml-1 hidden size-4 text-neutral-300 transition-transform group-hover:rotate-180 group-focus-within:rotate-180 lg:block"
-                      />
-                    ) : null}
                   </Link>
-
-                  {item.children ? (
-                    // Mobile: always-visible indented list. Desktop: dropdown on hover / keyboard focus.
-                    <ul
-                      aria-label={`${item.label} pages`}
-                      className="ml-4 mt-1 flex flex-col gap-1 border-l border-neutral-700 pl-3 lg:invisible lg:absolute lg:left-1/2 lg:top-full lg:z-50 lg:ml-0 lg:mt-0 lg:min-w-52 lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:border-neutral-500/80 lg:bg-surface lg:p-2 lg:pl-2 lg:opacity-0 lg:shadow-2xl lg:transition-opacity lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100"
-                    >
-                      {item.children.map((child) => (
-                        <li key={child.href}>
-                          <ChildLink child={child} pathname={pathname} onNavigate={() => setIsMenuOpen(false)} />
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
                 </li>
               );
             })}
