@@ -15,12 +15,15 @@ export interface HubTab {
 export interface Hub {
   title: string;
   description: string;
+  /** Hero colour: Research is accent, Industry primary. */
+  intent: "primary" | "accent";
   tabs: HubTab[];
 }
 
 export const HUBS: Record<HubId, Hub> = {
   research: {
     title: "Research & Discovery Hub",
+    intent: "accent",
     description:
       "Explore researchers, academic papers, and real-world projects from institutions worldwide.",
     tabs: [
@@ -42,6 +45,7 @@ export const HUBS: Record<HubId, Hub> = {
   },
   industry: {
     title: "Industry & Careers Hub",
+    intent: "primary",
     description:
       "Find your next step in engineering and industry: roles and companies, how the semiconductor chain fits together, interview practice, and the open-source tools of the trade.",
     tabs: [

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AudioWaveform, ClipboardList, Cpu, type LucideIcon } from "lucide-react";
+import { AudioWaveform, Cpu, type LucideIcon } from "lucide-react";
 import Card from "@/src/components/ui/Card/Card";
 import { HubPage } from "@/src/components/hub";
 import { SectionHeading } from "@/src/features/tools";
@@ -21,19 +21,24 @@ export default function PracticeHubPage() {
     <HubPage
       hub="industry"
       as="div"
-      info={{
-        title: "Practice Interview Questions",
-        icon: <ClipboardList className="size-8" />,
-        description:
-          "Free question banks written the way interviewers ask: predict the output, find the bug, explain the error, design the checker. Your progress stays in your browser.",
+      hero={{
+        title: (
+          <>
+            Sharpen your skills with
+            <br />
+            <em>real interview questions</em>.
+          </>
+        ),
+        body: "Free, open question banks written the way interviewers actually ask: predict the output, find the bug, explain the compiler error, design the checker. Hints unlock one at a time and your progress stays in your browser.",
         stats: [
-          { value: total.toLocaleString("en-US"), label: "Questions" },
-          { value: banks.length, label: "Banks" },
-          { value: banks.reduce((n, b) => n + b.sections, 0), label: "Sections" },
+          { value: String(total), label: "Questions" },
+          { value: String(banks.length), label: "Banks" },
+          { value: String(banks.reduce((n, b) => n + b.sections, 0)), label: "Sections" },
+          { value: "$0", label: "Forever free" },
         ],
       }}
     >
-      <section className="mt-6 flex flex-col gap-8">
+      <section className="flex flex-col gap-8">
         <SectionHeading
           label="Question banks"
           title="Pick a bank"

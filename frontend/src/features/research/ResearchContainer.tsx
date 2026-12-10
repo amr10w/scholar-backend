@@ -1,100 +1,111 @@
-import ResearchListSkeleton from "./ResearchListSkeleton";
 import { Suspense } from "react";
-import { Library } from "lucide-react";
-import { User } from "@/src/components/Icons/User";
-import { Document } from "@/src/components/Icons/Document";
-import { Browser } from "@/src/components/Icons/Browser";
 import {
   getHubStats,
-  HubInfoCard,
-  HubTabs,
-  statItems,
-  type HubInfoCardProps,
+  heroStats,
+  HubPage,
+  type HubHero,
   type HubStats,
 } from "@/src/components/hub";
+import ResearchListSkeleton from "./ResearchListSkeleton";
 import PapersExplorer from "./papers/PapersExplorer";
 import { PublicationsPanel } from "./publications";
 import { ResearchersPanel } from "./researchers";
 import { ProjectsPanel } from "./projects";
 import { TabType } from "./Research.type";
 
-const RESEARCH_DATA: Record<TabType, Omit<HubInfoCardProps, "stats">> = {
+const HEROES: Record<TabType, Omit<HubHero, "stats">> = {
   researchers: {
-    title: "Explore Researchers",
-    icon: <User />,
-    description:
-      "Browse academic profiles, research areas, and publications to find experts in your field",
+    title: (
+      <>
+        Find the people
+        <br />
+        <em>behind the research</em>.
+      </>
+    ),
+    body: "Browse academic profiles, research areas, and publications to find experts in your field.",
   },
   papers: {
-    title: "Discover Academic Papers",
-    icon: <Document />,
-    description:
-      "Explore academic papers and citation networks across top journals and research platforms.",
+    title: (
+      <>
+        Read what
+        <br />
+        <em>they publish</em>.
+      </>
+    ),
+    body: "Explore academic papers and citation networks across top journals and research platforms.",
   },
   publications: {
-    title: "Compare Publications",
-    icon: <Library className="size-8" />,
-    description:
-      "Search journals and transactions by title, acronym or ISSN to compare publication metrics and fees.",
+    title: (
+      <>
+        Choose where
+        <br />
+        <em>to publish</em>.
+      </>
+    ),
+    body: "Search journals and transactions by title, acronym or ISSN to compare publication metrics and fees.",
   },
   projects: {
-    title: "Explore Graduation Projects",
-    icon: <Browser />,
-    description:
-      "Discover real student projects, explore ideas, and get inspired for your own work",
+    title: (
+      <>
+        Get inspired by
+        <br />
+        <em>graduation projects</em>.
+      </>
+    ),
+    body: "Discover real student projects, explore ideas, and get inspired for your own work.",
   },
 };
 
-// Counts come from the database (GET /api/stats); without them the card shows no stats row.
+// Counts come from the database (GET /api/stats); without them the hero shows no stat cards.
 const statsFor = (tab: TabType, { research: r }: HubStats) =>
-  ({
-    researchers: statItems([
-      ["Researchers", r.researchers, true],
-      ["Universities", r.universities],
-      ["Faculties", r.faculties],
-    ]),
-    papers: statItems([["Papers", r.papers, true]]),
-    publications: statItems([
-      ["Publications", r.publications, true],
-      ["Publishers", r.publishers],
-    ]),
-    projects: statItems([["Projects", r.projects, true]]),
-  })[tab];
+  heroStats(
+    {
+      researchers: [
+        ["Researchers", r.researchers],
+        ["Universities", r.universities],
+        ["Faculties", r.faculties],
+        ["Papers", r.papers],
+      ],
+      papers: [
+        ["Papers", r.papers],
+        ["Authors", r.authors],
+      ],
+      publications: [
+        ["Publications", r.publications],
+        ["Publishers", r.publishers],
+      ],
+      projects: [
+        ["Projects", r.projects],
+        ["Universities", r.projectUniversities],
+      ],
+    }[tab] as [string, number][],
+  );
+
+const PANELS: Record<TabType, React.ReactNode> = {
+  researchers: <ResearchersPanel />,
+  papers: <PapersExplorer />,
+  publications: <PublicationsPanel />,
+  projects: <ProjectsPanel />,
+};
 
 const ResearchContainer = async ({ activeTab }: { activeTab: TabType }) => {
   const stats = await getHubStats();
-  const currentInfo: HubInfoCardProps = {
-    ...RESEARCH_DATA[activeTab],
-    stats: stats ? statsFor(activeTab, stats) : undefined,
-  };
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6">
-      {/* Info Card */}
-      <HubInfoCard {...currentInfo} />
-
-      {/* Tabs */}
-      <HubTabs hub="research" />
-
-      {/* Content */}
-      {activeTab === "publications" ? (
-        <Suspense fallback={<ResearchListSkeleton tab="publications" />}>
-          <PublicationsPanel />
-        </Suspense>
-      ) : activeTab === "researchers" ? (
-        <Suspense fallback={<ResearchListSkeleton tab="researchers" />}>
-          <ResearchersPanel />
-        </Suspense>
-      ) : activeTab === "projects" ? (
-        <Suspense fallback={<ResearchListSkeleton tab="projects" />}>
-          <ProjectsPanel />
-        </Suspense>
-      ) : (
-        <Suspense fallback={<ResearchListSkeleton tab="papers" />}>
-          <PapersExplorer />
-        </Suspense>
-      )}
-    </div>
+    <HubPage
+      hub="research"
+      hero={{
+        ...HEROES[activeTab],
+        stats: stats ? statsFor(activeTab, stats) : undefined,
+      }}
+    >
+      <Suspense
+        key={activeTab}
+        fallback={<ResearchListSkeleton tab={activeTab} />}
+      >
+        {PANELS[activeTab]}
+      </Suspense>
+    </HubPage>
   );
 };
 

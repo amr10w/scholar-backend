@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Card from "@/src/components/ui/Card/Card";
-import { Wrench } from "lucide-react";
 import { HubPage } from "@/src/components/hub";
 import { SectionHeading, hub } from "@/src/features/tools";
 
@@ -11,17 +10,8 @@ export const metadata: Metadata = {
 
 export default function ToolsHubPage() {
   return (
-    <HubPage
-      hub="industry"
-      as="div"
-      info={{
-        title: hub.meta.title,
-        icon: <Wrench className="size-8" />,
-        description: hub.meta.description,
-        stats: hub.hero.stats,
-      }}
-    >
-      <section className="mt-6 flex flex-col gap-8">
+    <HubPage hub="industry" as="div" hero={hub.hero}>
+      <section className="flex flex-col gap-8">
         <SectionHeading {...hub.section} />
 
         <div className="grid gap-5 lg:grid-cols-2">

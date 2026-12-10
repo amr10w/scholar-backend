@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cpu, Map as MapIcon, Network } from "lucide-react";
+import { Cpu, Network } from "lucide-react";
 import Card from "@/src/components/ui/Card/Card";
 import { HubPage } from "@/src/components/hub";
 import { SectionHeading } from "@/src/features/tools";
@@ -22,10 +22,15 @@ export default function RoadmapsHubPage() {
     <HubPage
       hub="research"
       as="div"
-      info={{
-        title: "Study Roadmaps",
-        icon: <MapIcon className="size-8" />,
-        description:
+      hero={{
+        title: (
+          <>
+            Learn it in order,
+            <br />
+            <em>from the courses that teach it</em>.
+          </>
+        ),
+        body:
           "Each roadmap lines up the courses taught across Egyptian engineering faculties, shows which topics each one covers, and links to the lectures and material students shared.",
         stats: [
           { value: String(roadmaps.length), label: "Roadmaps" },
@@ -35,7 +40,7 @@ export default function RoadmapsHubPage() {
         ],
       }}
     >
-      <section className="mt-6 flex flex-col gap-8">
+      <section className="flex flex-col gap-8">
         <SectionHeading intent="accent" label="Roadmaps" title="Pick a track" />
         <div className="grid gap-5 lg:grid-cols-2">
           {stats.map(({ r, s }) => {
