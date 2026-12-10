@@ -17,6 +17,14 @@ export interface Figure {
   alt: string;
 }
 
+/** Where an answer-less question was asked or discussed. */
+export interface QuestionSource {
+  kind: "web" | "pdf" | "linkedin";
+  site: string;
+  title: string;
+  url: string;
+}
+
 export interface Question {
   id: number;
   section: string;
@@ -50,6 +58,10 @@ export interface Question {
   quiz?: QuizItem[];
   /** Original author of the question when it isn't the bank's author. */
   credit?: string | null;
+  /** Companies the question was reported at. */
+  askedAt?: string[];
+  /** Pages, PDFs and posts that ask or answer it. */
+  sources?: QuestionSource[];
 }
 
 /** The slice of a question the list page needs — keeps the client payload small. */

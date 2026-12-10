@@ -17,7 +17,7 @@ const PUBLIC = resolve(__dirname, "../../../public");
 
 describe("banks", () => {
   it("lists every bank in hub order with their routes", () => {
-    expect(getBankSlugs()).toEqual(["systemverilog", "analog", "silicondv", "silicondv-interview", "qa"]);
+    expect(getBankSlugs()).toEqual(["systemverilog", "analog", "silicondv", "silicondv-interview", "qa", "digital-ic"]);
     expect(bankPath("analog")).toBe("/practice/analog");
     expect(getBankInfo("nope")).toBeUndefined();
     expect(getQuestions("nope")).toEqual([]);
@@ -87,5 +87,21 @@ describe("qa bank", () => {
         expect(rest).toBe("");
       }
     }
+  });
+});
+
+describe("digital-ic bank", () => {
+  const qs = getQuestions("digital-ic");
+
+  it("imports every topic question once, each with at least one source", () => {
+    expect(qs).toHaveLength(1345);
+    expect(getFacets("digital-ic").sections).toHaveLength(18);
+    expect(new Set(qs.map((q) => q.title)).size).toBe(qs.length);
+    expect(qs.every((q) => q.sources?.length && q.sources.every((s) => s.url.startsWith("https://") && s.title))).toBe(true);
+  });
+
+  it("keeps the company and often-asked tags", () => {
+    expect(qs.filter((q) => q.type === "Often asked")).toHaveLength(57);
+    expect(new Set(qs.flatMap((q) => q.askedAt ?? []))).toEqual(new Set(["AMD", "Intel", "NVIDIA", "Qualcomm"]));
   });
 });

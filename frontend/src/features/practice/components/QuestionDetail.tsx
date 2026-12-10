@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowLeft, ArrowRight, ChevronRight, Lightbulb, MessageSquareQuote } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Lightbulb, MessageSquareQuote } from "lucide-react";
 import { ToolsContainer } from "@/src/features/tools";
 import LightingGlow from "@/src/components/ui/LightingGlow/LightingGlow";
 import { PANEL } from "../practice.style";
-import type { Figure, Question } from "../practice.type";
+import type { Figure, Question, QuestionSource } from "../practice.type";
 import CodeBlock from "./CodeBlock";
 import DifficultyChip from "./DifficultyChip";
 import HintReveal from "./HintReveal";
@@ -13,6 +13,30 @@ import QuizCheck from "./QuizCheck";
 import RichText from "./RichText";
 import SolvedToggle from "./SolvedToggle";
 import { textDir } from "../practice.type";
+
+const SOURCE_KIND: Record<QuestionSource["kind"], string> = { web: "Web", pdf: "PDF", linkedin: "LinkedIn" };
+
+const Sources = ({ sources }: { sources: QuestionSource[] }) => (
+  <ul className="flex flex-col gap-2">
+    {sources.map((s) => (
+      <li key={s.url}>
+        <a
+          href={s.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${PANEL} group flex items-center gap-3 px-4 py-3 transition-colors hover:border-accent-400`}
+        >
+          <span className="shrink-0 rounded-full bg-neutral-700/70 px-2.5 py-0.5 font-main text-xs text-neutral-100">{SOURCE_KIND[s.kind]}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-main text-sm text-neutral-50">{s.title}</span>
+            {s.kind === "web" && <span className="block font-secondary text-xs text-neutral-200">{s.site}</span>}
+          </span>
+          <ArrowUpRight aria-hidden className="size-4 shrink-0 text-neutral-200 group-hover:text-accent-300" />
+        </a>
+      </li>
+    ))}
+  </ul>
+);
 
 interface QuestionDetailProps {
   question: Question;
@@ -163,6 +187,15 @@ const QuestionDetail = ({ question: q, prev, next, bank, basePath, bankName }: Q
             </Block>
           ) : null}
 
+          {q.sources?.length ? (
+            <Block label="Where it's asked">
+              <p className="font-secondary text-sm text-neutral-200">
+                No model answer yet. These {q.sources.length === 1 ? "source asks" : `${q.sources.length} sources ask`} this question; most include an answer.
+              </p>
+              <Sources sources={q.sources} />
+            </Block>
+          ) : null}
+
           <div className="flex flex-col gap-3">
             {(q.solution || q.solutionCode || q.solutionHtml) && (
               <Reveal icon={<Lightbulb className="size-4 text-primary-300" />} title="Worked solution">
@@ -203,6 +236,19 @@ const QuestionDetail = ({ question: q, prev, next, bank, basePath, bankName }: Q
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
           <SolvedToggle bank={bank} id={q.id} />
+
+          {q.askedAt?.length ? (
+            <div className={`${PANEL} p-5`}>
+              <p className="font-secondary text-xs uppercase tracking-eyebrow text-accent-300">Reported at</p>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {q.askedAt.map((c) => (
+                  <li key={c} className="rounded-full bg-neutral-700/70 px-2.5 py-1 font-main text-xs text-neutral-50">
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           {q.skills.length > 0 && (
             <div className={`${PANEL} p-5`}>
