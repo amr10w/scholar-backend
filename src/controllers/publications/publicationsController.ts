@@ -2,7 +2,9 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db/db_config.js";
 import asyncHandler from "../../lib/async.handler.js";
 import {
-    getPublicationFacets,
+    formatPublicationFilterError,
+    getPublicationFacetsWithCache,
+    invalidatePublicationFacetsCache,
     publicationFilterSchema,
     publicationFilterWhere,
     publicationMetricOrder,
@@ -28,7 +30,10 @@ const publicationInclude = {
 
 
 export const getPublicationFiltersController = asyncHandler(async (_req, res) => {
-    res.json({ success: true, data: await getPublicationFacets() });
+    const { data, cache, maxAgeSeconds } = await getPublicationFacetsWithCache();
+    res.set("X-Cache", cache);
+    res.set("Cache-Control", `public, max-age=${maxAgeSeconds}`);
+    res.json({ success: true, data });
 });
 
 export const getPublicationsController = async (req, res) => {
@@ -55,7 +60,10 @@ export const getPublicationsController = async (req, res) => {
 
         const filters = publicationFilterSchema.safeParse(req.query);
         if (!filters.success) {
-            return res.status(400).json({ success: false, message: "Invalid publication filters" });
+            return res.status(400).json({
+                success: false,
+                message: formatPublicationFilterError(filters.error),
+            });
         }
 
         const where: Prisma.AcademicPublicationWhereInput = {
@@ -286,6 +294,8 @@ export const createPublicationController = async (req, res) => {
             },
         });
 
+        invalidatePublicationFacetsCache();
+
         return res.status(201).json({
             success: true,
             data: newPublication,
@@ -424,6 +434,8 @@ export const updatePublicationController = async (req, res) => {
             },
         });
 
+        invalidatePublicationFacetsCache();
+
         return res.status(200).json({
             success: true,
             data: updatedPublication,
@@ -483,6 +495,8 @@ export const deletePublicationController = async (req, res) => {
         await db.academicPublication.delete({
             where: { id: publicationId },
         });
+
+        invalidatePublicationFacetsCache();
 
         return res.status(200).json({
             success: true,

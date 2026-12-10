@@ -53,7 +53,25 @@ interface ApiPublicationRow {
 }
 
 export function countPublicationFilters(filters: PublicationFilters) {
-  return Object.values(filters).filter((values) => values.length > 0).length;
+  let count = 0;
+  if (filters.categoryIds.length > 0) count++;
+  if (filters.publicationTypes.length > 0) count++;
+  if (filters.accessModels.length > 0) count++;
+  if (filters.publishers.length > 0) count++;
+  if (filters.quartiles.length > 0) count++;
+  if (
+    filters.impactFactorMin !== undefined ||
+    filters.impactFactorMax !== undefined
+  ) {
+    count++;
+  }
+  if (
+    filters.citescoreMin !== undefined ||
+    filters.citescoreMax !== undefined
+  ) {
+    count++;
+  }
+  return count;
 }
 
 export function getPublicationErrorKind(cause: unknown): PublicationErrorKind {
@@ -184,6 +202,10 @@ export function buildPublicationParams({
   accessModels,
   publishers,
   quartiles,
+  impactFactorMin,
+  impactFactorMax,
+  citescoreMin,
+  citescoreMax,
 }: PublicationQuery = {}): Record<string, string | number | undefined> {
   const params: Record<string, string | number | undefined> = {
     search: search?.trim() || undefined,
@@ -195,6 +217,18 @@ export function buildPublicationParams({
     publishers: publishers?.join(",") || undefined,
     quartiles: quartiles?.join(",") || undefined,
   };
+  if (impactFactorMin !== undefined && impactFactorMin !== "") {
+    params.impactFactorMin = impactFactorMin;
+  }
+  if (impactFactorMax !== undefined && impactFactorMax !== "") {
+    params.impactFactorMax = impactFactorMax;
+  }
+  if (citescoreMin !== undefined && citescoreMin !== "") {
+    params.citescoreMin = citescoreMin;
+  }
+  if (citescoreMax !== undefined && citescoreMax !== "") {
+    params.citescoreMax = citescoreMax;
+  }
   if (sortBy) params.sortBy = sortBy;
   if (sortOrder) params.sortOrder = sortOrder;
   return params;

@@ -11,7 +11,13 @@ import {
   EMPTY_FILTERS,
   PUBLISHER_LABELS,
 } from "./publication.constants";
-import type { PublicationFacets, PublicationFilters } from "./publication.type";
+import { parseMetricFacetSummary } from "./metricRange.utils";
+import PublicationMetricFilter from "./PublicationMetricFilter";
+import type {
+  MetricRange,
+  PublicationFacets,
+  PublicationFilters,
+} from "./publication.type";
 
 interface PublicationFilterBarProps {
   filters: PublicationFilters;
@@ -74,53 +80,98 @@ export default function PublicationFilterBar({
     value: PublicationFilters[Key],
   ) => onChange({ ...filters, [key]: value });
 
+  const updateImpactFactor = (range: MetricRange) =>
+    onChange({
+      ...filters,
+      impactFactorMin: range.min,
+      impactFactorMax: range.max,
+    });
+
+  const updateCitescore = (range: MetricRange) =>
+    onChange({
+      ...filters,
+      citescoreMin: range.min,
+      citescoreMax: range.max,
+    });
+
   return (
     <div className="flex flex-col gap-1">
       <CatalogFacetLoader<PublicationFacets> catalog="publications">
-        {(facets) => (
-          <>
-            <SearchableFacet
-              label="Subject"
-              options={facets.subjects.map((subject) => ({
-                value: subject.id,
-                label: subject.name,
-                hint: subject.domain?.name,
-              }))}
-              selected={filters.categoryIds}
-              onChange={(value) => update("categoryIds", value)}
-            />
-            <Facet
-              label="Publication type"
-              options={facets.publicationTypes.map((value) => ({
-                value,
-                label: value,
-              }))}
-              selected={filters.publicationTypes}
-              onChange={(value) => update("publicationTypes", value)}
-            />
-            <Facet
-              label="Access model"
-              options={labeledOptions(facets.accessModels, ACCESS_TYPE_LABELS)}
-              selected={filters.accessModels}
-              onChange={(value) => update("accessModels", value)}
-            />
-            <SearchableFacet
-              label="Publisher"
-              options={labeledOptions(facets.publishers, PUBLISHER_LABELS)}
-              selected={filters.publishers}
-              onChange={(value) => update("publishers", value)}
-            />
-            <Facet
-              label="Latest quartile"
-              options={facets.quartiles.map((value) => ({
-                value,
-                label: value,
-              }))}
-              selected={filters.quartiles}
-              onChange={(value) => update("quartiles", value)}
-            />
-          </>
-        )}
+        {(facets) => {
+          const impactFactorSummary = parseMetricFacetSummary(
+            facets.impactFactor,
+          );
+          const citescoreSummary = parseMetricFacetSummary(facets.citescore);
+
+          return (
+            <>
+              <SearchableFacet
+                label="Subject"
+                options={facets.subjects.map((subject) => ({
+                  value: subject.id,
+                  label: subject.name,
+                  hint: subject.domain?.name,
+                }))}
+                selected={filters.categoryIds}
+                onChange={(value) => update("categoryIds", value)}
+              />
+              <Facet
+                label="Publication type"
+                options={facets.publicationTypes.map((value) => ({
+                  value,
+                  label: value,
+                }))}
+                selected={filters.publicationTypes}
+                onChange={(value) => update("publicationTypes", value)}
+              />
+              <Facet
+                label="Access model"
+                options={labeledOptions(facets.accessModels, ACCESS_TYPE_LABELS)}
+                selected={filters.accessModels}
+                onChange={(value) => update("accessModels", value)}
+              />
+              <SearchableFacet
+                label="Publisher"
+                options={labeledOptions(facets.publishers, PUBLISHER_LABELS)}
+                selected={filters.publishers}
+                onChange={(value) => update("publishers", value)}
+              />
+              <Facet
+                label="Latest quartile"
+                options={facets.quartiles.map((value) => ({
+                  value,
+                  label: value,
+                }))}
+                selected={filters.quartiles}
+                onChange={(value) => update("quartiles", value)}
+              />
+              {impactFactorSummary && (
+                <PublicationMetricFilter
+                  label="Impact factor"
+                  helperText="Excludes publications without an Impact factor."
+                  summary={impactFactorSummary}
+                  value={{
+                    min: filters.impactFactorMin,
+                    max: filters.impactFactorMax,
+                  }}
+                  onChange={updateImpactFactor}
+                />
+              )}
+              {citescoreSummary && (
+                <PublicationMetricFilter
+                  label="CiteScore"
+                  helperText="Excludes publications without a CiteScore."
+                  summary={citescoreSummary}
+                  value={{
+                    min: filters.citescoreMin,
+                    max: filters.citescoreMax,
+                  }}
+                  onChange={updateCitescore}
+                />
+              )}
+            </>
+          );
+        }}
       </CatalogFacetLoader>
       {countPublicationFilters(filters) > 0 && (
         <Button
