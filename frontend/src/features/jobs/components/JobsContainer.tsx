@@ -1,17 +1,20 @@
 import { Suspense } from "react";
+import { Building2, MapPinned } from "lucide-react";
 import {
   getHubStats,
   heroStats,
   HubPage,
-  type HubHero,
+  type HubInfo,
   type HubStats,
 } from "@/src/components/hub";
 import type { JobsTabId } from "../jobs.type";
 import JobsHubClient from "./JobsHubClient";
 
-const HEROES: Record<JobsTabId, Omit<HubHero, "stats">> = {
+const INFO: Record<JobsTabId, Omit<HubInfo, "stats">> = {
   "career-map": {
-    title: (
+    title: "Explore the Career Map",
+    icon: <MapPinned className="size-8" />,
+    headline: (
       <>
         Your next role,
         <br />
@@ -21,7 +24,9 @@ const HEROES: Record<JobsTabId, Omit<HubHero, "stats">> = {
     body: "Browse open roles in research, engineering and industry, and filter them by field, level and location.",
   },
   companies: {
-    title: (
+    title: "Discover Companies",
+    icon: <Building2 className="size-8" />,
+    headline: (
       <>
         Meet the companies
         <br />
@@ -32,7 +37,7 @@ const HEROES: Record<JobsTabId, Omit<HubHero, "stats">> = {
   },
 };
 
-// Counts come from the database (GET /api/stats); without them the hero shows no stat cards.
+// Counts come from the database (GET /api/stats); without them the header shows no stats.
 const statsFor = (tab: JobsTabId, s: HubStats["industry"]) =>
   heroStats(
     tab === "companies"
@@ -59,8 +64,8 @@ export default async function JobsContainer({
   return (
     <HubPage
       hub="industry"
-      hero={{
-        ...HEROES[initialTab],
+      info={{
+        ...INFO[initialTab],
         stats: stats ? statsFor(initialTab, stats.industry) : undefined,
       }}
     >

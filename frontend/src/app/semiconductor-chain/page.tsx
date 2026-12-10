@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Factory } from "lucide-react";
 import { HubPage } from "@/src/components/hub";
 import SemiconductorChainContainer from "@/src/features/semiconductorChain/SemiconductorChainContainer";
 import {
@@ -31,8 +32,10 @@ export default async function SemiconductorChainPage(
   return (
     <HubPage
       hub="industry"
-      hero={{
-        title: (
+      info={{
+        title: "The Semiconductor Supply Chain",
+        icon: <Factory className="size-8" />,
+        headline: (
           <>
             How a chip
             <br />

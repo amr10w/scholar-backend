@@ -1,40 +1,71 @@
 import type { ReactNode } from "react";
+import CatalogPage from "@/src/components/catalog/CatalogPage";
 import { ToolsContainer, ToolsHero } from "@/src/features/tools";
 import type { HeroStat } from "@/src/features/tools/tools.type";
+import HubInfoCard from "./HubInfoCard";
 import HubTabs from "./HubTabs";
-import { HUBS, type HubId } from "./hubs";
+import { HUB_HEADER, HUBS, type HubId } from "./hubs";
 
-export interface HubHero {
-  title: ReactNode;
-  body?: string;
+/** What a hub tab says about itself. Each header style uses the parts it needs. */
+export interface HubInfo {
+  /** Compact card: short title next to the icon. */
+  title: string;
+  icon: ReactNode;
+  /** Large hero: two-line headline, usually with an <em> emphasis. */
+  headline: ReactNode;
+  body: string;
   stats?: HeroStat[];
 }
 
 interface HubPageProps {
   hub: HubId;
-  hero: HubHero;
+  info: HubInfo;
   /** Render as a <div> when the route's layout already provides <main>. */
   as?: "main" | "div";
   children: ReactNode;
 }
 
-/** The header every hub tab shares: a full-width hero with the tab's stats, then the hub's tab bar. */
+/** The header every hub tab shares, then the hub's tab bar. Style is chosen by HUB_HEADER in hubs.ts. */
 export default function HubPage({
   hub,
-  hero,
+  info,
   as: Tag = "main",
   children,
 }: HubPageProps) {
-  const { title, intent } = HUBS[hub];
+  const h = HUBS[hub];
+
+  if (HUB_HEADER === "hero") {
+    return (
+      <Tag
+        className={Tag === "main" ? "w-full flex-1 pb-25 font-main" : undefined}
+      >
+        <ToolsHero
+          eyebrow={h.title}
+          intent={h.intent}
+          title={info.headline}
+          body={info.body}
+          stats={info.stats}
+        />
+        <ToolsContainer className="mt-8 flex min-w-0 flex-col gap-8">
+          <HubTabs hub={hub} />
+          {children}
+        </ToolsContainer>
+      </Tag>
+    );
+  }
+
   return (
-    <Tag
-      className={Tag === "main" ? "w-full flex-1 pb-25 font-main" : undefined}
-    >
-      <ToolsHero {...hero} eyebrow={title} intent={intent} />
-      <ToolsContainer className="mt-8 flex min-w-0 flex-col gap-8">
+    <CatalogPage as={Tag} title={h.title} description={h.description}>
+      <div className="flex w-full min-w-0 flex-col gap-6">
+        <HubInfoCard
+          title={info.title}
+          icon={info.icon}
+          description={info.body}
+          stats={info.stats}
+        />
         <HubTabs hub={hub} />
         {children}
-      </ToolsContainer>
-    </Tag>
+      </div>
+    </CatalogPage>
   );
 }

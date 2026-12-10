@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cpu, Network } from "lucide-react";
+import { Cpu, Map as MapIcon, Network } from "lucide-react";
 import Card from "@/src/components/ui/Card/Card";
 import { HubPage } from "@/src/components/hub";
 import { SectionHeading } from "@/src/features/tools";
@@ -22,8 +22,10 @@ export default function RoadmapsHubPage() {
     <HubPage
       hub="research"
       as="div"
-      hero={{
-        title: (
+      info={{
+        title: "Study Roadmaps",
+        icon: <MapIcon className="size-8" />,
+        headline: (
           <>
             Learn it in order,
             <br />

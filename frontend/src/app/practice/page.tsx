@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AudioWaveform, Cpu, type LucideIcon } from "lucide-react";
+import { AudioWaveform, ClipboardList, Cpu, type LucideIcon } from "lucide-react";
 import Card from "@/src/components/ui/Card/Card";
 import { HubPage } from "@/src/components/hub";
 import { SectionHeading } from "@/src/features/tools";
@@ -21,8 +21,10 @@ export default function PracticeHubPage() {
     <HubPage
       hub="industry"
       as="div"
-      hero={{
-        title: (
+      info={{
+        title: "Practice Interview Questions",
+        icon: <ClipboardList className="size-8" />,
+        headline: (
           <>
             Sharpen your skills with
             <br />

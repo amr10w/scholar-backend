@@ -3,6 +3,13 @@
 
 export type HubId = "research" | "industry";
 
+/**
+ * Header style for every hub tab:
+ * - "card": centred hub title, then a compact info card with the tab's stats (current).
+ * - "hero": full-width hero with a big headline and 2x2 stat cards (tried 2026-12-10, kept for later).
+ */
+export const HUB_HEADER: "card" | "hero" = "card";
+
 export interface HubTab {
   label: string;
   href: string;

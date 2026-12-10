@@ -1,9 +1,13 @@
 import { Suspense } from "react";
+import { Library } from "lucide-react";
+import { User } from "@/src/components/Icons/User";
+import { Document } from "@/src/components/Icons/Document";
+import { Browser } from "@/src/components/Icons/Browser";
 import {
   getHubStats,
   heroStats,
   HubPage,
-  type HubHero,
+  type HubInfo,
   type HubStats,
 } from "@/src/components/hub";
 import ResearchListSkeleton from "./ResearchListSkeleton";
@@ -13,9 +17,11 @@ import { ResearchersPanel } from "./researchers";
 import { ProjectsPanel } from "./projects";
 import { TabType } from "./Research.type";
 
-const HEROES: Record<TabType, Omit<HubHero, "stats">> = {
+const INFO: Record<TabType, Omit<HubInfo, "stats">> = {
   researchers: {
-    title: (
+    title: "Explore Researchers",
+    icon: <User />,
+    headline: (
       <>
         Find the people
         <br />
@@ -25,7 +31,9 @@ const HEROES: Record<TabType, Omit<HubHero, "stats">> = {
     body: "Browse academic profiles, research areas, and publications to find experts in your field.",
   },
   papers: {
-    title: (
+    title: "Discover Academic Papers",
+    icon: <Document />,
+    headline: (
       <>
         Read what
         <br />
@@ -35,7 +43,9 @@ const HEROES: Record<TabType, Omit<HubHero, "stats">> = {
     body: "Explore academic papers and citation networks across top journals and research platforms.",
   },
   publications: {
-    title: (
+    title: "Compare Publications",
+    icon: <Library className="size-8" />,
+    headline: (
       <>
         Choose where
         <br />
@@ -45,7 +55,9 @@ const HEROES: Record<TabType, Omit<HubHero, "stats">> = {
     body: "Search journals and transactions by title, acronym or ISSN to compare publication metrics and fees.",
   },
   projects: {
-    title: (
+    title: "Explore Graduation Projects",
+    icon: <Browser />,
+    headline: (
       <>
         Get inspired by
         <br />
@@ -56,7 +68,7 @@ const HEROES: Record<TabType, Omit<HubHero, "stats">> = {
   },
 };
 
-// Counts come from the database (GET /api/stats); without them the hero shows no stat cards.
+// Counts come from the database (GET /api/stats); without them the header shows no stats.
 const statsFor = (tab: TabType, { research: r }: HubStats) =>
   heroStats(
     {
@@ -94,8 +106,8 @@ const ResearchContainer = async ({ activeTab }: { activeTab: TabType }) => {
   return (
     <HubPage
       hub="research"
-      hero={{
-        ...HEROES[activeTab],
+      info={{
+        ...INFO[activeTab],
         stats: stats ? statsFor(activeTab, stats) : undefined,
       }}
     >
