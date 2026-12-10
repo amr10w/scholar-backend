@@ -186,6 +186,30 @@ describe("fetchPublications & fetchPublicationFacets", () => {
     get.mockRejectedValue(cancel);
     await expect(fetchPublications({ page: 1 })).rejects.toBe(cancel);
   });
+
+  it("includes only defined dot-decimal metric bounds in query params and counts active metric filter groups", () => {
+    expect(countPublicationFilters(EMPTY_FILTERS)).toBe(0);
+    expect(
+      countPublicationFilters({ ...EMPTY_FILTERS, impactFactorMin: "2.5" }),
+    ).toBe(1);
+    expect(
+      countPublicationFilters({
+        ...EMPTY_FILTERS,
+        impactFactorMin: "2.5",
+        impactFactorMax: "10.0",
+        citescoreMin: "5.0",
+      }),
+    ).toBe(2);
+
+    const params = buildPublicationParams({
+      impactFactorMin: "2.5",
+      citescoreMax: "24.7",
+    });
+    expect(params.impactFactorMin).toBe("2.5");
+    expect(params.impactFactorMax).toBeUndefined();
+    expect(params.citescoreMin).toBeUndefined();
+    expect(params.citescoreMax).toBe("24.7");
+  });
 });
 
 describe("fetchPublication", () => {
