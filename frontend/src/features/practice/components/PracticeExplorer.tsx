@@ -67,7 +67,7 @@ const PracticeExplorer = ({ questions, facets, bank, basePath }: PracticeExplore
     questions.filter((q) => q.sectionSlug === slug && solved.has(q.id)).length;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[17rem_1fr] lg:gap-10">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
       {/* Sections + overall progress */}
       <aside className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
         <div className={`${PANEL} p-5`}>
