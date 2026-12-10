@@ -5,9 +5,12 @@ import { User } from "@/src/components/Icons/User";
 import { Document } from "@/src/components/Icons/Document";
 import { Browser } from "@/src/components/Icons/Browser";
 import {
+  getHubStats,
   HubInfoCard,
   HubTabs,
+  statItems,
   type HubInfoCardProps,
+  type HubStats,
 } from "@/src/components/hub";
 import PapersExplorer from "./papers/PapersExplorer";
 import { PublicationsPanel } from "./publications";
@@ -15,17 +18,12 @@ import { ResearchersPanel } from "./researchers";
 import { ProjectsPanel } from "./projects";
 import { TabType } from "./Research.type";
 
-const RESEARCH_DATA: Record<TabType, HubInfoCardProps> = {
+const RESEARCH_DATA: Record<TabType, Omit<HubInfoCardProps, "stats">> = {
   researchers: {
     title: "Explore Researchers",
     icon: <User />,
     description:
       "Browse academic profiles, research areas, and publications to find experts in your field",
-    stats: [
-      { label: "Researchers", value: 879 },
-      { label: "Universities", value: 481 },
-      { label: "Topics", value: 17 },
-    ],
   },
   papers: {
     title: "Discover Academic Papers",
@@ -47,8 +45,28 @@ const RESEARCH_DATA: Record<TabType, HubInfoCardProps> = {
   },
 };
 
-const ResearchContainer = ({ activeTab }: { activeTab: TabType }) => {
-  const currentInfo = RESEARCH_DATA[activeTab];
+// Counts come from the database (GET /api/stats); without them the card shows no stats row.
+const statsFor = (tab: TabType, { research: r }: HubStats) =>
+  ({
+    researchers: statItems([
+      ["Researchers", r.researchers, true],
+      ["Universities", r.universities],
+      ["Faculties", r.faculties],
+    ]),
+    papers: statItems([["Papers", r.papers, true]]),
+    publications: statItems([
+      ["Publications", r.publications, true],
+      ["Publishers", r.publishers],
+    ]),
+    projects: statItems([["Projects", r.projects, true]]),
+  })[tab];
+
+const ResearchContainer = async ({ activeTab }: { activeTab: TabType }) => {
+  const stats = await getHubStats();
+  const currentInfo: HubInfoCardProps = {
+    ...RESEARCH_DATA[activeTab],
+    stats: stats ? statsFor(activeTab, stats) : undefined,
+  };
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">

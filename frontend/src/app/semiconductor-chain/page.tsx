@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
+import { Factory } from "lucide-react";
+import { HubPage } from "@/src/components/hub";
 import SemiconductorChainContainer from "@/src/features/semiconductorChain/SemiconductorChainContainer";
-import { DEFAULT_LAYER, isLayerId } from "@/src/features/semiconductorChain/semiconductorChain.data";
+import {
+  DEFAULT_LAYER,
+  SEMICONDUCTOR_LAYERS,
+  countCompanies,
+  isLayerId,
+} from "@/src/features/semiconductorChain/semiconductorChain.data";
 
 export const metadata: Metadata = {
   title: "The Semiconductor Supply Chain | NEXUS",
@@ -17,22 +24,26 @@ export default async function SemiconductorChainPage(
   const layer = searchParams?.layer;
   const activeLayer = isLayerId(layer) ? layer : DEFAULT_LAYER;
 
-  return (
-    <main className="flex-1 w-full flex flex-col items-end relative overflow-hidden pt-10 font-main">
-      {/* Hero Section */}
-      <section className="w-full pt-26 px-4 flex flex-col items-center text-center gap-2">
-        <h1 className="text-4xl md:text-h1-sm font-bold text-neutral-50 tracking-eyebrow">
-          The Semiconductor Supply Chain
-        </h1>
-        <p className="text-neutral-50 text-lg max-w-3xl">
-          Every chip travels the same path: an idea at the top, a finished device at the bottom.
-          Select a layer of the pyramid to see who works there, who they sell to, and how they
-          depend on the layer above.
-        </p>
-      </section>
+  const companies = SEMICONDUCTOR_LAYERS.reduce(
+    (n, l) => n + countCompanies(l),
+    0,
+  );
 
-      {/* Main Interactive Section */}
+  return (
+    <HubPage
+      hub="industry"
+      info={{
+        title: "The Semiconductor Supply Chain",
+        icon: <Factory className="size-8" />,
+        description:
+          "Every chip travels the same path: an idea at the top, a finished device at the bottom. Select a layer of the pyramid to see who works there, who they sell to, and how they depend on the layer above.",
+        stats: [
+          { label: "Layers", value: SEMICONDUCTOR_LAYERS.length },
+          { label: "Companies", value: companies },
+        ],
+      }}
+    >
       <SemiconductorChainContainer activeLayer={activeLayer} />
-    </main>
+    </HubPage>
   );
 }

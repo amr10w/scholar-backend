@@ -43,7 +43,7 @@ export const HUBS: Record<HubId, Hub> = {
   industry: {
     title: "Industry & Careers Hub",
     description:
-      "Find your next step in engineering and industry: roles and companies, interview practice, and the open-source tools of the trade.",
+      "Find your next step in engineering and industry: roles and companies, how the semiconductor chain fits together, interview practice, and the open-source tools of the trade.",
     tabs: [
       {
         label: "Career Map",
@@ -52,6 +52,7 @@ export const HUBS: Record<HubId, Hub> = {
         defaultTab: true,
       },
       { label: "Companies", href: "/jobs?tab=companies", tab: "companies" },
+      { label: "Semiconductor Chain", href: "/semiconductor-chain" },
       { label: "Practice", href: "/practice" },
       { label: "Tools", href: "/tools" },
     ],

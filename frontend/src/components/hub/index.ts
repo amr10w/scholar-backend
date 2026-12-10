@@ -14,3 +14,4 @@ export {
   type HubId,
   type HubTab,
 } from "./hubs";
+export { getHubStats, statItems, type HubStats } from "./hubStats";
