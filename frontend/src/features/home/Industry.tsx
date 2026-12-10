@@ -16,16 +16,6 @@ const cards = [
     cardAction: "Explore jobs",
     href: "/jobs",
   },
-  {
-    badgeString: "Industry landscape",
-    title: "Understand the semiconductor chain",
-    description:
-      "Meet the companies and technologies that connect chip architecture to finished products.",
-    icon: <CompanyIcon />,
-    intent: "accent" as const,
-    cardAction: "Explore the industry",
-    href: "/semiconductor-chain",
-  },
 ];
 
 const Industry = () => {
@@ -41,7 +31,7 @@ const Industry = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-8 w-full">
+      <div className="grid grid-cols-1 gap-4 lg:gap-8 w-full">
         {cards.map((card) => (
           <Card
             key={card.href}
