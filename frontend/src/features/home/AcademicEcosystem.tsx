@@ -107,7 +107,8 @@ const AcademicEcosystem = () => {
             place.
           </p>
         </div>
-        <div className="ml-auto flex shrink-0 gap-2">
+        {/* Hidden once the viewport is wide enough for all four cards to fit. */}
+        <div className="ml-auto flex shrink-0 gap-2 xl:hidden">
           <button
             type="button"
             aria-label="Previous cards"
@@ -135,7 +136,7 @@ const AcademicEcosystem = () => {
         id="academic-ecosystem-cards"
         role="list"
         ref={sliderRef}
-        className="grid snap-x snap-mandatory auto-cols-[min(87%,25rem)] grid-flow-col gap-4 overflow-x-auto pb-3 [scrollbar-color:var(--color-neutral-500)_transparent] [scrollbar-width:thin] motion-safe:scroll-smooth sm:auto-cols-[calc((100%-3.5rem)/2)] sm:gap-5 lg:auto-cols-[calc((100%-5.5rem)/3)]"
+        className="grid snap-x snap-mandatory auto-cols-[min(87%,25rem)] grid-flow-col gap-4 overflow-x-auto pb-3 [scrollbar-color:var(--color-neutral-500)_transparent] [scrollbar-width:thin] motion-safe:scroll-smooth sm:auto-cols-[calc((100%-3.5rem)/2)] sm:gap-5 lg:auto-cols-[calc((100%-5.5rem)/3)] xl:auto-cols-[calc((100%-3.75rem)/4)]"
       >
         {cards.map((card) => (
           <li key={card.href} className="grid min-w-0 snap-start">
