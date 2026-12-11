@@ -142,16 +142,48 @@ export interface Publication {
   editorialStats?: PublicationEditorialStat[];
 }
 
+export interface MetricFacetBin {
+  from: number;
+  to: number | null;
+  count: number;
+}
+
+export interface MetricFacetSummary {
+  count: number;
+  missingCount: number;
+  min: number | null;
+  max: number | null;
+  p98: number | null;
+  step: number;
+  cap: number | null;
+  bins: MetricFacetBin[];
+}
+
+export interface MetricRange {
+  min?: string;
+  max?: string;
+}
+
 export interface PublicationFilters {
   categoryIds: number[];
   publicationTypes: PublicationType[];
   accessModels: PublicationAccessType[];
   publishers: Publisher[];
   quartiles: Quartile[];
+  impactFactorMin?: string;
+  impactFactorMax?: string;
+  citescoreMin?: string;
+  citescoreMax?: string;
 }
 
-export interface PublicationFacets extends Omit<PublicationFilters, "categoryIds"> {
+export interface PublicationFacets {
   subjects: PublicationSubCategory[];
+  publicationTypes: PublicationType[];
+  accessModels: PublicationAccessType[];
+  publishers: Publisher[];
+  quartiles: Quartile[];
+  impactFactor?: MetricFacetSummary;
+  citescore?: MetricFacetSummary;
 }
 
 /** Query params supported by GET /api/publications */

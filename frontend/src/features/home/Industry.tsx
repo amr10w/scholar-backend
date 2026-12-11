@@ -2,7 +2,11 @@
 
 import Badge from "@/src/components/ui/Badge/Badge";
 import Card from "@/src/components/ui/Card/Card";
-import CompanyIcon from "@iconify-react/mdi/company";
+import BriefcaseIcon from "@iconify-react/mdi/briefcase-outline";
+import ChipIcon from "@iconify-react/mdi/chip";
+import OfficeBuildingIcon from "@iconify-react/mdi/office-building-outline";
+import TargetIcon from "@iconify-react/mdi/target";
+import ToolsIcon from "@iconify-react/mdi/tools";
 import FireIcon from "@iconify-react/mdi/fire";
 
 const cards = [
@@ -11,10 +15,50 @@ const cards = [
     title: "Your next role in engineering",
     description:
       "Explore jobs and internships across chip design, verification, embedded systems, and research.",
-    icon: <CompanyIcon />,
+    icon: <BriefcaseIcon />,
     intent: "primary" as const,
     cardAction: "Explore jobs",
     href: "/jobs",
+  },
+  {
+    badgeString: "Top employers",
+    title: "Meet the companies behind the chips",
+    description:
+      "Browse employers across the semiconductor ecosystem, from regional teams to global leaders.",
+    icon: <OfficeBuildingIcon />,
+    intent: "accent" as const,
+    cardAction: "Explore companies",
+    href: "/jobs?tab=companies",
+  },
+  {
+    badgeString: "Industry landscape",
+    title: "Understand the semiconductor chain",
+    description:
+      "Meet the companies and technologies that connect chip architecture to finished products.",
+    icon: <ChipIcon />,
+    intent: "primary" as const,
+    cardAction: "Explore the industry",
+    href: "/semiconductor-chain",
+  },
+  {
+    badgeString: "Interview practice",
+    title: "Sharpen your engineering skills",
+    description:
+      "Work through real interview-style questions for digital verification and analog design.",
+    icon: <TargetIcon />,
+    intent: "accent" as const,
+    cardAction: "Start practising",
+    href: "/practice",
+  },
+  {
+    badgeString: "Engineering tools",
+    title: "Master the design toolchain",
+    description:
+      "Explore the open-source and industry EDA tools used at every stage of chip design.",
+    icon: <ToolsIcon />,
+    intent: "primary" as const,
+    cardAction: "Explore tools",
+    href: "/tools",
   },
 ];
 
@@ -31,7 +75,7 @@ const Industry = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:gap-8 w-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-8 w-full">
         {cards.map((card) => (
           <Card
             key={card.href}
@@ -44,7 +88,7 @@ const Industry = () => {
                 {card.badgeString}
               </Badge>
             }
-            icon={<CompanyIcon />}
+            icon={card.icon}
             align="start"
             intent={card.intent}
             variant="outlined"
