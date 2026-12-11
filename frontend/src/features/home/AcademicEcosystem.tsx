@@ -89,18 +89,19 @@ const AcademicEcosystem = () => {
   return (
     <section
       aria-labelledby="academic-ecosystem-heading"
-      className="mx-auto w-full max-w-7xl px-4 pt-10 pb-14 font-main sm:px-6 lg:px-8 lg:pt-14 lg:pb-20"
+      className="mx-auto flex flex-col w-full max-w-7xl px-5 py-10 sm:px-8 lg:py-16 gap-6"
     >
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mb-6">
-        <div>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="flex flex-col gap-2 max-w-2xl">
           <h2
             id="academic-ecosystem-heading"
-            className="text-h2-sm font-bold tracking-tight text-neutral-50 sm:text-h1-sm"
+            className="font-main font-normal text-primary-200 text-h2-sm capitalize lg:text-h2"
           >
-            Explore the Academic Ecosystem
+            Explore the academic ecosystem
           </h2>
-          <p className="mt-2 max-w-xl text-base leading-snug text-neutral-100 sm:text-lg">
-            access researchers, papers, and graduation projects — all in one place
+          <p className="font-main font-normal text-neutral-100 text-base sm:text-lg lg:text-xl">
+            Access researchers, papers, and graduation projects — all in one
+            place.
           </p>
         </div>
         <div className="ml-auto flex shrink-0 gap-2">
