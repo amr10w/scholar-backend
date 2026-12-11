@@ -1,6 +1,5 @@
 import ResearchContainer from "@/src/features/research/ResearchContainer";
 import { TabType } from "@/src/features/research/Research.type";
-import CatalogPage from "@/src/components/catalog/CatalogPage";
 
 export default async function ResearchPage(
   props: Readonly<{
@@ -22,12 +21,5 @@ export default async function ResearchPage(
               ? "projects"
               : "researchers";
 
-  return (
-    <CatalogPage
-      title="Research & Discovery Hub"
-      description="Explore researchers, academic papers, and real-world projects from institutions worldwide."
-    >
-      <ResearchContainer activeTab={activeTab} />
-    </CatalogPage>
-  );
+  return <ResearchContainer activeTab={activeTab} />;
 }

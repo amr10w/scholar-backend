@@ -42,6 +42,20 @@ const ToolCard = ({ tool, label, intent = "primary" }: ToolCardProps) => {
         {tool.desc}
       </p>
 
+      {tool.community && (
+        <p className="font-secondary text-sm text-neutral-200">
+          By {tool.community.author} ·{" "}
+          <a
+            href={tool.community.post}
+            target="_blank"
+            rel="noreferrer"
+            className={`underline-offset-2 hover:underline ${theme.text}`}
+          >
+            LinkedIn post
+          </a>
+        </p>
+      )}
+
       <ToolLinks
         intent={intent}
         gh={tool.gh}

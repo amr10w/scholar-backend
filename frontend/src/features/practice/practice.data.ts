@@ -2,6 +2,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import analogRaw from "./data/analog.json";
+import qaRaw from "./data/qa.json";
+import digitalIcRaw from "./data/digital-ic.json";
 import systemverilogRaw from "./data/systemverilog.json";
 import siliconDVRaw from "../../../vendor/silicondv/practice/data/problems.json";
 import { SILICONDV_AUTHOR, fromSiliconDV, interviewFromSiliconDV, type SdvData } from "./silicondv.adapter";
@@ -65,6 +67,23 @@ const DEFS: BankDef[] = [
     source: `Written by ${SILICONDV_AUTHOR} for SiliconDV (silicondv.com) and shared here with her permission. Every question and answer is hers.`,
     raw: interviewFromSiliconDV(siliconDVSite),
   },
+  {
+    slug: "qa",
+    name: "Software Testing (QA) · Arabic",
+    description:
+      "196 Arabic interview questions with model answers for QA roles: manual testing, API testing, Playwright, Cypress, Selenium, JMeter, SQL, AI in testing, and scenario and HR questions.",
+    source: "An Arabic QA interview guide shared with the Nexus team. Answers are in Arabic, with the technical terms in English.",
+    raw: qaRaw,
+  },
+  {
+    slug: "digital-ic",
+    name: "Digital IC",
+    description:
+      "1,345 questions across digital design and verification, from logic and CMOS to STA, CDC, SystemVerilog and UVM. Each links to the PDFs, pages and posts that ask it, with the companies it was reported at.",
+    source:
+      "Collected for the Nexus team from public interview-question PDFs, web pages and LinkedIn posts. There are no model answers yet: each question links to the sources that discuss it.",
+    raw: digitalIcRaw,
+  },
 ];
 
 interface Bank extends Omit<BankDef, "raw"> {
@@ -103,7 +122,7 @@ export const getQuestions = (slug: string): Question[] => bank(slug)?.questions 
 export const getQuestion = (slug: string, id: number): Question | undefined => bank(slug)?.byId.get(id);
 
 export const getSummaries = (slug: string): QuestionSummary[] =>
-  getQuestions(slug).map(({ id, section, sectionSlug, topic, type, difficulty, title, code, skills, figures, solution, solutionCode }) => ({
+  getQuestions(slug).map(({ id, section, sectionSlug, topic, type, difficulty, title, code, skills, figures, solution, solutionCode, solutionHtml, lang }) => ({
     id,
     section,
     sectionSlug,
@@ -111,10 +130,11 @@ export const getSummaries = (slug: string): QuestionSummary[] =>
     type,
     difficulty,
     title,
+    lang,
     skills,
     hasCode: Boolean(code?.trim()),
     hasFigure: Boolean(figures?.length),
-    hasSolution: Boolean(solution?.trim() || solutionCode?.trim()),
+    hasSolution: Boolean(solution?.trim() || solutionCode?.trim() || solutionHtml?.trim()),
   }));
 
 export const getFacets = (slug: string): PracticeFacets => {
@@ -149,10 +169,15 @@ export const getBankStats = (slug: string): BankStat[] => {
   return [
     { value: String(questions.length), label: "Questions" },
     { value: String(sections.length), label: "Sections" },
-    types.length > 1
+    types.includes("Often asked")
+      ? { value: count((q) => q.type === "Often asked"), label: "Often asked" }
+      : types.length > 1
       ? { value: count((q) => q.type === types[0]), label: types[0] }
       : { value: count((q) => Boolean(q.code?.trim())), label: "Code samples" },
-    { value: count((q) => Boolean(q.solution?.trim())), label: "Worked solutions" },
+    // Answer-less banks show what they offer instead: questions with a reported company.
+    questions.some((q) => q.solution?.trim() || q.solutionCode?.trim() || q.solutionHtml?.trim())
+      ? { value: count((q) => Boolean(q.solution?.trim() || q.solutionCode?.trim() || q.solutionHtml?.trim())), label: "Worked solutions" }
+      : { value: count((q) => Boolean(q.askedAt?.length)), label: "Company-reported" },
   ];
 };
 

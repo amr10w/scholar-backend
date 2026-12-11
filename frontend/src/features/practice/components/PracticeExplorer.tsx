@@ -18,6 +18,7 @@ import { DIFFICULTY_STYLE, PANEL } from "../practice.style";
 import type { PracticeFacets, QuestionSummary } from "../practice.type";
 import useSolved, { resetSolved, toggleSolved } from "../useProgress";
 import DifficultyChip from "./DifficultyChip";
+import { textDir } from "../practice.type";
 
 const PAGE = 40;
 
@@ -66,7 +67,7 @@ const PracticeExplorer = ({ questions, facets, bank, basePath }: PracticeExplore
     questions.filter((q) => q.sectionSlug === slug && solved.has(q.id)).length;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[17rem_1fr] lg:gap-10">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
       {/* Sections + overall progress */}
       <aside className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
         <div className={`${PANEL} p-5`}>
@@ -234,6 +235,8 @@ const PracticeExplorer = ({ questions, facets, bank, basePath }: PracticeExplore
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`${basePath}/${q.id}`}
+                      lang={q.lang}
+                      dir={textDir(q.lang)}
                       className="font-main text-base tracking-normal text-neutral-50 after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none group-focus-within:text-accent-200"
                     >
                       {q.title}

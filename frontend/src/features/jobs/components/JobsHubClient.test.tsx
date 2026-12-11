@@ -263,7 +263,11 @@ describe("JobsHubClient (Career Map + Companies + Map + Modals)", () => {
     render(<JobsHubClient />);
     await flushAsync();
 
-    fireEvent.click(screen.getByRole("button", { name: "Companies" }));
+    // The hub tab bar (outside this component) links to ?tab=companies.
+    act(() => {
+      window.history.pushState(null, "", "/jobs?tab=companies");
+      urlStore.emit();
+    });
     await flushAsync();
 
     expect(window.location.search).toContain("tab=companies");

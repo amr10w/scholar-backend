@@ -14,6 +14,8 @@ interface ToolCatalogProps {
 }
 
 const ALL = "all";
+/** Not a category: shows every tool with a community credit. */
+export const COMMUNITY = "community";
 
 const ToolCatalog = ({
   filters,
@@ -24,15 +26,22 @@ const ToolCatalog = ({
   const [activeFilter, setActiveFilter] = useState(ALL);
   const theme = getToolsTheme(intent);
 
+  const hasCommunity = tools.some((tool) => tool.community);
+  const shownFilters = hasCommunity
+    ? [...filters, { id: COMMUNITY, label: "From the community" }]
+    : filters;
+
   const visibleTools =
     activeFilter === ALL
       ? tools
-      : tools.filter((tool) => tool.cat === activeFilter);
+      : activeFilter === COMMUNITY
+        ? tools.filter((tool) => tool.community)
+        : tools.filter((tool) => tool.cat === activeFilter);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap gap-2.5">
-        {filters.map((filter) => {
+        {shownFilters.map((filter) => {
           const isActive = filter.id === activeFilter;
           return (
             <Button

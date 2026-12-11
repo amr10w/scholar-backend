@@ -37,12 +37,19 @@ export interface ReferenceLink {
   href: string;
 }
 
+/** A tool someone in the field built and shared on LinkedIn; shown with credit to them. */
+export interface CommunityCredit {
+  author: string;
+  post: string;
+}
+
 export interface CatalogTool extends ToolLinksData {
   cat: string;
   name: string;
   desc: string;
   core?: boolean;
   use?: string;
+  community?: CommunityCredit;
 }
 
 export interface CatalogFilter {

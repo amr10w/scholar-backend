@@ -40,7 +40,9 @@ const ToolLinks = ({ intent = "primary", ...links }: ToolLinksProps) => {
           className={className}
         >
           {link.icon}
-          {link.label}
+          {link.key === "gh" && !links.gh?.includes("github.com")
+            ? "Source"
+            : link.label}
         </a>
       ))}
     </div>

@@ -17,7 +17,7 @@ const PUBLIC = resolve(__dirname, "../../../public");
 
 describe("banks", () => {
   it("lists every bank in hub order with their routes", () => {
-    expect(getBankSlugs()).toEqual(["systemverilog", "analog", "silicondv", "silicondv-interview"]);
+    expect(getBankSlugs()).toEqual(["systemverilog", "analog", "silicondv", "silicondv-interview", "qa", "digital-ic"]);
     expect(bankPath("analog")).toBe("/practice/analog");
     expect(getBankInfo("nope")).toBeUndefined();
     expect(getQuestions("nope")).toEqual([]);
@@ -67,5 +67,41 @@ describe("analog bank", () => {
     const s = getSummaries("analog");
     expect(s.every((q) => q.hasFigure && !q.hasCode)).toBe(true);
     expect(s.filter((q) => q.hasSolution)).toHaveLength(6);
+  });
+});
+
+describe("qa bank", () => {
+  const qs = getQuestions("qa");
+
+  it("has every question of the guide, in Arabic, with an answer", () => {
+    expect(qs).toHaveLength(196);
+    expect(qs.every((q) => q.lang === "ar" && q.title && q.solutionHtml?.trim())).toBe(true);
+    expect(getSummaries("qa").every((s) => s.hasSolution)).toBe(true);
+  });
+
+  it("keeps only attribute-free allowlisted tags in answers, since they render as HTML", () => {
+    const allowed = /^(p|b|strong|i|em|ul|ol|li|table|thead|tbody|tr|th|td|pre|code|br|blockquote)$/;
+    for (const q of qs) {
+      for (const [, tag, rest] of q.solutionHtml!.matchAll(/<\/?([a-z0-9]+)([^>]*)>/gi)) {
+        expect(tag).toMatch(allowed);
+        expect(rest).toBe("");
+      }
+    }
+  });
+});
+
+describe("digital-ic bank", () => {
+  const qs = getQuestions("digital-ic");
+
+  it("imports every topic question once, each with at least one source", () => {
+    expect(qs).toHaveLength(1345);
+    expect(getFacets("digital-ic").sections).toHaveLength(18);
+    expect(new Set(qs.map((q) => q.title)).size).toBe(qs.length);
+    expect(qs.every((q) => q.sources?.length && q.sources.every((s) => s.url.startsWith("https://") && s.title))).toBe(true);
+  });
+
+  it("keeps the company and often-asked tags", () => {
+    expect(qs.filter((q) => q.type === "Often asked")).toHaveLength(57);
+    expect(new Set(qs.flatMap((q) => q.askedAt ?? []))).toEqual(new Set(["AMD", "Intel", "NVIDIA", "Qualcomm"]));
   });
 });

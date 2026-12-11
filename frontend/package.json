@@ -12,7 +12,9 @@
     "test:watch": "vitest",
     "feed:sync": "node scripts/sync-feed.mjs",
     "roadmaps:import": "node scripts/import-roadmaps.mjs",
-    "practice:import-analog": "node scripts/import-analog.mjs"
+    "practice:import-analog": "node scripts/import-analog.mjs",
+    "practice:import-qa": "node scripts/import-qa-guide.mjs",
+    "practice:import-digital-ic": "node scripts/import-digital-ic.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

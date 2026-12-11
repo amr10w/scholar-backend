@@ -6,39 +6,21 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, LogIn, LogOut, Menu, User, X } from "lucide-react";
 import { useAuth } from "@/src/features/auth/AuthContext";
 import { userAvatarTone, userInitials } from "@/src/features/auth/auth.utils";
+import { hubOf, isUnder, type HubId } from "./hub";
 import LogoIcon from "./Icons/Logo";
 import ThemeToggle from "./ui/ThemeToggle/ThemeToggle";
 import Button from "./ui/Button/Button";
 
-type NavLink = { label: string; href: string };
-type NavItem = NavLink & { children?: NavLink[] };
+type NavItem = { label: string; href: string; hub?: HubId };
 
-// Two umbrellas: Research and Industry. A group's own href is its first child's page.
+// Research and Industry open their hub; each hub's pages are reached from its tab bar.
 const navItems: NavItem[] = [
   { label: "Home", href: "/" },
-  {
-    label: "Research",
-    href: "/research",
-    children: [
-      { label: "Research hub", href: "/research" },
-      { label: "Roadmaps", href: "/roadmaps" },
-    ],
-  },
-  {
-    label: "Industry",
-    href: "/jobs",
-    children: [
-      { label: "Jobs & companies", href: "/jobs" },
-      { label: "Practice", href: "/practice" },
-      { label: "Tools", href: "/tools" },
-    ],
-  },
+  { label: "Research", href: "/research", hub: "research" },
+  { label: "Industry", href: "/jobs", hub: "industry" },
   { label: "Feed", href: "/feed" },
   { label: "About", href: "/about" },
 ];
-
-const isOnPath = (pathname: string, href: string) =>
-  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
 export default function Header() {
   const pathname = usePathname();
@@ -309,9 +291,7 @@ export default function Header() {
         >
           <ul className="flex flex-col gap-2 lg:flex-row lg:gap-6.5">
             {navItems.map((item) => {
-              const isActive = item.children
-                ? item.children.some((child) => isOnPath(pathname, child.href))
-                : isOnPath(pathname, item.href);
+              const isActive = item.hub ? hubOf(pathname) === item.hub : isUnder(pathname, item.href);
 
               const navLinkClassName =
                 `relative isolate flex h-12.5 items-center justify-start lg:justify-center overflow-visible rounded-xl px-4 lg:px-2.5 font-main tracking-display capitalize transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300 ${
@@ -321,9 +301,9 @@ export default function Header() {
                 }`.trim();
 
               return (
-                <li key={item.label} className="group relative shrink-0">
+                <li key={item.label} className="shrink-0">
                   <Link
-                    aria-current={isActive && !item.children ? "page" : undefined}
+                    aria-current={isActive ? "page" : undefined}
                     className={navLinkClassName}
                     href={item.href}
                     onClick={() => setIsMenuOpen(false)}
@@ -335,41 +315,7 @@ export default function Header() {
                       />
                     ) : null}
                     <span className="relative z-10">{item.label}</span>
-                    {item.children ? (
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="relative z-10 ml-1 hidden size-4 text-neutral-300 transition-transform group-hover:rotate-180 group-focus-within:rotate-180 lg:block"
-                      />
-                    ) : null}
                   </Link>
-
-                  {item.children ? (
-                    // Mobile: always-visible indented list. Desktop: dropdown on hover / keyboard focus.
-                    <ul
-                      aria-label={`${item.label} pages`}
-                      className="ml-4 mt-1 flex flex-col gap-1 border-l border-neutral-700 pl-3 lg:invisible lg:absolute lg:left-1/2 lg:top-full lg:z-50 lg:ml-0 lg:mt-0 lg:min-w-52 lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:border-neutral-500/80 lg:bg-surface lg:p-2 lg:pl-2 lg:opacity-0 lg:shadow-2xl lg:transition-opacity lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100"
-                    >
-                      {item.children.map((child) => {
-                        const isChildActive = isOnPath(pathname, child.href);
-                        return (
-                          <li key={child.href}>
-                            <Link
-                              aria-current={isChildActive ? "page" : undefined}
-                              href={child.href}
-                              onClick={() => setIsMenuOpen(false)}
-                              className={`flex min-h-11 items-center rounded-xl px-3 py-2 font-main text-sm tracking-normal transition-colors focus-visible:outline-2 focus-visible:outline-accent-200 ${
-                                isChildActive
-                                  ? "bg-accent-400/15 text-neutral-50"
-                                  : "text-neutral-100 hover:bg-overlay/10 hover:text-neutral-50"
-                              }`}
-                            >
-                              {child.label}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : null}
                 </li>
               );
             })}
