@@ -1,46 +1,49 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import Card from "@/src/components/ui/Card/Card";
+import AccountGroupIcon from "@iconify-react/mdi/account-group";
+import BookOpenOutlineIcon from "@iconify-react/mdi/book-open-outline";
+import FileDocumentOutlineIcon from "@iconify-react/mdi/file-document-outline";
+import GraduationCapIcon from "@iconify-react/mdi/graduation-cap";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import papersImage from "@/public/images/academic-ecosystem/papers.webp";
-import projectsImage from "@/public/images/academic-ecosystem/projects.webp";
-import publicationsImage from "@/public/images/academic-ecosystem/publications.webp";
-import researchersImage from "@/public/images/academic-ecosystem/researchers.webp";
 
 const cards = [
   {
     title: "Meet the researchers",
     description:
       "Discover academic experts, research interests, and university connections.",
+    icon: <AccountGroupIcon />,
+    intent: "primary" as const,
     cardAction: "View researchers",
     href: "/research?tab=researchers",
-    image: researchersImage,
   },
   {
     title: "Find where to publish",
     description:
       "Compare journals by research area, access model, metrics, and publication fees.",
+    icon: <BookOpenOutlineIcon />,
+    intent: "accent" as const,
     cardAction: "Compare publications",
     href: "/research?tab=publications",
-    image: publicationsImage,
   },
   {
     title: "Explore academic papers",
     description:
       "Browse studies in semiconductor design, embedded systems, and applied research.",
+    icon: <FileDocumentOutlineIcon />,
+    intent: "primary" as const,
     cardAction: "Explore papers",
     href: "/research?tab=papers",
-    image: papersImage,
   },
   {
     title: "Discover graduation projects",
     description:
       "See student ideas, academic supervisors, and industry-supported projects.",
+    icon: <GraduationCapIcon />,
+    intent: "accent" as const,
     cardAction: "Browse projects",
     href: "/research?tab=projects",
-    image: projectsImage,
   },
 ];
 
@@ -136,38 +139,17 @@ const AcademicEcosystem = () => {
       >
         {cards.map((card) => (
           <li key={card.href} className="grid min-w-0 snap-start">
-            <Link
+            <Card
+              align="start"
+              intent={card.intent}
+              variant="outlined"
+              icon={card.icon}
+              title={card.title}
+              description={card.description}
+              callToAction={card.cardAction}
               href={card.href}
-              className="group grid min-h-[26rem] grid-rows-[1.6fr_1fr] overflow-hidden rounded-2xl border border-neutral-500 bg-surface transition-colors hover:border-primary-400 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-400 sm:min-h-[28rem]"
-            >
-              <div className="relative overflow-hidden bg-neutral-700">
-                <Image
-                  src={card.image}
-                  alt=""
-                  fill
-                  unoptimized
-                  loading="eager"
-                  fetchPriority="low"
-                  placeholder="blur"
-                  className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5 p-3.5 sm:p-4 xl:p-5">
-                <h3 className="text-lg leading-tight font-semibold text-neutral-50 sm:text-xl">
-                  {card.title}
-                </h3>
-                <p className="text-[0.9375rem] leading-snug text-neutral-100 sm:text-base">
-                  {card.description}
-                </p>
-                <span className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold text-accent-300">
-                  {card.cardAction}
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
-                  />
-                </span>
-              </div>
-            </Link>
+              className="w-full h-full items-start border!"
+            />
           </li>
         ))}
       </ul>
