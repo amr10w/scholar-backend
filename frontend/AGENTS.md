@@ -11,15 +11,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 # Scholar Frontend — Agent Guide
 
 ## Stack & toolchain (verify in `package.json`)
-- Next.js 16 (App Router), React 19, TypeScript (strict). Package manager: **npm**, Node 20+.
 - **Tailwind CSS 4, CSS-first config.** There is NO `tailwind.config.js`; theme tokens are defined in `src/app/globals.css` via `@theme`. Do not create a tailwind config file.
 - **React Compiler is enabled** (`reactCompiler: true` in `next.config.ts`) — components are auto-memoized; avoid manual `useMemo`/`React.memo` unless profiling demands it.
-
-## Commands
-- `npm run dev` — dev server at http://localhost:3000
-- `npm run build` — production build (also type-checks via Next)
-- `npm run lint` — ESLint (flat config in `eslint.config.mjs`)
-- **No test suite, no `typecheck` script, and no CI workflows exist.** For a standalone type check use `npx tsc --noEmit`.
 
 ## Backend dependency (corrects stale README)
 - This app lives in `frontend/` of the **scholar-backend** repo; the Express backend is the repo root (`npm run dev` there, port 5000).
@@ -44,4 +37,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Figma MCP is configured in `opencode.json` and reads a **gitignored** `figma-api-key` file — never commit it.
 - Better Auth MCP server (`https://mcp.better-auth.com/mcp`) is also configured; use it for auth-related lookups.
 - `app.architecture.md` describes the *intended* layout but is partly aspirational (Redux/Prisma). Trust `package.json` and `src/` over that doc.
-- `next.config.ts` sets `allowedDevOrigins: ['192.168.100.200']` — expected for the maintainer's LAN; do not remove or widen without asking.
+- `next.config.ts` sets `allowedDevOrigins: ['192.168.100.200', '*.trycloudflare.com']` — the maintainer's LAN and Cloudflare quick-tunnel previews; do not remove or widen without asking.
