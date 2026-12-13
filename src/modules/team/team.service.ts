@@ -1,26 +1,26 @@
-import { TeamCategory, type TeamMember } from "@prisma/client";
+import { SubTeam, type TeamMember } from "@prisma/client";
 import {db} from "../../db/db_config.js";
 import { NotFoundError } from "../../lib/error/index.js";
 import type { CreateTeamMember, UpdateTeamMember } from "./team.schema.js";
 
-type GroupedMembers = Record<TeamCategory, TeamMember[]>;
+type GroupedMembers = Record<SubTeam, TeamMember[]>;
 
 const teamService = {
-	// Returns one bucket per team category so the frontend can render each
-	// section directly. Categories with no members still come back as [].
+	// Returns one bucket per sub-team so the frontend can render each
+	// section directly. Sub-teams with no members still come back as [].
 	async getAll(): Promise<GroupedMembers> {
 		const members = await db.teamMember.findMany({
-			orderBy: { createdAt: "asc" },
+			orderBy: [{ subTeam: "asc" }, { fullName: "asc" }],
 		});
 
-		// Seed an empty bucket per category (the 3 enum values) to keep the shape
+		// Seed an empty bucket per sub-team (the 4 enum values) to keep the shape
 		// stable, then walk the members once, dropping each into its bucket.
 		const grouped = Object.fromEntries(
-			Object.values(TeamCategory).map((category) => [category, []]),
+			Object.values(SubTeam).map((subTeam) => [subTeam, []]),
 		) as GroupedMembers;
 
 		for (const member of members) {
-			grouped[member.team].push(member);
+			grouped[member.subTeam].push(member);
 		}
 
 		return grouped;

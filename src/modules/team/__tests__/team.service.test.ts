@@ -19,10 +19,16 @@ vi.mock("../../../db/db_config.js", () => {
 
 const member = (overrides: Partial<Record<string, unknown>> = {}) => ({
 	id: 1,
-	name: "Mohamed Gad",
+	fullName: "Mohamed Gad",
+	university: "Ain Shams University",
+	faculty: "Faculty of Engineering",
+	department: "Computer and Systems Engineering",
+	graduationYear: 2025,
+	subTeam: "SOFTWARE_ENGINEERING",
 	role: "VLSI Engineer & full stack",
 	linkedinUrl: "https://www.linkedin.com/in/mohamed-gad-075179253",
-	team: "web",
+	githubUrl: null,
+	scholarUrl: null,
 	createdAt: new Date(),
 	updatedAt: new Date(),
 	...overrides,
@@ -34,23 +40,25 @@ describe("teamService", () => {
 	});
 
 	describe("getAll", () => {
-		it("groups members by team and always returns every category", async () => {
+		it("groups members by subTeam and always returns every sub-team", async () => {
 			(db.teamMember.findMany as any).mockResolvedValue([
-				member({ id: 1, team: "web" }),
-				member({ id: 2, team: "web" }),
-				member({ id: 3, team: "industry" }),
+				member({ id: 1, subTeam: "SOFTWARE_ENGINEERING" }),
+				member({ id: 2, subTeam: "SOFTWARE_ENGINEERING" }),
+				member({ id: 3, subTeam: "DATA_ANALYTICS" }),
 			]);
 
 			const result = await teamService.getAll();
 
 			expect(Object.keys(result).sort()).toEqual([
-				"academia",
-				"industry",
-				"web",
+				"DATA_ANALYTICS",
+				"PRODUCT_OPERATIONS",
+				"QUALITY_ASSURANCE",
+				"SOFTWARE_ENGINEERING",
 			]);
-			expect(result.web).toHaveLength(2);
-			expect(result.industry).toHaveLength(1);
-			expect(result.academia).toEqual([]);
+			expect(result.SOFTWARE_ENGINEERING).toHaveLength(2);
+			expect(result.DATA_ANALYTICS).toHaveLength(1);
+			expect(result.PRODUCT_OPERATIONS).toEqual([]);
+			expect(result.QUALITY_ASSURANCE).toEqual([]);
 		});
 	});
 
@@ -77,9 +85,9 @@ describe("teamService", () => {
 	describe("create", () => {
 		it("delegates to db.create with the given data", async () => {
 			const input = {
-				name: "Amr Wahidi",
+				fullName: "Amr Wahidi",
 				role: "Software Developer",
-				team: "web" as const,
+				subTeam: "SOFTWARE_ENGINEERING" as const,
 			};
 			const created = member({ id: 2, ...input });
 			(db.teamMember.create as any).mockResolvedValue(created);

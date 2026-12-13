@@ -4,7 +4,7 @@ import { db } from "../../db/db_config.js";
 const formatTeamName = (value) => {
     const words = String(value)
         .toLowerCase()
-        .split("_")
+        .split(/[\s_]+/)
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join(" ");
     return words.endsWith("Team") ? words : `${words} Team`;
@@ -13,33 +13,45 @@ const formatTeamName = (value) => {
 export const getTeamsController = async (req, res) => {
     try {
         const members = await db.teamMember.findMany({
-            orderBy: { createdAt: "asc" },
+            orderBy: [{ subTeam: "asc" }, { fullName: "asc" }],
             select: {
                 id: true,
-                name: true,
+                fullName: true,
+                university: true,
+                faculty: true,
+                department: true,
+                graduationYear: true,
+                subTeam: true,
                 role: true,
                 linkedinUrl: true,
-                team: true,
+                githubUrl: true,
+                scholarUrl: true,
             },
         });
 
         const teamsMap = {};
         for (const member of members) {
-            if (!teamsMap[member.team]) {
-                teamsMap[member.team] = {
-                    key: member.team,
-                    name: formatTeamName(member.team),
+            if (!teamsMap[member.subTeam]) {
+                teamsMap[member.subTeam] = {
+                    key: member.subTeam,
+                    name: formatTeamName(member.subTeam),
                     membersCount: 0,
                     members: [],
                 };
             }
-            teamsMap[member.team].members.push({
+            teamsMap[member.subTeam].members.push({
                 id: member.id,
-                name: member.name,
+                name: member.fullName,
+                university: member.university,
+                faculty: member.faculty,
+                department: member.department,
+                graduationYear: member.graduationYear,
                 role: member.role,
                 linkedinUrl: member.linkedinUrl,
+                githubUrl: member.githubUrl,
+                scholarUrl: member.scholarUrl,
             });
-            teamsMap[member.team].membersCount++;
+            teamsMap[member.subTeam].membersCount++;
         }
 
         const teams = Object.values(teamsMap);
