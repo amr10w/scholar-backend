@@ -57,6 +57,7 @@ jobs:
           ALL_PROXY: socks5://127.0.0.1:40000
           HTTP_PROXY: socks5://127.0.0.1:40000
           HTTPS_PROXY: socks5://127.0.0.1:40000
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
           API_URL: ${{ secrets.API_URL }}
