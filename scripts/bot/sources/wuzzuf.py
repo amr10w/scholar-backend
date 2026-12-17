@@ -38,11 +38,22 @@ except ModuleNotFoundError:  # local flat-file test layout
 log = logging.getLogger(__name__)
 
 BASE_URL = "https://wuzzuf.net"
+TAVILY_SEARCH_URL = "https://api.tavily.com/search"
 WUZZUF_SITEMAP_URLS = (
     "https://wuzzuf.net/sitemap-job-1.xml",
     "https://wuzzuf.net/sitemap-saudi-job-1.xml",
 )
 
+# 4 basic queries/run * 4 runs/day = ~480 credits/month (< 1,000/month Tavily free tier).
+WUZZUF_TAVILY_QUERIES = (
+    'wuzzuf.net/jobs/p ("Software Engineer" OR "Software Developer" OR "Backend" OR "Frontend" OR "Full Stack") "job at" Egypt',
+    'wuzzuf.net/jobs/p ("Flutter" OR "Android" OR "iOS" OR "Mobile" OR "DevOps" OR "Cloud" OR "QA" OR "Tester") "job at" Egypt',
+    'wuzzuf.net/jobs/p ("Data Analyst" OR "Data Engineer" OR "Machine Learning" OR "AI" OR "Embedded" OR "Security") "job at" Egypt',
+    'wuzzuf.net ("Internship" OR "Intern" OR "Junior" OR "UI/UX" OR "Product Manager") ("Software" OR "Developer" OR "Engineer" OR "Data") Egypt',
+)
+
+DEFAULT_TAVILY_TIME_RANGE = os.getenv("WUZZUF_TAVILY_TIME_RANGE", "week")
+DEFAULT_TAVILY_MAX_RESULTS = int(os.getenv("WUZZUF_TAVILY_MAX_RESULTS", "20"))
 DEFAULT_REQUEST_DELAY_SECONDS = float(os.getenv("WUZZUF_REQUEST_DELAY", "2.2"))
 DEFAULT_MAX_CONSECUTIVE_FAILURES = int(os.getenv("WUZZUF_MAX_CONSECUTIVE_FAILURES", "3"))
 
@@ -71,10 +82,31 @@ CAREER_LINK_RE = re.compile(
 )
 SPAN_RE = re.compile(r"<span\b[^>]*>(.*?)</span>", re.IGNORECASE | re.DOTALL)
 TAG_RE = re.compile(r"<a\b[^>]*>(.*?)</a>|<span\b[^>]*>(.*?)</span>", re.IGNORECASE | re.DOTALL)
-JOB_ID_RE = re.compile(r"/jobs/p/([^/?#]+)")
+JOB_ID_RE = re.compile(r"/(?:(?:sa/)?jobs/p|internship)/([^/?#]+)", re.IGNORECASE)
+JOB_POSTING_URL_RE = re.compile(
+    r"^https?://(?:www\.)?wuzzuf\.net/(?:(?:sa/)?jobs/p|internship)/[^/?#]+",
+    re.IGNORECASE,
+)
 SITEMAP_URL_RE = re.compile(
-    r"<url>\s*<loc>(?P<loc>https?://wuzzuf\.net/jobs/p/[^<\s]+)</loc>"
+    r"<url>\s*<loc>(?P<loc>https?://wuzzuf\.net/(?:(?:sa/)?jobs/p|internship)/[^<\s]+)</loc>"
     r"(?:\s*<lastmod>(?P<lastmod>[^<]+)</lastmod>)?",
+    re.IGNORECASE,
+)
+SEARCH_TITLE_SUFFIX_RE = re.compile(
+    r"\s*(?:[–—\-|]\s*Apply on Wuzzuf\b.*|\bon Wuzzuf\b.*|\|\s*WUZZUF\b.*)$",
+    re.IGNORECASE,
+)
+SEARCH_TITLE_AT_RE = re.compile(
+    r"^(?P<title>.+?)\s+(?:(?:job|internship|position|vacancy)\s+)?at\s+"
+    r"(?P<company>[^|]+?)\s*(?:\|\s*|\s+in\s+)(?P<location>.+)$",
+    re.IGNORECASE,
+)
+SEARCH_SNIPPET_APPLY_RE = re.compile(
+    r"Apply for (?:a|an)\s+(?P<title>.+?)\s+at\s+(?P<company>.+?)\s+in\s+(?P<location>[^.]+?)(?:\s+today)?\.",
+    re.IGNORECASE,
+)
+SEARCH_SNIPPET_CATEGORY_RE = re.compile(
+    r"Explore job\s+(?P<category>[^.&]+?)\s+job opportunities",
     re.IGNORECASE,
 )
 
@@ -167,6 +199,224 @@ def _build_wuzzuf_transports() -> list[tuple[str, object]]:
     if has_configured_proxy():
         transports.append(("warp-proxy", create_browser_session(use_proxy=True)))
     return transports
+
+
+def _get_tavily_api_key() -> str:
+    """Read TAVILY_API_KEY from environment or root .env fallback."""
+    key = os.environ.get("TAVILY_API_KEY", "").strip()
+    if key:
+        return key
+
+    env_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".env"))
+    if not os.path.isfile(env_path):
+        return ""
+    try:
+        with open(env_path, encoding="utf-8") as fh:
+            for raw_line in fh:
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, _, v = line.partition("=")
+                if k.strip() == "TAVILY_API_KEY":
+                    val = v.strip().strip('"').strip("'")
+                    if val:
+                        os.environ["TAVILY_API_KEY"] = val
+                        return val
+    except OSError:
+        return ""
+    return ""
+
+
+def parse_wuzzuf_search_result(result: dict) -> Job | None:
+    """Convert a single Tavily search result dict for a WUZZUF job page into a Job."""
+    if not isinstance(result, dict):
+        return None
+
+    raw_url = str(result.get("url") or "").strip()
+    if not raw_url:
+        return None
+    clean_url = urljoin(BASE_URL, raw_url).split("?")[0].split("#")[0].rstrip("/")
+    if not JOB_POSTING_URL_RE.match(clean_url):
+        return None
+
+    raw_title = _clean_html(str(result.get("title") or ""))
+    snippet = _clean_html(str(result.get("content") or ""))
+
+    title = ""
+    company = ""
+    location = ""
+
+    cleaned_heading = SEARCH_TITLE_SUFFIX_RE.sub("", raw_title).strip(" -–—|")
+    at_match = SEARCH_TITLE_AT_RE.match(cleaned_heading)
+    if at_match:
+        title = at_match.group("title").strip(" -–—|")
+        company = at_match.group("company").strip(" -–—|")
+        location = at_match.group("location").strip(" -–—|")
+    elif " - " in cleaned_heading:
+        parts = [p.strip() for p in cleaned_heading.split(" - ") if p.strip()]
+        if len(parts) >= 3 and _looks_like_location(parts[-1]):
+            title = " - ".join(parts[:-2]).strip()
+            company = parts[-2]
+            location = parts[-1]
+        elif len(parts) == 2 and _looks_like_location(parts[-1]):
+            title = parts[0]
+            location = parts[1]
+
+    # Fallback / repair using meta-description snippet ("Apply for a <Title> at <Company> in <Location> today.")
+    if not title or not company or not location or title.endswith("...") or company.endswith("..."):
+        snippet_match = SEARCH_SNIPPET_APPLY_RE.search(snippet)
+        if snippet_match:
+            if not title or title.endswith("..."):
+                title = snippet_match.group("title").strip()
+            if not company or company.endswith("..."):
+                company = snippet_match.group("company").strip()
+            if not location or location.endswith("..."):
+                location = snippet_match.group("location").strip()
+
+    if not title:
+        title = cleaned_heading
+    if not title:
+        return None
+
+    if company.lower() in {"confidential company", "confidential"}:
+        company = "Confidential"
+
+    # Infer country from URL slug when city-only location was extracted (e.g. "Maadi, Cairo")
+    url_lower = clean_url.lower()
+    if location:
+        loc_lower = location.lower()
+        if (url_lower.endswith("-egypt") or "/jobs/p/" in url_lower) and "egypt" not in loc_lower and "saudi" not in loc_lower:
+            if any(city in loc_lower for city in ("cairo", "giza", "alexandria", "mansoura", "tanta", "maadi", "october", "sharqia", "assiut", "aswan")):
+                location = f"{location}, Egypt"
+        elif ("/sa/jobs/p/" in url_lower or url_lower.endswith("-saudi-arabia")) and "saudi" not in loc_lower:
+            location = f"{location}, Saudi Arabia"
+    else:
+        location = "Saudi Arabia" if "/sa/jobs/p/" in url_lower else "Egypt"
+
+    combined_text = f"{title} {location} {snippet}"
+    job_type = _extract_job_type(combined_text)
+    if "/internship/" in url_lower and "internship" not in job_type.lower():
+        job_type = f"Internship | {job_type}".strip(" |")
+
+    is_remote = _is_remote_text(combined_text)
+    tags: list[str] = []
+    if job_type:
+        for part in job_type.split("|"):
+            cleaned_part = part.strip()
+            if cleaned_part and cleaned_part not in tags:
+                tags.append(cleaned_part)
+    cat_match = SEARCH_SNIPPET_CATEGORY_RE.search(snippet)
+    if cat_match:
+        category = cat_match.group("category").strip()
+        if category and category not in tags:
+            tags.append(category)
+    if is_remote and "Remote" not in tags:
+        tags.append("Remote")
+
+    job = Job(
+        title=title,
+        company=company,
+        location=location,
+        url=clean_url,
+        source="wuzzuf",
+        salary="",
+        job_type=job_type,
+        tags=tags,
+        is_remote=is_remote,
+    )
+    setattr(job, "source_job_id", _extract_source_job_id(clean_url))
+    return job
+
+
+def fetch_wuzzuf_via_tavily(
+    api_key: str | None = None,
+    queries: tuple[str, ...] | list[str] = WUZZUF_TAVILY_QUERIES,
+    time_range: str = DEFAULT_TAVILY_TIME_RANGE,
+    max_results_per_query: int = DEFAULT_TAVILY_MAX_RESULTS,
+    post_fn: Callable[[str, dict, dict[str, str]], dict | None] | None = None,
+) -> list[Job]:
+    """Fetch fresh WUZZUF jobs via Tavily's basic Search API (1 credit/query).
+
+    Always connects directly (use_proxy=False) so Cloudflare WARP never interferes
+    with authenticated Tavily REST API requests in GitHub Actions.
+    """
+    resolved_key = (api_key if api_key is not None else _get_tavily_api_key()).strip()
+    if not resolved_key:
+        log.info("WUZZUF: TAVILY_API_KEY not configured — skipping Tavily Search API fallback.")
+        return []
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {resolved_key}",
+    }
+
+    jobs: list[Job] = []
+    seen_urls: set[str] = set()
+    queries_sent = 0
+    owned_session = None
+
+    try:
+        if post_fn is None:
+            owned_session = create_browser_session(use_proxy=False)
+
+            def _live_post(url: str, payload: dict, hdrs: dict[str, str]) -> dict | None:
+                resp = owned_session.post(
+                    url,
+                    json=payload,
+                    headers=hdrs,
+                    timeout=20,
+                )
+                if 200 <= resp.status_code < 300:
+                    return resp.json()
+                log.warning(
+                    "WUZZUF Tavily search failed: HTTP %s (%s)",
+                    resp.status_code,
+                    (resp.text or "")[:200],
+                )
+                return None
+
+            post_fn = _live_post
+
+        for query in queries:
+            payload: dict = {
+                "query": query,
+                "search_depth": "basic",
+                "max_results": max_results_per_query,
+                "include_domains": ["wuzzuf.net"],
+                "include_answer": False,
+            }
+            if time_range:
+                payload["time_range"] = time_range
+
+            queries_sent += 1
+            try:
+                data = post_fn(TAVILY_SEARCH_URL, payload, headers)
+            except Exception as exc:
+                log.warning("WUZZUF Tavily request error on query #%d: %s", queries_sent, exc)
+                continue
+
+            if not isinstance(data, dict):
+                continue
+
+            for item in data.get("results") or []:
+                job = parse_wuzzuf_search_result(item)
+                if not job:
+                    continue
+                normalized_url = job.url.rstrip("/").lower()
+                if normalized_url in seen_urls:
+                    continue
+                seen_urls.add(normalized_url)
+                jobs.append(job)
+    finally:
+        if owned_session is not None:
+            owned_session.close()
+
+    log.info(
+        "WUZZUF [tavily]: fetched %d unique jobs from %d basic search queries.",
+        len(jobs),
+        queries_sent,
+    )
+    return jobs
 
 
 def parse_wuzzuf_sitemap_stats(xml_text: str) -> tuple[int, str]:
@@ -291,6 +541,11 @@ def fetch_wuzzuf(
         else check_sitemap_on_empty
     ) or os.getenv("WUZZUF_FORCE_SITEMAP_CHECK") == "1"
 
+    force_tavily = os.getenv("WUZZUF_FORCE_TAVILY") == "1"
+    if force_tavily and http_getter is None and transport_fetcher is None:
+        log.info("WUZZUF: WUZZUF_FORCE_TAVILY=1 set — fetching directly via Tavily Search API.")
+        return fetch_wuzzuf_via_tavily()
+
     urls = search_urls or WUZZUF_SEARCH_URLS
     jobs: list[Job] = []
     seen_urls: set[str] = set()
@@ -403,6 +658,16 @@ def fetch_wuzzuf(
             session.close()
 
     log.info("WUZZUF: fetched %s jobs from %s page requests.", len(jobs), pages_requested)
+
+    if not jobs and not using_injected_getter:
+        tavily_key = _get_tavily_api_key()
+        if tavily_key:
+            log.info(
+                "WUZZUF: HTML category pages returned 0 jobs — falling back to Tavily Search API..."
+            )
+            tavily_jobs = fetch_wuzzuf_via_tavily(api_key=tavily_key)
+            if tavily_jobs:
+                return tavily_jobs
 
     if should_check_sitemap and (not jobs or os.getenv("WUZZUF_FORCE_SITEMAP_CHECK") == "1"):
         log.info("WUZZUF: running official XML sitemap reachability check...")
