@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import AccountMultiplePlusIcon from "@iconify-react/mdi/account-multiple-plus-outline";
 import getButtonClasses from "@/src/components/ui/Button/button.style";
