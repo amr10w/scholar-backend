@@ -6,6 +6,15 @@ import SchoolIcon from "@iconify-react/mdi/school-outline";
 const formatUrl = (url: string) =>
   /^https?:\/\//i.test(url) ? url : `https://${url}`;
 
+const getInitials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join("")
+    .toUpperCase();
+
 const formatEducation = ({
   university,
   department,
@@ -62,32 +71,40 @@ export default function TeamCard({
   ];
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b-2 border-b-neutral-300 p-2.5">
-      <div className="flex min-w-0 items-center gap-2.5">
-        {/* Avatar */}
-        <div className="w-12.5 h-12.5 p-2.5 rounded-full bg-radial from-[#5ABDB4] from-20% via-[#43978F]via-40% to-[#085B53] to-70% relative shrink-0">
-          <span className="absolute inset-0 flex items-center justify-center text-accent-200 font-semibold text-xl">
-            {name.charAt(0).toUpperCase()}
-            {name.charAt(1).toUpperCase()}
+    <article
+      aria-label={name}
+      className="flex h-full min-w-0 flex-col gap-4 rounded-2xl border border-primary-300/60 bg-brand-gradient p-4 transition-all duration-200 hover:border-accent-300/80 hover:shadow-[0_0_14px_rgba(112,181,223,0.28)]"
+    >
+      {/* identity */}
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-radial from-[#5ABDB4] from-20% via-[#43978F] via-40% to-[#085B53] to-70% shadow-sm">
+          <span className="text-lg font-bold text-accent-100">
+            {getInitials(name)}
           </span>
         </div>
-        {/* content */}
-        <div className="min-w-0">
-          <h4 className="truncate font-medium text-xl text-accent-200 capitalize">
+        <div className="min-w-0 flex-1">
+          <h4 className="wrap-break-word text-lg font-semibold leading-snug text-neutral-50">
             {name}
           </h4>
           {role ? (
-            <p className="truncate font-semibold text-accent-400 capitalize text-base">
+            <p className="mt-1 wrap-break-word text-sm font-medium capitalize text-accent-300">
               {role}
             </p>
           ) : null}
-          {education ? (
-            <p className="truncate text-sm text-neutral-200">{education}</p>
-          ) : null}
         </div>
       </div>
+
+      {/* education */}
+      {education ? (
+        <p className="flex items-start gap-1.5 text-sm leading-relaxed text-neutral-200">
+          <SchoolIcon className="mt-0.5 size-4 shrink-0 text-accent-400" />
+          <span className="wrap-break-word">{education}</span>
+        </p>
+      ) : null}
+
+      {/* links */}
       {links.length > 0 ? (
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="mt-auto flex items-center gap-2 pt-1">
           {links.map(({ href, label, Icon }) => (
             <a
               key={label}
@@ -95,13 +112,13 @@ export default function TeamCard({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              className="transition-colors hover:text-accent-200"
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-primary-300/40 bg-overlay/5 text-accent-200 transition-colors hover:border-accent-300 hover:bg-overlay/10 hover:text-accent-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200"
             >
-              <Icon className="w-7 text-accent-200" />
+              <Icon className="size-5" />
             </a>
           ))}
         </div>
       ) : null}
-    </div>
+    </article>
   );
 }
