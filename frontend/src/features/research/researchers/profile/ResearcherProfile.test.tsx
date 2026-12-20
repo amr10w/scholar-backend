@@ -129,6 +129,16 @@ describe("ResearcherProfile header", () => {
       "https://www.scopus.com/authid/detail.uri?authorId=999",
     );
 
+    const linkGroup = screen.getByRole("navigation", { name: "Academic profiles" });
+    const groupedLinks = within(linkGroup).getAllByRole("link");
+    expect(groupedLinks.map((link) => link.textContent)).toEqual([
+      "Google Scholar",
+      "Semantic Scholar",
+      "ORCID",
+      "Scopus",
+    ]);
+    expect(groupedLinks.every((link) => link.querySelector("svg") !== null)).toBe(true);
+
     expect(await screen.findByText("5,923")).toBeInTheDocument();
     expect(await screen.findByText("Carbon Nanotube Reinforced Composites")).toBeInTheDocument();
   });

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { BookOpen, ExternalLink, GraduationCap, Landmark, Tag } from "lucide-react";
-import getButtonClasses from "@/src/components/ui/Button/button.style";
+import { Landmark, Tag } from "lucide-react";
 import ResearcherAvatar from "../ResearcherAvatar";
 import type { AcademicResearcher, ScholarProfile } from "../researcher.type";
+import ResearcherLinkIcon from "./ResearcherLinkIcon";
 import {
   fullName,
   getInitials,
@@ -40,7 +40,11 @@ const ProfileHeader = ({ researcher, scholar, children }: ProfileHeaderProps) =>
     (topic) => topic.toLowerCase() !== field?.toLowerCase(),
   );
   const bio = hasValue(researcher.bio) ? researcher.bio.trim() : undefined;
-  const extraLinks = researcherExternalLinks(researcher);
+  const links = [
+    { label: "Google Scholar", href: googleScholarUrl(researcher) },
+    { label: "Semantic Scholar", href: semanticScholarUrl(researcher, scholar) },
+    ...researcherExternalLinks(researcher),
+  ];
 
   return (
     <section
@@ -81,49 +85,29 @@ const ProfileHeader = ({ researcher, scholar, children }: ProfileHeaderProps) =>
                 {bio}
               </p>
             )}
-            {extraLinks.length > 0 && (
-              <ul
-                aria-label="Academic profiles"
-                className="mt-2 flex flex-wrap gap-2"
-              >
-                {extraLinks.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-neutral-500 bg-neutral-800/80 px-3 py-1 text-xs font-medium text-neutral-100 transition-colors hover:border-accent-300 hover:text-accent-200"
-                    >
-                      <span>{link.label}</span>
-                      <ExternalLink className="size-3" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3 lg:shrink-0">
-          <a
-            href={googleScholarUrl(researcher)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${getButtonClasses({ variant: "solid", intent: "primary", size: "md" })} rounded-full! px-4 hover:bg-primary-400`}
-          >
-            <GraduationCap className="size-4" aria-hidden="true" />
-            <span className="ml-1.5">Google Scholar</span>
-          </a>
-          <a
-            href={semanticScholarUrl(researcher, scholar)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${getButtonClasses({ variant: "outlined", intent: "accent", size: "md" })} rounded-full! px-4`}
-          >
-            <BookOpen className="size-4" aria-hidden="true" />
-            <span className="ml-1.5">Semantic Scholar</span>
-          </a>
-        </div>
+        <nav aria-label="Academic profiles" className="w-full max-w-xs lg:w-56 lg:shrink-0">
+          <ul className="flex flex-col gap-2">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex w-full items-center gap-2.5 rounded-xl border border-neutral-500 bg-neutral-800/80 px-3.5 py-2 text-sm font-medium text-neutral-100 transition-colors hover:border-accent-300 hover:text-accent-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200"
+                >
+                  <ResearcherLinkIcon
+                    label={link.label}
+                    className="size-4 shrink-0 text-accent-300 transition-colors group-hover:text-accent-200"
+                  />
+                  <span>{link.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
       {children}
