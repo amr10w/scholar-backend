@@ -1,13 +1,13 @@
 export default function AboutTitle() {
   return (
-    <div className="text-center py-5 md:max-w-2xl lg:max-w-4xl mx-auto">
-      <h1 className="text-3xl sm:text-4xl lg:text-5xl capitalize font-bold leading-10 sm:leading-12.5 mb-2 text-neutral-50">
+    <header className="flex flex-col items-center gap-3 px-4 py-5 text-center">
+      <h1 className="text-4xl font-bold tracking-eyebrow text-neutral-50 md:text-h1-sm">
         Inside the Nexus Collective
       </h1>
-      <p className="text-lg sm:text-xl leading-7.5">
+      <p className="max-w-2xl text-lg text-neutral-50">
         A closer look at the researchers, developers, and industry experts
         building a connected academic ecosystem.
       </p>
-    </div>
+    </header>
   );
 }
