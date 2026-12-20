@@ -11,9 +11,6 @@ export default function JoinUs() {
           <div className="flex items-center justify-center gap-3 md:justify-start">
             <AccountMultiplePlusIcon className="h-10 w-10 shrink-0 text-accent-400" />
             <div className="text-start">
-              <span className="block text-base font-normal capitalize leading-5 text-accent-300">
-                Be part of the mission
-              </span>
               <h2
                 id="join-us-heading"
                 className="text-2xl font-semibold leading-tight text-neutral-50 sm:text-3xl"
