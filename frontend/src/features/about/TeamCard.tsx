@@ -1,4 +1,7 @@
 import { Member } from "./about.type";
+import { avatarTone } from "@/src/features/research/researchers/researcher.utils";
+import BookOpenPageIcon from "@iconify-react/mdi/book-open-page-variant-outline";
+import CalendarOutlineIcon from "@iconify-react/mdi/calendar-outline";
 import GithubIcon from "@iconify-react/mdi/github";
 import LinkedinIcon from "@iconify-react/mdi/linkedin";
 import SchoolIcon from "@iconify-react/mdi/school-outline";
@@ -15,16 +18,8 @@ const getInitials = (name: string) =>
     .join("")
     .toUpperCase();
 
-const formatEducation = ({
-  university,
-  department,
-  graduationYear,
-}: Pick<Member, "university" | "department" | "graduationYear">) =>
-  [university, department, graduationYear ? `Class of ${graduationYear}` : null]
-    .filter(Boolean)
-    .join(" · ");
-
 export default function TeamCard({
+  id,
   name,
   role,
   linkedinUrl,
@@ -34,11 +29,23 @@ export default function TeamCard({
   department,
   graduationYear,
 }: Member) {
-  const education = formatEducation({
-    university,
-    department,
-    graduationYear,
-  });
+  const details = [
+    ...(university
+      ? [{ icon: SchoolIcon, label: "University", value: university }]
+      : []),
+    ...(department
+      ? [{ icon: BookOpenPageIcon, label: "Department", value: department }]
+      : []),
+    ...(graduationYear
+      ? [
+          {
+            icon: CalendarOutlineIcon,
+            label: "Graduation year",
+            value: `Class of ${graduationYear}`,
+          },
+        ]
+      : []),
+  ];
 
   const links = [
     ...(linkedinUrl
@@ -77,11 +84,12 @@ export default function TeamCard({
     >
       {/* identity */}
       <div className="flex min-w-0 items-start gap-3">
-        <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-radial from-[#5ABDB4] from-20% via-[#43978F] via-40% to-[#085B53] to-70% shadow-sm">
-          <span className="text-lg font-bold text-accent-100">
-            {getInitials(name)}
-          </span>
-        </div>
+        <span
+          aria-hidden="true"
+          className={`flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-bold tracking-normal text-neutral-50 ${avatarTone(id)}`}
+        >
+          {getInitials(name)}
+        </span>
         <div className="min-w-0 flex-1">
           <h4 className="wrap-break-word text-lg font-semibold leading-snug text-neutral-50">
             {name}
@@ -94,12 +102,16 @@ export default function TeamCard({
         </div>
       </div>
 
-      {/* education */}
-      {education ? (
-        <p className="flex items-start gap-1.5 text-sm leading-relaxed text-neutral-200">
-          <SchoolIcon className="mt-0.5 size-4 shrink-0 text-accent-400" />
-          <span className="wrap-break-word">{education}</span>
-        </p>
+      {/* details */}
+      {details.length > 0 ? (
+        <ul className="space-y-1.5 text-sm leading-relaxed text-neutral-200">
+          {details.map(({ icon: Icon, label, value }) => (
+            <li key={label} className="flex items-start gap-2">
+              <Icon className="mt-0.5 size-4 shrink-0 text-accent-400" />
+              <span className="wrap-break-word">{value}</span>
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       {/* links */}
