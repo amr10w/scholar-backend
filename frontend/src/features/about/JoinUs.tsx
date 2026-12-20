@@ -28,7 +28,7 @@ export default function JoinUs() {
           </p>
         </div>
 
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row md:flex-col lg:flex-row">
+        <div className="flex w-full flex-col gap-3 sm:w-auto md:w-48">
           <a
             href="mailto:info@scholarnexus.ai?subject=Joining%20the%20Nexus%20Team"
             className={`${getButtonClasses({ variant: "solid", intent: "accent", size: "xl" })} w-full`}
