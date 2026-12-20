@@ -37,7 +37,7 @@ export default async function MissionPage({ searchParams }: MissionPageProps) {
   const teams = activeTab === "team" ? await loadTeams() : null;
 
   return (
-    <main className="mx-auto max-w-7xl px-5 pb-14 pt-26 font-main tracking-display lg:py-21.5">
+    <main className="mx-auto w-full max-w-7xl px-5 pb-14 pt-26 font-main tracking-display lg:py-21.5">
       <AboutTitle />
       <AboutTabs activeTab={activeTab} />
 
