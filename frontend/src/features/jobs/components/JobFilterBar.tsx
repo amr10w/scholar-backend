@@ -10,11 +10,14 @@ import SearchableFacet, {
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
 import { Input } from "@/src/components/ui/InputField/Input";
 import { OptionList } from "@/src/components/ui/OptionList/OptionList";
+import { buildJobFacetParams } from "../jobs.api";
 import { EMPTY_FILTERS, JOB_TYPES, SENIORITY_LEVELS } from "../jobs.constants";
 import type { JobFacets, JobFilters } from "../jobs.type";
 
 interface Props {
   filters: JobFilters;
+  /** Debounced filters used to narrow the available facet options. */
+  facetFilters?: JobFilters;
   onChange: (filters: JobFilters) => void;
 }
 
@@ -24,7 +27,11 @@ const SORT_OPTIONS: { value: JobFilters["sort"]; label: string }[] = [
   { value: "title", label: "Title A–Z" },
 ];
 
-export default function JobFilterBar({ filters, onChange }: Props) {
+export default function JobFilterBar({
+  filters,
+  facetFilters = filters,
+  onChange,
+}: Props) {
   function update<K extends keyof JobFilters>(key: K, value: JobFilters[K]) {
     onChange({ ...filters, [key]: value, page: 1 });
   }
@@ -38,7 +45,10 @@ export default function JobFilterBar({ filters, onChange }: Props) {
 
   return (
     <div className="flex w-full flex-col gap-1">
-      <CatalogFacetLoader<JobFacets> catalog="jobs">
+      <CatalogFacetLoader<JobFacets>
+        catalog="jobs"
+        filters={buildJobFacetParams(facetFilters)}
+      >
         {(facets) => (
           <>
             <SearchableFacet

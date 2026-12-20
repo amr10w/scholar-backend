@@ -202,7 +202,31 @@ describe("fetchResearcherFacets", () => {
     get.mockResolvedValue({ data: { success: true, data: facets } });
 
     await expect(fetchResearcherFacets()).resolves.toEqual(facets);
-    expect(get).toHaveBeenCalledWith("/researchers/filters", { signal: undefined });
+    expect(get).toHaveBeenCalledWith("/researchers/filters", {
+      params: {},
+      paramsSerializer: { indexes: null },
+      signal: undefined,
+    });
+  });
+
+  it("passes active filters so the backend can narrow the options", async () => {
+    get.mockResolvedValue({
+      data: { success: true, data: { topics: ["Food Science"], departments: [], universities: [] } },
+    });
+
+    await fetchResearcherFacets(undefined, {
+      topics: ["Food Science"],
+      universities: ["Mansoura University"],
+    });
+
+    expect(get).toHaveBeenCalledWith("/researchers/filters", {
+      params: {
+        topics: ["Food Science"],
+        universities: ["Mansoura University"],
+      },
+      paramsSerializer: { indexes: null },
+      signal: undefined,
+    });
   });
 });
 

@@ -4,24 +4,40 @@ import { useEffect, useState, type ReactNode } from "react";
 import Button from "@/src/components/ui/Button/Button";
 import { api, type ApiResponse } from "@/src/lib/api-client";
 
-export default function CatalogFacetLoader<T>({
+export type CatalogFacetParams = Record<
+  string,
+  string | number | string[] | undefined
+>;
+
+export default function CatalogFacetLoader<
+  T,
+  F = CatalogFacetParams,
+>({
   catalog,
   load,
+  filters,
   children,
 }: {
   catalog: "jobs" | "researchers" | "projects" | "publications";
-  load?: (signal: AbortSignal) => Promise<T>;
+  load?: (signal: AbortSignal, filters: F) => Promise<T>;
+  /** Active catalog filters; changing them reloads the available options. */
+  filters?: F;
   children: (facets: T) => ReactNode;
 }) {
   const [result, setResult] = useState<{ facets: T } | { error: true }>();
   const [attempt, setAttempt] = useState(0);
+  const filtersKey = JSON.stringify(filters ?? null);
 
   useEffect(() => {
     const controller = new AbortController();
+    const requestFilters = JSON.parse(filtersKey) as F | null;
     const request = load
-      ? load(controller.signal)
+      ? load(controller.signal, requestFilters as F)
       : api
           .get<ApiResponse<T>>(`/${catalog}/filters`, {
+            params:
+              (requestFilters as Record<string, unknown> | null) ?? undefined,
+            paramsSerializer: { indexes: null },
             signal: controller.signal,
           })
           .then(({ data }) => data.data);
@@ -33,7 +49,7 @@ export default function CatalogFacetLoader<T>({
         if (!controller.signal.aborted) setResult({ error: true });
       });
     return () => controller.abort();
-  }, [catalog, load, attempt]);
+  }, [catalog, load, filtersKey, attempt]);
 
   if (!result)
     return (

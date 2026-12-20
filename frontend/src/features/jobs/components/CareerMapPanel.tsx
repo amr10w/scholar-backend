@@ -21,6 +21,7 @@ import { Input } from "@/src/components/ui/InputField/Input";
 import { OptionList } from "@/src/components/ui/OptionList/OptionList";
 import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
 import {
+  buildJobFacetQuery,
   buildJobsQuery,
   fetchJobFacets,
   fetchJobs,
@@ -67,6 +68,11 @@ export default function CareerMapPanel({
   );
   const lastVisitedOpenRef = useRef<string | null>(null);
 
+  // Debounced search shared by the jobs list and filter options
+  const debouncedSearch = useDebouncedValue(filters.search, 300);
+  const appliedFilters: JobFilters = { ...filters, search: debouncedSearch };
+  const facetQuery = buildJobFacetQuery(appliedFilters);
+
   // Independent facets loading (failure never blocks jobs list)
   const [facetsRetry, setFacetsRetry] = useState(0);
   const [facetsState, setFacetsState] = useState<{
@@ -77,7 +83,7 @@ export default function CareerMapPanel({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchJobFacets(controller.signal)
+    fetchJobFacets(controller.signal, facetQuery)
       .then((data) => {
         if (!controller.signal.aborted) {
           setFacetsState({ data, loading: false });
@@ -85,21 +91,19 @@ export default function CareerMapPanel({
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted && !axios.isCancel(cause)) {
-          setFacetsState({
+          setFacetsState((previous) => ({
+            data: previous.data,
             error:
               cause instanceof Error
                 ? cause.message
                 : "Couldn't load filter options.",
             loading: false,
-          });
+          }));
         }
       });
     return () => controller.abort();
-  }, [facetsRetry]);
+  }, [facetsRetry, facetQuery]);
 
-  // Debounced jobs list fetch
-  const debouncedSearch = useDebouncedValue(filters.search, 300);
-  const appliedFilters: JobFilters = { ...filters, search: debouncedSearch };
   const query = buildJobsQuery(appliedFilters);
   const [jobsRetry, setJobsRetry] = useState(0);
   const requestKey = `${query}:${jobsRetry}`;
@@ -247,7 +251,14 @@ export default function CareerMapPanel({
           </p>
           <button
             type="button"
-            onClick={() => setFacetsRetry((v) => v + 1)}
+            onClick={() => {
+              setFacetsState((previous) => ({
+                ...previous,
+                error: undefined,
+                loading: !previous.data,
+              }));
+              setFacetsRetry((v) => v + 1);
+            }}
             className="mt-1.5 font-semibold text-accent-300 underline-offset-2 hover:underline cursor-pointer"
           >
             Retry

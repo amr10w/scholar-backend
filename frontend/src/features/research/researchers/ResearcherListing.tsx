@@ -29,6 +29,7 @@ import type {
   AcademicResearcher,
   ResearcherFacets,
   ResearcherFilters,
+  ResearcherQuery,
 } from "./researcher.type";
 
 const fields = [
@@ -133,6 +134,7 @@ export function useResearcherListing(
 
   return {
     filters,
+    applied,
     page,
     result,
     loading,
@@ -149,7 +151,19 @@ export default function ResearcherListing({
   listing: ReturnType<typeof useResearcherListing>;
   onViewProfile: (id: number) => void;
 }) {
-  const { filters, page, result, loading, update, setPage, retry } = listing;
+  const { filters, applied, page, result, loading, update, setPage, retry } =
+    listing;
+  const facetFilters: ResearcherQuery = {
+    ...(applied.search.trim() ? { researcher: applied.search.trim() } : {}),
+    ...(applied.topics.length ? { topics: applied.topics } : {}),
+    ...(applied.faculties.length ? { faculties: applied.faculties } : {}),
+    ...(applied.departments.length
+      ? { departments: applied.departments }
+      : {}),
+    ...(applied.universities.length
+      ? { universities: applied.universities }
+      : {}),
+  };
   const showInitialSkeleton = loading && !result;
   const isRefetching = loading && Boolean(result);
   const currentError = !loading ? result?.error : undefined;
@@ -177,8 +191,9 @@ export default function ResearcherListing({
       }
       filters={
         <div className="flex flex-col gap-1">
-          <CatalogFacetLoader<ResearcherFacets>
+          <CatalogFacetLoader<ResearcherFacets, ResearcherQuery>
             catalog="researchers"
+            filters={facetFilters}
             load={fetchResearcherFacets}
           >
             {(facets) =>

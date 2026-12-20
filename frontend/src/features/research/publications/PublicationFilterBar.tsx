@@ -5,7 +5,10 @@ import SearchableFacet from "@/src/components/ui/SearchableFacet/SearchableFacet
 import Button from "@/src/components/ui/Button/Button";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
 import { OptionList } from "@/src/components/ui/OptionList/OptionList";
-import { countPublicationFilters } from "./publication.api";
+import {
+  buildPublicationFacetParams,
+  countPublicationFilters,
+} from "./publication.api";
 import {
   ACCESS_TYPE_LABELS,
   EMPTY_FILTERS,
@@ -21,6 +24,8 @@ import type {
 
 interface PublicationFilterBarProps {
   filters: PublicationFilters;
+  /** Debounced search term used to narrow the available facet options. */
+  search?: string;
   onChange: (filters: PublicationFilters) => void;
 }
 
@@ -74,6 +79,7 @@ function labeledOptions<T extends string>(
 
 export default function PublicationFilterBar({
   filters,
+  search = "",
   onChange,
 }: PublicationFilterBarProps) {
   const update = <Key extends keyof PublicationFilters>(
@@ -97,7 +103,10 @@ export default function PublicationFilterBar({
 
   return (
     <div className="flex flex-col gap-1">
-      <CatalogFacetLoader<PublicationFacets> catalog="publications">
+      <CatalogFacetLoader<PublicationFacets>
+        catalog="publications"
+        filters={buildPublicationFacetParams(filters, search)}
+      >
         {(facets) => {
           const impactFactorSummary = parseMetricFacetSummary(
             facets.impactFactor,

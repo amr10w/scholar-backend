@@ -78,7 +78,13 @@ export default function JobsExplorer() {
     <CatalogLayout
       search={<JobSearch filters={filters} onChange={setFilters} />}
       toolbar={<JobSort filters={filters} onChange={setFilters} />}
-      filters={<JobFilterBar filters={filters} onChange={setFilters} />}
+      filters={
+        <JobFilterBar
+          filters={filters}
+          facetFilters={debouncedFilters}
+          onChange={setFilters}
+        />
+      }
       activeFilterCount={activeFilterCount}
       resultsLabel="Job results"
     >

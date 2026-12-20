@@ -8,7 +8,10 @@ vi.mock("../researchYears.api", () => ({ fetchResearchYears }));
 
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 const { fetchProjects } = vi.hoisted(() => ({ fetchProjects: vi.fn() }));
-vi.mock("./project.api", () => ({ fetchProjects, PROJECTS_PAGE_SIZE: 12 }));
+vi.mock("./project.api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./project.api")>();
+  return { ...actual, fetchProjects, PROJECTS_PAGE_SIZE: 12 };
+});
 
 import ProjectsExplorer from "./ProjectsExplorer";
 import { makePage, makeProject, makeProjects } from "./project.test-fixtures";
