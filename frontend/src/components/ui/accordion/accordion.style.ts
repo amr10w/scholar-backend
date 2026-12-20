@@ -1,6 +1,6 @@
 export const getAccordionClasses = (open: boolean) =>
-  `rounded-xl overflow-hidden transition-all ease-in-out duration-500 px-6 py-4 bg-linear-to-b
-  ${open ? " from-accent-300/30 to-transparent" : "from-accent-300/30 to-transparent h-fit"}`;
+  `rounded-xl overflow-hidden transition-all ease-in-out duration-500 px-6 py-4
+  ${open ? "" : "h-fit"}`;
 
 export const getHeaderClasses = () =>
   `flex items-center justify-between cursor-pointer select-none w-full`;
