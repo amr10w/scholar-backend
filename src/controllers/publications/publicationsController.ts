@@ -8,6 +8,7 @@ import {
     publicationFilterSchema,
     publicationFilterWhere,
     publicationMetricOrder,
+    publicationSearchWhere,
 } from "./publicationFilters.js";
 
 const ALLOWED_SORT_FIELDS = [
@@ -29,8 +30,21 @@ const publicationInclude = {
 } satisfies Prisma.AcademicPublicationInclude;
 
 
-export const getPublicationFiltersController = asyncHandler(async (_req, res) => {
-    const { data, cache, maxAgeSeconds } = await getPublicationFacetsWithCache();
+export const getPublicationFiltersController = asyncHandler(async (req, res) => {
+    const filters = publicationFilterSchema.safeParse(req.query);
+    if (!filters.success) {
+        res.status(400).json({
+            success: false,
+            message: formatPublicationFilterError(filters.error),
+        });
+        return;
+    }
+
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const { data, cache, maxAgeSeconds } = await getPublicationFacetsWithCache(undefined, {
+        filters: filters.data,
+        search,
+    });
     res.set("X-Cache", cache);
     res.set("Cache-Control", `public, max-age=${maxAgeSeconds}`);
     res.json({ success: true, data });
@@ -66,66 +80,10 @@ export const getPublicationsController = async (req, res) => {
             });
         }
 
+        const searchWhere = publicationSearchWhere(searchTerm);
         const where: Prisma.AcademicPublicationWhereInput = {
             ...(await publicationFilterWhere(filters.data)),
-            ...(searchTerm && {
-                OR: [
-                    {
-                        title: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        acronym: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        URL: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        imprint: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        specificFocusScope: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        journalScope: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        issn: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        eissn: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        issnCdrom: {
-                            contains: searchTerm,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                ],
-            }),
+            ...(searchWhere ?? {}),
         };
 
         const sortField: SortField = ALLOWED_SORT_FIELDS.includes(

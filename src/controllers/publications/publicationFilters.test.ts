@@ -442,4 +442,76 @@ describe("getPublicationFacetsWithCache", () => {
         expect(result.data.accessModels).toEqual(["Full_Open_Access"]);
         expect(result.data.publishers).toEqual(["APS", "Frontrier"]);
     });
+
+    it("narrows publication facets with active filters and keeps each facet's own selection available", async () => {
+        const subCategoryFind = vi.spyOn(db.publicationSubCategory, "findMany").mockResolvedValue([
+            { id: 5, name: "Artificial Intelligence", domainId: 1, domain: { id: 1, name: "Computer Science" } },
+        ] as never);
+        const groupBy = vi.spyOn(
+            db.academicPublication as unknown as { groupBy: (...args: any[]) => Promise<unknown[]> },
+            "groupBy",
+        ).mockImplementation(async (args) => {
+            if (args.by?.[0] === "publicationType") {
+                return [{ publicationType: "Journal" }, { publicationType: null }];
+            }
+            if (args.by?.[0] === "openAccessType") {
+                return [{ openAccessType: "Hybrid" }, { openAccessType: null }];
+            }
+            return [{ publisher: "IEEE" }, { publisher: null }];
+        });
+        const findMany = vi.spyOn(db.academicPublication, "findMany")
+            .mockResolvedValueOnce([
+                { id: 1, yearlyMetrics: [{ quartile: "Q1", impactFactor: "5.2", citescore: "10" }] },
+                { id: 2, yearlyMetrics: [] },
+            ] as never)
+            .mockResolvedValueOnce([
+                { id: 1, yearlyMetrics: [{ quartile: "Q1", impactFactor: "5.2", citescore: "10" }] },
+                { id: 2, yearlyMetrics: [{ quartile: "Q1", impactFactor: null, citescore: "0" }] },
+            ] as never)
+            .mockResolvedValueOnce([
+                { id: 1, yearlyMetrics: [{ quartile: "Q1", impactFactor: "5.2", citescore: "10" }] },
+                { id: 2, yearlyMetrics: [{ quartile: "Q1", impactFactor: null, citescore: "0" }] },
+            ] as never);
+        vi.spyOn(db, "$queryRaw").mockResolvedValue([] as never);
+
+        const result = await getPublicationFacetsWithCache(10_000, {
+            filters: { publicationTypes: ["Journal"] },
+        });
+
+        expect(result.cache).toBe("MISS");
+        expect(result.data.subjects).toHaveLength(1);
+        expect(result.data.publicationTypes).toEqual(["Journal"]);
+        expect(result.data.accessModels).toEqual(["Hybrid"]);
+        expect(result.data.publishers).toEqual(["IEEE"]);
+        expect(result.data.quartiles).toEqual(["Q1"]);
+        expect(result.data.impactFactor.count).toBe(1);
+        expect(result.data.impactFactor.missingCount).toBe(1);
+        expect(result.data.citescore.count).toBe(2);
+        expect(result.data.citescore.missingCount).toBe(0);
+
+        // Subject options apply the publication type filter,
+        // while the publication type facet omits its own filter.
+        const subjectArgs = subCategoryFind.mock.calls[0]![0] as {
+            where: { publications: { some: Record<string, unknown> } };
+        };
+        expect(subjectArgs.where.publications.some).toMatchObject({
+            publicationType: { in: ["Journal"] },
+        });
+        const typeCall = groupBy.mock.calls.find(([args]) => args.by?.[0] === "publicationType");
+        expect(typeCall?.[0].where).toEqual({});
+        const accessCall = groupBy.mock.calls.find(([args]) => args.by?.[0] === "openAccessType");
+        expect(accessCall?.[0].where).toMatchObject({
+            publicationType: { in: ["Journal"] },
+        });
+        expect(findMany.mock.calls[0]![0].where).toMatchObject({
+            publicationType: { in: ["Journal"] },
+        });
+
+        // Filtered facet results are cached independently per filter set.
+        const cached = await getPublicationFacetsWithCache(10_000, {
+            filters: { publicationTypes: ["Journal"] },
+        });
+        expect(cached.cache).toBe("HIT");
+        expect(subCategoryFind).toHaveBeenCalledTimes(1);
+    });
 });

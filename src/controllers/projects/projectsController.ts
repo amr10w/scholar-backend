@@ -30,18 +30,174 @@ const projectFieldsQuery = Prisma.sql`
     WHERE jsonb_typeof(token.item) = 'string'
 `;
 
-export const getProjectFacets: RequestHandler = asyncHandler(async (_req, res) => {
-    const [universities, fields] = await Promise.all([
-        db.graduationProject.groupBy({ by: ["university"] }),
-        db.$queryRaw<{ field: string }[]>`
-            SELECT DISTINCT field FROM (${projectFieldsQuery}) AS fields
-        `,
+type ProjectFacetKey = "universities" | "projectFields";
+
+interface ProjectFilterState {
+    search?: string;
+    university?: string;
+    projectField?: string;
+    universities: string[];
+    projectFields: string[];
+    fromYear?: string;
+    toYear?: string;
+    year?: string;
+    sponsorship?: string;
+}
+
+function readQueryString(value: unknown): string | undefined {
+    return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function parseProjectFilters(query: Record<string, unknown>): ProjectFilterState {
+    return {
+        search: readQueryString(query.search),
+        university: typeof query.university === "string" ? query.university : undefined,
+        projectField: typeof query.projectField === "string" ? query.projectField : undefined,
+        universities: readFacetValues(query.universities),
+        projectFields: readFacetValues(query.projectFields),
+        fromYear: typeof query.fromYear === "string" ? query.fromYear : undefined,
+        toYear: typeof query.toYear === "string" ? query.toYear : undefined,
+        year: typeof query.year === "string" ? query.year : undefined,
+        sponsorship: typeof query.sponsorship === "string" ? query.sponsorship : undefined,
+    };
+}
+
+function decodeProjectDomains(domains: unknown): string[] {
+    const fields: string[] = [];
+    const visit = (value: unknown) => {
+        if (typeof value === "string") {
+            for (const part of value.split(/[,;|]/)) {
+                const trimmed = part.trim();
+                if (trimmed) fields.push(trimmed);
+            }
+            return;
+        }
+        if (Array.isArray(value)) {
+            for (const item of value) visit(item);
+        }
+    };
+    visit(domains);
+    return fields;
+}
+
+async function buildProjectWhere(
+    filters: ProjectFilterState,
+    options: { omit?: ProjectFacetKey } = {},
+): Promise<{ where: Record<string, unknown> } | { error: "Invalid year range" }> {
+    const { omit } = options;
+    const yearBounds = parseYearBounds(filters.fromYear, filters.toYear);
+    if (yearBounds === null || (yearBounds && filters.year)) {
+        return { error: "Invalid year range" };
+    }
+
+    const postedAt = yearBounds
+        ? {
+              gte: yearBounds.gte === undefined ? undefined : startOfYear(yearBounds.gte),
+              lt: yearBounds.lte === undefined ? undefined : startOfYear(yearBounds.lte + 1),
+          }
+        : undefined;
+
+    let matchingProjects: { id: number }[] | undefined;
+    if (omit !== "projectFields" && filters.projectFields.length) {
+        matchingProjects = await db.$queryRaw<{ id: number }[]>`
+            SELECT DISTINCT id FROM (${projectFieldsQuery}) AS fields
+            WHERE lower(field) IN (${Prisma.join(filters.projectFields.map(field => field.toLowerCase()))})
+        `;
+    }
+
+    const where: Record<string, unknown> = {
+        ...(filters.search && {
+            OR: [
+                {
+                    projectTitle: {
+                        contains: filters.search,
+                        mode: "insensitive" as const,
+                    },
+                },
+                {
+                    supervisor: {
+                        contains: filters.search,
+                        mode: "insensitive" as const,
+                    },
+                },
+                {
+                    coSupervisor: {
+                        contains: filters.search,
+                        mode: "insensitive" as const,
+                    },
+                },
+            ],
+        }),
+
+        ...(omit !== "universities" &&
+            (filters.universities.length
+                ? { university: { in: filters.universities, mode: "insensitive" as const } }
+                : filters.university && {
+                      university: {
+                          contains: filters.university,
+                          mode: "insensitive" as const,
+                      },
+                  })),
+
+        ...(omit !== "projectFields" &&
+            (matchingProjects
+                ? { id: { in: matchingProjects.map(project => project.id) } }
+                : filters.projectField && {
+                      domains: {
+                          array_contains: [filters.projectField],
+                      },
+                  })),
+
+        ...(postedAt && { postedAt }),
+        ...(filters.year && {
+            postedAt: {
+                gte: new Date(`${filters.year}-01-01T00:00:00.000Z`),
+                lt: new Date(`${parseInt(filters.year, 10) + 1}-01-01T00:00:00.000Z`),
+            },
+        }),
+
+        ...(filters.sponsorship === "sponsored" && {
+            isSponsored: true,
+        }),
+
+        ...(filters.sponsorship === "unsponsored" && {
+            isSponsored: false,
+        }),
+    };
+
+    return { where };
+}
+
+export const getProjectFacets: RequestHandler = asyncHandler(async (req, res) => {
+    const filters = parseProjectFilters((req.query ?? {}) as Record<string, unknown>);
+    const [universitiesResult, fieldsResult] = await Promise.all([
+        buildProjectWhere(filters, { omit: "universities" }),
+        buildProjectWhere(filters, { omit: "projectFields" }),
     ]);
 
-    res.json({ success: true, data: {
-        universities: catalogFacetValues(universities.map(row => row.university)),
-        fields: catalogFacetValues(fields.map(row => row.field)),
-    } });
+    if ("error" in universitiesResult || "error" in fieldsResult) {
+        res.status(400).json({ success: false, message: "Invalid year range" });
+        return;
+    }
+
+    const [universityRows, fieldRows] = await Promise.all([
+        db.graduationProject.findMany({
+            where: universitiesResult.where,
+            select: { university: true },
+        }),
+        db.graduationProject.findMany({
+            where: fieldsResult.where,
+            select: { domains: true },
+        }),
+    ]);
+
+    res.json({
+        success: true,
+        data: {
+            universities: catalogFacetValues(universityRows.map(row => row.university)),
+            fields: catalogFacetValues(fieldRows.flatMap(row => decodeProjectDomains(row.domains))),
+        },
+    });
 });
 
 export const getProjectYears = yearCountsHandler(async () => {
@@ -68,13 +224,6 @@ export const getProjectsController = async (req, res) => {
             limit = "10",
             sortBy = "postedAt",
             sortOrder = "desc",
-            search,
-            university,
-            projectField,
-            year,
-            fromYear,
-            toYear,
-            sponsorship,
         } = req.query;
 
         const pageNumber = Math.max(1, parseInt(page, 10) || 1);
@@ -98,82 +247,12 @@ export const getProjectsController = async (req, res) => {
 
         const sortDirection = sortOrder === "asc" ? "asc" : "desc";
 
-        const yearBounds = parseYearBounds(fromYear, toYear);
-        if (yearBounds === null || (yearBounds && year)) {
-            return res.status(400).json({ success: false, message: "Invalid year range" });
+        const filters = parseProjectFilters((req.query ?? {}) as Record<string, unknown>);
+        const filterResult = await buildProjectWhere(filters);
+        if ("error" in filterResult) {
+            return res.status(400).json({ success: false, message: filterResult.error });
         }
-
-        const postedAt = yearBounds
-            ? {
-                gte: yearBounds.gte === undefined ? undefined : startOfYear(yearBounds.gte),
-                lt: yearBounds.lte === undefined ? undefined : startOfYear(yearBounds.lte + 1),
-            }
-            : undefined;
-
-        const universities = readFacetValues(req.query.universities);
-        const projectFields = readFacetValues(req.query.projectFields);
-        const matchingProjects = projectFields.length
-            ? await db.$queryRaw<{ id: number }[]>`
-                SELECT DISTINCT id FROM (${projectFieldsQuery}) AS fields
-                WHERE lower(field) IN (${Prisma.join(projectFields.map(field => field.toLowerCase()))})
-            `
-            : undefined;
-
-        const where = {
-            ...(search && {
-                OR: [
-                    {
-                        projectTitle: {
-                            contains: search,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        supervisor: {
-                            contains: search,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        coSupervisor: {
-                            contains: search,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                ],
-            }),
-
-            ...(universities.length
-                ? { university: { in: universities, mode: "insensitive" as const } }
-                : university && {
-                university: {
-                    contains: university,
-                    mode: "insensitive" as const,
-                },
-            }),
-
-            ...(matchingProjects ? { id: { in: matchingProjects.map(project => project.id) } } : projectField && {
-                domains: {
-                    array_contains: [projectField],
-                },
-            }),
-
-            ...(postedAt && { postedAt }),
-            ...(year && {
-                postedAt: {
-                    gte: new Date(`${year}-01-01T00:00:00.000Z`),
-                    lt: new Date(`${parseInt(year, 10) + 1}-01-01T00:00:00.000Z`),
-                },
-            }),
-
-            ...(sponsorship === "sponsored" && {
-                isSponsored: true,
-            }),
-
-            ...(sponsorship === "unsponsored" && {
-                isSponsored: false,
-            }),
-        };
+        const where = filterResult.where;
 
         const [projects, total] = await Promise.all([
             db.graduationProject.findMany({

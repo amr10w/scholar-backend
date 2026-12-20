@@ -88,6 +88,29 @@ export const publicationFilterSchema = z.object({
 
 export type PublicationFilters = z.infer<typeof publicationFilterSchema>;
 
+export interface PublicationFacetQuery {
+    filters?: PublicationFilters;
+    search?: string;
+}
+
+export function publicationSearchWhere(search: string): Prisma.AcademicPublicationWhereInput | null {
+    const term = search.trim();
+    if (!term) return null;
+    return {
+        OR: [
+            { title: { contains: term, mode: "insensitive" as const } },
+            { acronym: { contains: term, mode: "insensitive" as const } },
+            { URL: { contains: term, mode: "insensitive" as const } },
+            { imprint: { contains: term, mode: "insensitive" as const } },
+            { specificFocusScope: { contains: term, mode: "insensitive" as const } },
+            { journalScope: { contains: term, mode: "insensitive" as const } },
+            { issn: { contains: term, mode: "insensitive" as const } },
+            { eissn: { contains: term, mode: "insensitive" as const } },
+            { issnCdrom: { contains: term, mode: "insensitive" as const } },
+        ],
+    };
+}
+
 export function formatPublicationFilterError(error: z.ZodError): string {
     const firstIssue = error.issues[0];
     const firstKey = firstIssue?.path[0];
@@ -396,6 +419,181 @@ export async function getPublicationFacets() {
 
 export type PublicationFacets = Awaited<ReturnType<typeof getPublicationFacets>>;
 
+type PublicationFacetKey =
+    | "subjects"
+    | "publicationTypes"
+    | "accessModels"
+    | "publishers"
+    | "quartiles"
+    | "impactFactor"
+    | "citescore";
+
+function hasPublicationFacetFilters({ filters = {}, search = "" }: PublicationFacetQuery): boolean {
+    return Boolean(
+        search.trim() ||
+        filters.categoryIds?.length ||
+        filters.publicationTypes?.length ||
+        filters.accessModels?.length ||
+        filters.publishers?.length ||
+        filters.quartiles?.length ||
+        filters.impactFactorMin !== undefined ||
+        filters.impactFactorMax !== undefined ||
+        filters.citescoreMin !== undefined ||
+        filters.citescoreMax !== undefined,
+    );
+}
+
+function omitPublicationFacetFilters(
+    filters: PublicationFilters,
+    omit: PublicationFacetKey,
+): PublicationFilters {
+    const next: PublicationFilters = { ...filters };
+    if (omit === "subjects") delete next.categoryIds;
+    if (omit === "publicationTypes") delete next.publicationTypes;
+    if (omit === "accessModels") delete next.accessModels;
+    if (omit === "publishers") delete next.publishers;
+    if (omit === "quartiles") delete next.quartiles;
+    if (omit === "impactFactor") {
+        delete next.impactFactorMin;
+        delete next.impactFactorMax;
+    }
+    if (omit === "citescore") {
+        delete next.citescoreMin;
+        delete next.citescoreMax;
+    }
+    return next;
+}
+
+async function publicationFacetWhere(
+    filters: PublicationFilters,
+    search: string,
+    omit: PublicationFacetKey,
+): Promise<Prisma.AcademicPublicationWhereInput> {
+    const where = await publicationFilterWhere(omitPublicationFacetFilters(filters, omit));
+    const searchWhere = publicationSearchWhere(search);
+    return { ...where, ...(searchWhere ?? {}) };
+}
+
+function metricText(value: { toString(): string } | string | null | undefined): string | null {
+    return value === null || value === undefined ? null : String(value);
+}
+
+async function getLatestMetricRows(where: Prisma.AcademicPublicationWhereInput) {
+    const rows = await db.academicPublication.findMany({
+        where,
+        select: {
+            id: true,
+            yearlyMetrics: {
+                orderBy: publicationMetricOrder,
+                take: 1,
+                select: {
+                    quartile: true,
+                    impactFactor: true,
+                    citescore: true,
+                },
+            },
+        },
+    });
+    return rows.map(row => row.yearlyMetrics[0] ?? null);
+}
+
+async function getFilteredPublicationFacets({
+    filters = {},
+    search = "",
+}: PublicationFacetQuery): Promise<PublicationFacets> {
+    const [
+        subjectsWhere,
+        publicationTypesWhere,
+        accessModelsWhere,
+        publishersWhere,
+        quartilesWhere,
+        impactFactorWhere,
+        citescoreWhere,
+    ] = await Promise.all([
+        publicationFacetWhere(filters, search, "subjects"),
+        publicationFacetWhere(filters, search, "publicationTypes"),
+        publicationFacetWhere(filters, search, "accessModels"),
+        publicationFacetWhere(filters, search, "publishers"),
+        publicationFacetWhere(filters, search, "quartiles"),
+        publicationFacetWhere(filters, search, "impactFactor"),
+        publicationFacetWhere(filters, search, "citescore"),
+    ]);
+
+    const [
+        subjects,
+        typeRows,
+        accessRows,
+        publisherRows,
+        quartileMetrics,
+        impactFactorMetrics,
+        citescoreMetrics,
+    ] = await Promise.all([
+        db.publicationSubCategory.findMany({
+            where: { publications: { some: subjectsWhere } },
+            select: { id: true, name: true, domainId: true, domain: { select: { id: true, name: true } } },
+            orderBy: [{ domain: { name: "asc" } }, { name: "asc" }, { id: "asc" }],
+        }),
+        db.academicPublication.groupBy({
+            by: ["publicationType"],
+            where: publicationTypesWhere,
+        }),
+        db.academicPublication.groupBy({
+            by: ["openAccessType"],
+            where: accessModelsWhere,
+        }),
+        db.academicPublication.groupBy({
+            by: ["publisher"],
+            where: publishersWhere,
+        }),
+        getLatestMetricRows(quartilesWhere),
+        getLatestMetricRows(impactFactorWhere),
+        getLatestMetricRows(citescoreWhere),
+    ]);
+
+    const quartiles = [...new Set(
+        quartileMetrics
+            .map(row => row?.quartile)
+            .filter((q): q is Quartile => q !== null && q !== undefined),
+    )].sort();
+
+    const impactFactor = buildMetricFacetSummary(
+        impactFactorMetrics.map(row => metricText(row?.impactFactor)),
+        impactFactorMetrics.length,
+    );
+    const citescore = buildMetricFacetSummary(
+        citescoreMetrics.map(row => metricText(row?.citescore)),
+        citescoreMetrics.length,
+    );
+
+    return {
+        subjects,
+        publicationTypes: [
+            ...new Set(
+                typeRows
+                    .map(row => row.publicationType)
+                    .filter((v): v is PublicationType => v !== null),
+            ),
+        ].sort(),
+        accessModels: [
+            ...new Set(
+                accessRows
+                    .map(row => row.openAccessType)
+                    .filter((v): v is PublicationAccessType => v !== null),
+            ),
+        ].sort(),
+        publishers: [
+            ...new Set(
+                publisherRows
+                    .map(row => row.publisher)
+                    .filter((v): v is Publisher => v !== null),
+            ),
+        ].sort(),
+        quartiles,
+        impactFactor,
+        citescore,
+    };
+}
+
 export const PUBLICATION_FACETS_CACHE_TTL_MS = 120_000;
 
 interface CachedFacetsEntry {
@@ -403,38 +601,63 @@ interface CachedFacetsEntry {
     expiresAt: number;
 }
 
-let facetsCache: CachedFacetsEntry | null = null;
-let facetsPending: Promise<CachedFacetsEntry> | null = null;
+const facetsCache = new Map<string, CachedFacetsEntry>();
+const facetsPending = new Map<string, Promise<CachedFacetsEntry>>();
+
+function publicationFacetsCacheKey(input: PublicationFacetQuery = {}): string {
+    const filters = input.filters ?? {};
+    return JSON.stringify({
+        search: (input.search ?? "").trim(),
+        categoryIds: [...(filters.categoryIds ?? [])].sort((a, b) => a - b),
+        publicationTypes: [...(filters.publicationTypes ?? [])].sort(),
+        accessModels: [...(filters.accessModels ?? [])].sort(),
+        publishers: [...(filters.publishers ?? [])].sort(),
+        quartiles: [...(filters.quartiles ?? [])].sort(),
+        impactFactorMin: filters.impactFactorMin,
+        impactFactorMax: filters.impactFactorMax,
+        citescoreMin: filters.citescoreMin,
+        citescoreMax: filters.citescoreMax,
+    });
+}
 
 export function invalidatePublicationFacetsCache(): void {
-    facetsCache = null;
+    facetsCache.clear();
+    facetsPending.clear();
 }
 
 export async function getPublicationFacetsWithCache(
     ttlMs = PUBLICATION_FACETS_CACHE_TTL_MS,
+    input: PublicationFacetQuery = {},
 ): Promise<{ data: PublicationFacets; cache: "HIT" | "MISS"; maxAgeSeconds: number }> {
+    const key = publicationFacetsCacheKey(input);
     const now = Date.now();
-    if (facetsCache && facetsCache.expiresAt > now) {
-        const maxAgeSeconds = Math.max(0, Math.floor((facetsCache.expiresAt - now) / 1000));
-        return { data: facetsCache.data, cache: "HIT", maxAgeSeconds };
+    const cached = facetsCache.get(key);
+    if (cached && cached.expiresAt > now) {
+        const maxAgeSeconds = Math.max(0, Math.floor((cached.expiresAt - now) / 1000));
+        return { data: cached.data, cache: "HIT", maxAgeSeconds };
     }
 
-    if (!facetsPending) {
-        facetsPending = getPublicationFacets()
+    let pending = facetsPending.get(key);
+    if (!pending) {
+        pending = (hasPublicationFacetFilters(input)
+            ? getFilteredPublicationFacets(input)
+            : getPublicationFacets()
+        )
             .then(data => {
                 const entry: CachedFacetsEntry = {
                     data,
                     expiresAt: Date.now() + ttlMs,
                 };
-                facetsCache = entry;
+                facetsCache.set(key, entry);
                 return entry;
             })
             .finally(() => {
-                facetsPending = null;
+                facetsPending.delete(key);
             });
+        facetsPending.set(key, pending);
     }
 
-    const entry = await facetsPending;
+    const entry = await pending;
     const maxAgeSeconds = Math.max(0, Math.floor((entry.expiresAt - Date.now()) / 1000));
     return { data: entry.data, cache: "MISS", maxAgeSeconds };
 }
