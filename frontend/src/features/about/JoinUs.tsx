@@ -6,7 +6,7 @@ import getButtonClasses from "@/src/components/ui/Button/button.style";
 export default function JoinUs() {
   return (
     <section id="join-us" aria-labelledby="join-us-heading">
-      <div className="flex flex-col items-center gap-4 rounded-3xl bg-neutral-50/5 px-6 py-10.5 shadow-[0px_2px_5px_0px_#70B5DF] sm:px-8 md:flex-row md:gap-5 md:px-10 lg:gap-6 lg:px-17.5">
+      <div className="flex flex-col items-center gap-4 rounded-3xl bg-neutral-50/5 p-6 shadow-[0px_2px_5px_0px_#70B5DF] sm:p-8 md:flex-row md:gap-5 lg:gap-6">
         <div className="flex-1 space-y-3">
           <div className="flex items-center justify-center gap-3 md:justify-start">
             <AccountMultiplePlusIcon className="h-10 w-10 shrink-0 text-accent-400" />
