@@ -73,6 +73,9 @@ describe("/about Mission page", () => {
     await renderPage("team");
 
     expect(fetchTeams).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("heading", { name: /Inside the Nexus Collective/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Software Engineering Team")).toBeInTheDocument();
     expect(screen.getByText("Amr Wahidi")).toBeInTheDocument();
     expect(document.getElementById("join-us")).toBeInTheDocument();
@@ -82,6 +85,9 @@ describe("/about Mission page", () => {
   it("shows Contact Us on the contact tab without loading teams", async () => {
     await renderPage("contact");
 
+    expect(
+      screen.getByRole("heading", { name: /Inside the Nexus Collective/i }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /Start a Conversation/i }),
     ).toBeInTheDocument();

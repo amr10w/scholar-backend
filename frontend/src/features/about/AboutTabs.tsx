@@ -36,7 +36,7 @@ export default function AboutTabs({ activeTab }: { activeTab: MissionTab }) {
   return (
     <nav
       aria-label="Mission sections"
-      className="relative z-10 flex w-full items-center justify-center gap-2 overflow-x-auto pb-1"
+      className="relative z-10 flex w-full items-center gap-2 overflow-x-auto pb-1"
     >
       {MISSION_TABS.map((tab) => {
         const active = tab.id === activeTab;
@@ -46,7 +46,7 @@ export default function AboutTabs({ activeTab }: { activeTab: MissionTab }) {
             key={tab.id}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className={`shrink-0 rounded-xl px-5 py-2.5 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 sm:px-6 ${
+            className={`shrink-0 rounded-xl px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 sm:px-6 sm:text-base ${
               active
                 ? "bg-accent-700/30 text-accent-200"
                 : "text-neutral-200 hover:bg-overlay/5 hover:text-neutral-50"

@@ -38,11 +38,11 @@ export default async function MissionPage({ searchParams }: MissionPageProps) {
 
   return (
     <main className="mx-auto max-w-7xl px-5 pb-14 pt-26 font-main tracking-display lg:py-21.5">
+      <AboutTitle />
       <AboutTabs activeTab={activeTab} />
 
       {activeTab === "about" ? (
-        <div className="space-y-14 pt-6 md:space-y-16 lg:space-y-20">
-          <AboutTitle />
+        <div className="space-y-14 pt-10 md:space-y-16 md:pt-12 lg:space-y-20 lg:pt-14">
           <Pillars />
           <WhyNexus />
         </div>
