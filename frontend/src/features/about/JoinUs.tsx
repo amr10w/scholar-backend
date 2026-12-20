@@ -17,11 +17,11 @@ export default function JoinUs() {
           </span>
           <h2
             id="join-us-heading"
-            className="text-4xl font-medium capitalize leading-12.5 text-neutral-50 lg:text-5xl"
+            className="text-2xl font-semibold leading-tight text-neutral-50 sm:text-3xl"
           >
             Join <span className="text-accent-400">Us</span>
           </h2>
-          <p className="text-lg font-light leading-7.5 text-neutral-100 lg:text-xl">
+          <p className="text-base font-normal leading-relaxed text-neutral-100">
             We&apos;re always looking for researchers, developers, and industry
             experts who share our mission. Reach out and tell us how you&apos;d
             like to contribute.
@@ -31,13 +31,13 @@ export default function JoinUs() {
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row md:flex-col lg:flex-row">
           <a
             href="mailto:info@scholarnexus.ai?subject=Joining%20the%20Nexus%20Team"
-            className={`${getButtonClasses({ variant: "solid", intent: "accent", size: "2xl" })} w-full`}
+            className={`${getButtonClasses({ variant: "solid", intent: "accent", size: "xl" })} w-full`}
           >
             Join the Team
           </a>
           <Link
             href="/about?tab=contact#contact"
-            className={`${getButtonClasses({ variant: "outlined", intent: "accent", size: "2xl" })} w-full`}
+            className={`${getButtonClasses({ variant: "outlined", intent: "accent", size: "xl" })} w-full`}
           >
             Contact Us
           </Link>
