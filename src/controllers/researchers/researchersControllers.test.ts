@@ -266,9 +266,10 @@ describe("researchersControllers (universityStaff)", () => {
         expect(whereConditions(1)).toContain("Mansoura");
         expect(whereConditions(1)).toContain('"id":{"in":[7]}');
         expect(whereConditions(2)).toContain("Mansoura");
-        // Topics are narrowed to related interests from matching researchers
+        // Topics facet keeps other topics selectable (own filter omitted),
+        // while still applying the other active filters.
         expect(whereConditions(3)).toContain("Mansoura");
-        expect(whereConditions(3)).toContain('"id":{"in":[7]}');
+        expect(whereConditions(3)).not.toContain('"id":{"in":[7]}');
     });
 
     it("returns cached unfiltered facets but does not cache filtered facets", async () => {

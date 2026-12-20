@@ -215,9 +215,7 @@ async function queryResearcherFacets(filters: ResearcherFilterState): Promise<Re
     const universitiesWhere = whereFor("universities");
     const facultiesWhere = whereFor("faculties");
     const departmentsWhere = whereFor("departments");
-    // Research interests are multi-valued tags, so selected topics also narrow
-    // the topic options to related interests of matching researchers.
-    const topicsWhere = buildResearcherWhere(filters, { topicStaffIds });
+    const topicsWhere = whereFor("topics");
 
     const [universityRows, facultyRows, departmentRows, topicRows] = await Promise.all([
         universitiesWhere === null
