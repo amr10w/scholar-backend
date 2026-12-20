@@ -80,7 +80,7 @@ export default function TeamCard({
   return (
     <article
       aria-label={name}
-      className="flex h-full min-w-0 flex-col gap-4 rounded-2xl border border-primary-300/60 bg-brand-gradient p-4 transition-all duration-200 hover:border-accent-300/80 hover:shadow-[0_0_14px_rgba(112,181,223,0.28)]"
+      className="flex h-full min-w-0 flex-col gap-4 rounded-2xl border border-primary-300/60 p-4 transition-all duration-200 hover:border-accent-300/80 hover:shadow-[0_0_14px_rgba(112,181,223,0.28)]"
     >
       {/* identity */}
       <div className="flex min-w-0 items-start gap-3">
