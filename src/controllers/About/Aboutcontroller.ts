@@ -1,7 +1,16 @@
 import { db } from "../../db/db_config.js";
 
-// Meet Our Teams 
+// Meet Our Teams
+const TEAM_NAMES = {
+    PRODUCT_OPERATIONS: "Product & Operations Team",
+    SOFTWARE_ENGINEERING: "Software Engineering Team",
+    DATA_ANALYTICS: "Data & Analytics Team",
+    QUALITY_ASSURANCE: "Quality Assurance Team",
+};
+
 const formatTeamName = (value) => {
+    if (TEAM_NAMES[value]) return TEAM_NAMES[value];
+
     const words = String(value)
         .toLowerCase()
         .split(/[\s_]+/)
