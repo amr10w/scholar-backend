@@ -4,6 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import SearchableFacet from "./SearchableFacet";
 
+const TOPIC_OPTIONS = [
+  { value: "food", label: "Food Science" },
+  { value: "nlp", label: "NLP" },
+];
+
 function UniversityFilter() {
   const [selected, setSelected] = useState<string[]>([]);
   return (
@@ -53,5 +58,39 @@ describe("SearchableFacet", () => {
     expect(
       screen.getByRole("button", { name: "Remove Ain Shams University" }),
     ).toHaveFocus();
+  });
+
+  it("keeps the accordion header and shows a content skeleton while loading", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <SearchableFacet
+        label="Topics"
+        options={TOPIC_OPTIONS}
+        selected={[]}
+        loading
+        onChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Topics" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Topics" }));
+    expect(screen.getByText("Loading options…")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("checkbox", { name: "Food Science" }),
+    ).toBeNull();
+
+    rerender(
+      <SearchableFacet
+        label="Topics"
+        options={TOPIC_OPTIONS}
+        selected={[]}
+        loading={false}
+        onChange={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole("checkbox", { name: "Food Science" }),
+    ).toBeVisible();
+    expect(screen.queryByText("Loading options…")).toBeNull();
   });
 });

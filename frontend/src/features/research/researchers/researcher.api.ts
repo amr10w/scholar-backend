@@ -207,8 +207,26 @@ export async function fetchResearchers(
   };
 }
 
-export async function fetchResearcherFacets(signal?: AbortSignal): Promise<ResearcherFacets> {
-  const { data } = await api.get<ApiResponse<ResearcherFacets>>("/researchers/filters", { signal });
+export function buildResearcherFacetParams(
+  query: ResearcherQuery = {},
+): Record<string, string | string[]> {
+  const params = buildResearcherParams({ ...query, page: undefined, limit: undefined });
+  delete params.page;
+  delete params.limit;
+  delete params.sortBy;
+  delete params.sortOrder;
+  return params as Record<string, string | string[]>;
+}
+
+export async function fetchResearcherFacets(
+  signal?: AbortSignal,
+  query: ResearcherQuery = {},
+): Promise<ResearcherFacets> {
+  const { data } = await api.get<ApiResponse<ResearcherFacets>>("/researchers/filters", {
+    params: buildResearcherFacetParams(query),
+    paramsSerializer: { indexes: null },
+    signal,
+  });
   return {
     topics: Array.isArray(data?.data?.topics) ? data.data.topics : [],
     departments: Array.isArray(data?.data?.departments) ? data.data.departments : [],

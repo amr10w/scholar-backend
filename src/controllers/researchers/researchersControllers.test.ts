@@ -188,14 +188,19 @@ describe("researchersControllers (universityStaff)", () => {
     });
 
     it("returns and caches researcher facets including faculties", async () => {
-        vi.mocked(db.$queryRaw)
-            .mockResolvedValueOnce([{ name: "AUC" }, { name: "Cairo" }])
-            .mockResolvedValueOnce([{ name: "Engineering" }])
-            .mockResolvedValueOnce([{ name: "Physics" }])
-            .mockResolvedValueOnce([{ topic: "Artificial Intelligence" }]);
+        vi.mocked(db.universityStaff.findMany)
+            .mockResolvedValueOnce([
+                { university: { name: "AUC" } },
+                { university: { name: "Cairo" } },
+            ] as never)
+            .mockResolvedValueOnce([{ faculty: { name: "Engineering" } }] as never)
+            .mockResolvedValueOnce([{ department: { name: "Physics" } }] as never)
+            .mockResolvedValueOnce([
+                { researchInterests: ["Artificial Intelligence"] },
+            ] as never);
 
         const res1 = mockRes();
-        await getResearcherFacets({} as never, res1 as never, vi.fn());
+        await getResearcherFacets({ query: {} } as never, res1 as never, vi.fn());
         expect(res1.json).toHaveBeenCalledWith({
             success: true,
             data: {
@@ -205,12 +210,78 @@ describe("researchersControllers (universityStaff)", () => {
                 universities: ["AUC", "Cairo"],
             },
         });
-        expect(db.$queryRaw).toHaveBeenCalledTimes(4);
+        expect(db.universityStaff.findMany).toHaveBeenCalledTimes(4);
 
         // Second call hits in-memory cache
         const res2 = mockRes();
-        await getResearcherFacets({} as never, res2 as never, vi.fn());
-        expect(db.$queryRaw).toHaveBeenCalledTimes(4);
+        await getResearcherFacets({ query: {} } as never, res2 as never, vi.fn());
+        expect(db.universityStaff.findMany).toHaveBeenCalledTimes(4);
+    });
+
+    it("narrows researcher facet options using the active filters", async () => {
+        vi.mocked(db.$queryRaw).mockResolvedValueOnce([{ id: 7 }] as never);
+        vi.mocked(db.universityStaff.findMany)
+            .mockResolvedValueOnce([{ university: { name: "Mansoura" } }] as never)
+            .mockResolvedValueOnce([{ faculty: { name: "Agriculture" } }] as never)
+            .mockResolvedValueOnce([{ department: { name: "Food Industries" } }] as never)
+            .mockResolvedValueOnce([
+                { researchInterests: ["Food Science", "Food Chemistry", "unknown"] },
+            ] as never);
+
+        const res = mockRes();
+        await getResearcherFacets(
+            {
+                query: {
+                    topics: ["Food Science"],
+                    universities: ["Mansoura"],
+                },
+            } as never,
+            res as never,
+            vi.fn(),
+        );
+
+        expect(res.json).toHaveBeenCalledWith({
+            success: true,
+            data: {
+                topics: ["Food Chemistry", "Food Science"],
+                departments: ["Food Industries"],
+                faculties: ["Agriculture"],
+                universities: ["Mansoura"],
+            },
+        });
+
+        const calls = vi.mocked(db.universityStaff.findMany).mock.calls;
+        expect(calls).toHaveLength(4);
+        const whereConditions = (index: number) => {
+            const where = calls[index][0].where as {
+                AND?: Record<string, unknown>[];
+            };
+            return JSON.stringify(where?.AND ?? []);
+        };
+
+        // Universities facet keeps other universities selectable (own filter omitted)
+        expect(whereConditions(0)).toContain('"id":{"in":[7]}');
+        expect(whereConditions(0)).not.toContain("Mansoura");
+        // Other facets are narrowed by both active filters
+        expect(whereConditions(1)).toContain("Mansoura");
+        expect(whereConditions(1)).toContain('"id":{"in":[7]}');
+        expect(whereConditions(2)).toContain("Mansoura");
+        // Topics facet keeps other topics selectable (own filter omitted),
+        // while still applying the other active filters.
+        expect(whereConditions(3)).toContain("Mansoura");
+        expect(whereConditions(3)).not.toContain('"id":{"in":[7]}');
+    });
+
+    it("returns cached unfiltered facets but does not cache filtered facets", async () => {
+        vi.mocked(db.$queryRaw).mockResolvedValue([{ id: 7 }] as never);
+        vi.mocked(db.universityStaff.findMany).mockResolvedValue([] as never);
+        const res1 = mockRes();
+        await getResearcherFacets({ query: { topics: "Food Science" } } as never, res1 as never, vi.fn());
+        const firstCount = vi.mocked(db.universityStaff.findMany).mock.calls.length;
+
+        const res2 = mockRes();
+        await getResearcherFacets({ query: { topics: "Food Science" } } as never, res2 as never, vi.fn());
+        expect(vi.mocked(db.universityStaff.findMany).mock.calls.length).toBeGreaterThan(firstCount);
     });
 
     it("fetches researcher by id with 400/404 handling", async () => {

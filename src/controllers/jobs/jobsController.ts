@@ -79,20 +79,153 @@ function expandCountryAliases(values: string[]): string[] {
     return [...expanded];
 }
 
-export const getJobFacets: RequestHandler = asyncHandler(async (_req, res) => {
-    const [jobsWithBranch, disciplines, companies, sources] = await Promise.all([
+type JobFacetKey = "countries" | "disciplines" | "companies" | "source";
+
+interface JobFilterState {
+    search?: string;
+    country?: string;
+    discipline?: string;
+    company?: string;
+    source?: string;
+    type?: string;
+    seniority?: string;
+    countries: string[];
+    disciplines: string[];
+    companyIds: number[];
+}
+
+function queryString(value: unknown): string | undefined {
+    if (Array.isArray(value)) {
+        return queryString(value[0]);
+    }
+    return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function parseJobFilters(query: Record<string, unknown>): JobFilterState {
+    return {
+        search: queryString(query.search),
+        country: queryString(query.country),
+        discipline: queryString(query.discipline),
+        company: queryString(query.company),
+        source: queryString(query.source),
+        type: queryString(query.type),
+        seniority: queryString(query.seniority),
+        countries: readFacetValues(query.countries),
+        disciplines: readFacetValues(query.disciplines),
+        companyIds: readFacetValues(query.companyIds)
+            .filter(value => /^[1-9]\d*$/.test(value) && Number(value) <= 2_147_483_647)
+            .map(Number),
+    };
+}
+
+function buildJobWhere(filters: JobFilterState, omit?: JobFacetKey): any {
+    const { search, country, discipline, company, source, type, seniority, countries, disciplines, companyIds } = filters;
+
+    return {
+        ...(search && {
+            OR: [
+                {
+                    title: {
+                        contains: search,
+                        mode: "insensitive" as const,
+                    },
+                },
+                {
+                    description: {
+                        contains: search,
+                        mode: "insensitive" as const,
+                    },
+                },
+                {
+                    requirements: {
+                        contains: search,
+                        mode: "insensitive" as const,
+                    },
+                },
+            ],
+        }),
+
+        ...(omit !== "disciplines" &&
+            (disciplines.length ? { industry: { in: disciplines, mode: "insensitive" } } : discipline && {
+                industry: {
+                    contains: discipline,
+                    mode: "insensitive" as const,
+                },
+            })),
+
+        ...(omit !== "source" && source && {
+            source: {
+                equals: source.trim(),
+                mode: "insensitive" as const,
+            },
+        }),
+
+        ...(type && {
+            type: type as any,
+        }),
+
+        ...(seniority && {
+            seniority: seniority as any,
+        }),
+
+        ...(omit !== "companies" && companyIds.length && { companyId: { in: companyIds } }),
+
+        ...(omit !== "companies" && company && {
+            // Keep company matching separate from the keyword search OR.
+            AND: [
+                {
+                    OR: [
+                        ...(isNaN(parseInt(company, 10))
+                            ? []
+                            : [{ companyId: parseInt(company, 10) }]),
+                        {
+                            company: {
+                                name: {
+                                    contains: company,
+                                    mode: "insensitive" as const,
+                                },
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
+
+        ...(omit !== "countries" &&
+            (countries.length ? { branch: { country: { in: expandCountryAliases(countries), mode: "insensitive" } } } : country && {
+                branch: {
+                    country: {
+                        contains: country,
+                        mode: "insensitive" as const,
+                    },
+                },
+            })),
+    };
+}
+
+export const getJobFacets: RequestHandler = asyncHandler(async (req, res) => {
+    const filters = parseJobFilters((req.query ?? {}) as Record<string, unknown>);
+
+    const [jobsWithBranch, disciplineRows, companies, sourceRows] = await Promise.all([
         db.job.findMany({
+            where: buildJobWhere(filters, "countries"),
             select: {
                 branch: { select: { country: true } },
             },
         }),
-        db.job.groupBy({ by: ["industry"] }),
+        db.job.findMany({
+            where: buildJobWhere(filters, "disciplines"),
+            select: { industry: true },
+        }),
         db.company.findMany({
-            where: { jobs: { some: {} } },
+            where: { jobs: { some: buildJobWhere(filters, "companies") } },
             select: { id: true, name: true },
             orderBy: [{ name: "asc" }, { id: "asc" }],
         }),
-        db.job.groupBy({ by: ["source"] }),
+        db.job.findMany({
+            where: buildJobWhere(filters, "source"),
+            select: { source: true },
+        }),
     ]);
 
     const countryCounts: Record<string, number> = {};
@@ -103,12 +236,12 @@ export const getJobFacets: RequestHandler = asyncHandler(async (_req, res) => {
         }
     }
     const countries = Object.keys(countryCounts).sort((a, b) => a.localeCompare(b));
-    const sourceValues = catalogFacetValues(sources.map(row => row.source));
+    const sourceValues = catalogFacetValues(sourceRows.map(row => row.source));
 
     res.json({ success: true, data: {
         countries,
         countryCounts,
-        disciplines: catalogFacetValues(disciplines.map(row => row.industry)),
+        disciplines: catalogFacetValues(disciplineRows.map(row => row.industry)),
         companies,
         sources: sourceValues.length > 0 ? sourceValues : ["linkedin", "wuzzuf"],
     } });
@@ -121,13 +254,6 @@ export const getJobsController = async (req, res) => {
             limit = "10",
             sortBy = "id",
             sortOrder = "asc",
-            search,
-            country,
-            discipline,
-            company,
-            source,
-            type,
-            seniority,
         } = req.query;
 
         const pageNumber = Math.max(1, parseInt(page as string, 10) || 1);
@@ -151,90 +277,8 @@ export const getJobsController = async (req, res) => {
 
         const sortDirection = sortOrder === "asc" ? "asc" : "desc";
 
-        const countries = readFacetValues(req.query.countries);
-        const disciplines = readFacetValues(req.query.disciplines);
-        const companyIds = readFacetValues(req.query.companyIds)
-            .filter(value => /^[1-9]\d*$/.test(value) && Number(value) <= 2_147_483_647)
-            .map(Number);
-
-        const where: any = {
-            ...(search && {
-                OR: [
-                    {
-                        title: {
-                            contains: search as string,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        description: {
-                            contains: search as string,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                    {
-                        requirements: {
-                            contains: search as string,
-                            mode: "insensitive" as const,
-                        },
-                    },
-                ],
-            }),
-
-            ...(disciplines.length ? { industry: { in: disciplines, mode: "insensitive" } } : discipline && {
-                industry: {
-                    contains: discipline as string,
-                    mode: "insensitive" as const,
-                },
-            }),
-
-            ...(source && {
-                source: {
-                    equals: String(source).trim(),
-                    mode: "insensitive" as const,
-                },
-            }),
-
-            ...(type && {
-                type: type as any,
-            }),
-
-            ...(seniority && {
-                seniority: seniority as any,
-            }),
-
-            ...(companyIds.length && { companyId: { in: companyIds } }),
-
-            ...(company && {
-                // Keep company matching separate from the keyword search OR.
-                AND: [
-                    {
-                        OR: [
-                            ...(isNaN(parseInt(company as string, 10))
-                                ? []
-                                : [{ companyId: parseInt(company as string, 10) }]),
-                            {
-                                company: {
-                                    name: {
-                                        contains: company as string,
-                                        mode: "insensitive" as const,
-                                    },
-                                },
-                            },
-                        ],
-                    },
-                ],
-            }),
-
-            ...(countries.length ? { branch: { country: { in: expandCountryAliases(countries), mode: "insensitive" } } } : country && {
-                branch: {
-                    country: {
-                        contains: country as string,
-                        mode: "insensitive" as const,
-                    },
-                },
-            }),
-        };
+        const filters = parseJobFilters((req.query ?? {}) as Record<string, unknown>);
+        const where: any = buildJobWhere(filters);
 
         const [jobs, total] = await Promise.all([
             db.job.findMany({

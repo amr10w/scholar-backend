@@ -191,6 +191,38 @@ function toApiWritePayload(
 
 export const PUBLICATIONS_PAGE_SIZE = 12;
 
+/** Active filters in the shape GET /api/publications/filters understands. */
+export function buildPublicationFacetParams(
+  filters: Partial<PublicationFilters> = {},
+  search = "",
+): Record<string, string> {
+  const params: Record<string, string> = {};
+  const trimmedSearch = search.trim();
+  if (trimmedSearch) params.search = trimmedSearch;
+  if (filters.categoryIds?.length) params.categoryIds = filters.categoryIds.join(",");
+  if (filters.publicationTypes?.length) {
+    params.publicationTypes = filters.publicationTypes.join(",");
+  }
+  if (filters.accessModels?.length) {
+    params.accessModels = filters.accessModels.join(",");
+  }
+  if (filters.publishers?.length) params.publishers = filters.publishers.join(",");
+  if (filters.quartiles?.length) params.quartiles = filters.quartiles.join(",");
+  if (filters.impactFactorMin !== undefined && filters.impactFactorMin !== "") {
+    params.impactFactorMin = filters.impactFactorMin;
+  }
+  if (filters.impactFactorMax !== undefined && filters.impactFactorMax !== "") {
+    params.impactFactorMax = filters.impactFactorMax;
+  }
+  if (filters.citescoreMin !== undefined && filters.citescoreMin !== "") {
+    params.citescoreMin = filters.citescoreMin;
+  }
+  if (filters.citescoreMax !== undefined && filters.citescoreMax !== "") {
+    params.citescoreMax = filters.citescoreMax;
+  }
+  return params;
+}
+
 export function buildPublicationParams({
   search,
   page = 1,

@@ -157,6 +157,37 @@ export function buildJobsQuery(filters: JobFilters): string {
   return params.toString();
 }
 
+/** Active filters in the shape GET /api/jobs/filters understands. */
+export function buildJobFacetParams(
+  filters: Partial<JobFilters> = {},
+): Record<string, string | string[]> {
+  const params: Record<string, string | string[]> = {};
+  const search = filters.search?.trim();
+  if (search) params.search = search;
+  if (filters.source?.trim()) params.source = filters.source.trim();
+  if (filters.type) params.type = filters.type;
+  if (filters.seniority) params.seniority = filters.seniority;
+  for (const key of ["countries", "disciplines", "companyIds"] as const) {
+    const values = (filters[key] ?? [])
+      .map((value) => String(value).trim())
+      .filter(Boolean);
+    if (values.length) params[key] = values;
+  }
+  return params;
+}
+
+export function buildJobFacetQuery(filters: Partial<JobFilters> = {}): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(buildJobFacetParams(filters))) {
+    if (Array.isArray(value)) {
+      for (const item of value) params.append(key, item);
+    } else {
+      params.set(key, value);
+    }
+  }
+  return params.toString();
+}
+
 export async function fetchJobs(
   query: string,
   signal?: AbortSignal,
@@ -183,11 +214,17 @@ export async function fetchJobs(
   }
 }
 
-export async function fetchJobFacets(signal?: AbortSignal): Promise<JobFacets> {
+export async function fetchJobFacets(
+  signal?: AbortSignal,
+  query = "",
+): Promise<JobFacets> {
   try {
     const { data } = await api.get<ApiResponse<Partial<JobFacets>>>(
       "/jobs/filters",
-      { signal },
+      {
+        params: query ? new URLSearchParams(query) : undefined,
+        signal,
+      },
     );
     const payload = data?.data ?? {};
     const countries = Array.isArray(payload.countries)

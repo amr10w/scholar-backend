@@ -7,6 +7,7 @@ import SearchableFacet, {
 import { ChevronDown } from "lucide-react";
 import ResearchYearFilter from "../ResearchYearFilter";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
+import { buildProjectFacetParams } from "./project.api";
 import type {
   ProjectFacets,
   ProjectFilters,
@@ -15,6 +16,8 @@ import type {
 
 interface ProjectFiltersPanelProps {
   filters: ProjectFilters;
+  /** Debounced filters used to narrow the available facet options. */
+  facetFilters?: ProjectFilters;
   onChange: (filters: ProjectFilters) => void;
 }
 
@@ -72,6 +75,7 @@ const SPONSORSHIP_OPTIONS: { value: Sponsorship; label: string }[] = [
 
 const ProjectFiltersPanel = ({
   filters,
+  facetFilters = filters,
   onChange,
 }: ProjectFiltersPanelProps) => {
   const set = (patch: Partial<ProjectFilters>) =>
@@ -79,18 +83,23 @@ const ProjectFiltersPanel = ({
 
   return (
     <div className="flex w-full flex-col gap-1">
-      <CatalogFacetLoader<ProjectFacets> catalog="projects">
-        {(facets) => (
+      <CatalogFacetLoader<ProjectFacets>
+        catalog="projects"
+        filters={buildProjectFacetParams(facetFilters)}
+      >
+        {(facets, { loading }) => (
           <>
             <SearchableFacet
               label="University"
-              options={textFacetOptions(facets.universities)}
+              loading={loading}
+              options={textFacetOptions(facets?.universities ?? [])}
               selected={filters.universities}
               onChange={(universities) => set({ universities })}
             />
             <SearchableFacet
               label="Project Field"
-              options={textFacetOptions(facets.fields)}
+              loading={loading}
+              options={textFacetOptions(facets?.fields ?? [])}
               selected={filters.projectFields}
               onChange={(projectFields) => set({ projectFields })}
             />

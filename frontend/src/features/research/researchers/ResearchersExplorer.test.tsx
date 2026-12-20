@@ -25,6 +25,10 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 
+const { facetLoaderFilters } = vi.hoisted(() => ({
+  facetLoaderFilters: [] as unknown[],
+}));
+
 const {
   fetchResearchers,
   fetchResearcher,
@@ -68,9 +72,17 @@ const FACETS: ResearcherFacets = {
 vi.mock("@/src/components/catalog/CatalogFacetLoader", () => ({
   default: ({
     children,
+    filters,
   }: {
-    children: (facets: ResearcherFacets) => ReactNode;
-  }) => children(FACETS),
+    children: (
+      facets: ResearcherFacets,
+      state: { loading: boolean },
+    ) => ReactNode;
+    filters?: unknown;
+  }) => {
+    facetLoaderFilters.push(filters);
+    return children(FACETS, { loading: false });
+  },
 }));
 
 function makePage(
@@ -125,6 +137,7 @@ beforeEach(() => {
   fetchResearcher.mockReset();
   fetchScholarProfile.mockReset().mockResolvedValue(makeScholarProfile());
   isNotFoundError.mockReset().mockReturnValue(false);
+  facetLoaderFilters.length = 0;
 });
 
 afterEach(() => {
@@ -267,6 +280,18 @@ describe("ResearchersExplorer", () => {
       expect.any(AbortSignal),
     );
     expect(screen.getAllByRole("article")).toHaveLength(1);
+  });
+
+  it("passes active filters to the facet loader so unrelated options are removed", async () => {
+    fetchResearchers.mockResolvedValue(makePage([RESEARCHERS[1]]));
+    render(<ResearchersExplorer initialPage={makePage(RESEARCHERS)} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Topics" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "NLP" }));
+    act(() => vi.advanceTimersByTime(300));
+    await flushAsync();
+
+    expect(facetLoaderFilters.at(-1)).toEqual({ topics: ["NLP"] });
   });
 
   it("navigates pages via numbered pagination and resets to page 1 on filter change", async () => {

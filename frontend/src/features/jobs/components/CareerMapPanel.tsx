@@ -15,12 +15,14 @@ import {
 import { CatalogCardsSkeleton } from "@/src/components/catalog/CatalogCard";
 import CatalogPagination from "@/src/components/catalog/CatalogPagination";
 import Button from "@/src/components/ui/Button/Button";
+import FacetOptionsSkeleton from "@/src/components/ui/FacetOptionsSkeleton/FacetOptionsSkeleton";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
 import FilterPill from "@/src/components/ui/FilterPill/FilterPill";
 import { Input } from "@/src/components/ui/InputField/Input";
 import { OptionList } from "@/src/components/ui/OptionList/OptionList";
 import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
 import {
+  buildJobFacetQuery,
   buildJobsQuery,
   fetchJobFacets,
   fetchJobs,
@@ -67,39 +69,46 @@ export default function CareerMapPanel({
   );
   const lastVisitedOpenRef = useRef<string | null>(null);
 
+  // Debounced search shared by the jobs list and filter options
+  const debouncedSearch = useDebouncedValue(filters.search, 300);
+  const appliedFilters: JobFilters = { ...filters, search: debouncedSearch };
+  const facetQuery = buildJobFacetQuery(appliedFilters);
+
   // Independent facets loading (failure never blocks jobs list)
   const [facetsRetry, setFacetsRetry] = useState(0);
+  const facetsRequestKey = JSON.stringify([facetQuery, facetsRetry]);
   const [facetsState, setFacetsState] = useState<{
+    key: string;
     data?: JobFacets;
     error?: string;
-    loading: boolean;
-  }>({ loading: true });
+  }>();
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchJobFacets(controller.signal)
+    fetchJobFacets(controller.signal, facetQuery)
       .then((data) => {
         if (!controller.signal.aborted) {
-          setFacetsState({ data, loading: false });
+          setFacetsState({ key: facetsRequestKey, data });
         }
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted && !axios.isCancel(cause)) {
           setFacetsState({
+            key: facetsRequestKey,
             error:
               cause instanceof Error
                 ? cause.message
                 : "Couldn't load filter options.",
-            loading: false,
           });
         }
       });
     return () => controller.abort();
-  }, [facetsRetry]);
+  }, [facetsRequestKey, facetQuery]);
 
-  // Debounced jobs list fetch
-  const debouncedSearch = useDebouncedValue(filters.search, 300);
-  const appliedFilters: JobFilters = { ...filters, search: debouncedSearch };
+  const facetsReady = facetsState?.key === facetsRequestKey;
+  const facetsLoading = !facetsReady;
+  const facetsError = facetsReady ? facetsState?.error : undefined;
+
   const query = buildJobsQuery(appliedFilters);
   const [jobsRetry, setJobsRetry] = useState(0);
   const requestKey = `${query}:${jobsRetry}`;
@@ -145,7 +154,7 @@ export default function CareerMapPanel({
       : job,
   );
 
-  const facets = facetsState.data;
+  const facets = facetsReady ? facetsState?.data : undefined;
   const allBrands = facets?.companies ?? [];
   const featuredBrands = allBrands.filter((b) => b.featured);
   const otherBrands = allBrands.filter((b) => !b.featured);
@@ -237,7 +246,7 @@ export default function CareerMapPanel({
 
   const renderSidebarContent = () => (
     <div className="flex flex-col gap-3">
-      {facetsState.error && (
+      {facetsError && (
         <div
           role="alert"
           className="rounded-xl border border-danger-400/50 bg-danger-800/15 p-3 text-xs text-neutral-100"
@@ -287,8 +296,14 @@ export default function CareerMapPanel({
           />
         </div>
 
-        {facetsState.loading ? (
-          <div className="space-y-2" aria-hidden="true">
+        {facetsLoading ? (
+          <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className="space-y-2"
+          >
+            <span className="sr-only">Loading filter options…</span>
             {Array.from({ length: 5 }, (_, i) => (
               <div
                 key={i}
@@ -470,18 +485,22 @@ export default function CareerMapPanel({
                 : "All Sources"
             }
           >
-            <OptionList<string>
-              inputType="radio"
-              options={[
-                { value: "", label: "All Sources" },
-                ...sourceOptions.map((src) => ({
-                  value: src,
-                  label: formatSourceLabel(src),
-                })),
-              ]}
-              selected={[filters.source]}
-              onToggle={(val) => updateFilter("source", val)}
-            />
+            {facetsLoading ? (
+              <FacetOptionsSkeleton rows={2} />
+            ) : (
+              <OptionList<string>
+                inputType="radio"
+                options={[
+                  { value: "", label: "All Sources" },
+                  ...sourceOptions.map((src) => ({
+                    value: src,
+                    label: formatSourceLabel(src),
+                  })),
+                ]}
+                selected={[filters.source]}
+                onToggle={(val) => updateFilter("source", val)}
+              />
+            )}
           </FilterPill>
 
           <FilterPill
@@ -500,17 +519,21 @@ export default function CareerMapPanel({
                 onChange={(event) => setDisciplineSearch(event.target.value)}
                 className="w-full rounded-lg border border-neutral-500/70 bg-neutral-800/70 px-2.5 py-1.5 text-xs text-neutral-50 placeholder:text-neutral-300 focus-visible:outline-2 focus-visible:outline-accent-200"
               />
-              <OptionList<string>
-                inputType="radio"
-                options={[
-                  { value: "", label: "All Disciplines" },
-                  ...disciplineOptions.map((d) => ({ value: d, label: d })),
-                ]}
-                selected={[filters.disciplines[0] ?? ""]}
-                onToggle={(val) =>
-                  updateFilter("disciplines", val ? [val] : [])
-                }
-              />
+              {facetsLoading ? (
+                <FacetOptionsSkeleton rows={3} />
+              ) : (
+                <OptionList<string>
+                  inputType="radio"
+                  options={[
+                    { value: "", label: "All Disciplines" },
+                    ...disciplineOptions.map((d) => ({ value: d, label: d })),
+                  ]}
+                  selected={[filters.disciplines[0] ?? ""]}
+                  onToggle={(val) =>
+                    updateFilter("disciplines", val ? [val] : [])
+                  }
+                />
+              )}
             </div>
           </FilterPill>
 

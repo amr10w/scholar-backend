@@ -168,7 +168,11 @@ const ProjectsExplorer = ({
           />
         }
         filters={
-          <ProjectFiltersPanel filters={filters} onChange={updateFilters} />
+          <ProjectFiltersPanel
+            filters={filters}
+            facetFilters={applied}
+            onChange={updateFilters}
+          />
         }
         activeFilterCount={
           [
