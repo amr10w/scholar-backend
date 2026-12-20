@@ -3,7 +3,7 @@ export const getAccordionClasses = (open: boolean) =>
   ${open ? "" : "h-fit"}`;
 
 export const getHeaderClasses = () =>
-  `flex items-center justify-between cursor-pointer select-none w-full`;
+  `flex items-center justify-between cursor-pointer select-none w-full pb-4`;
 
 export const getBodyClasses = (open: boolean) =>
   `transition-all duration-500 ease-in-out overflow-hidden
