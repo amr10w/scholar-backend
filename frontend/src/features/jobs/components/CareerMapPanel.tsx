@@ -75,34 +75,38 @@ export default function CareerMapPanel({
 
   // Independent facets loading (failure never blocks jobs list)
   const [facetsRetry, setFacetsRetry] = useState(0);
+  const facetsRequestKey = JSON.stringify([facetQuery, facetsRetry]);
   const [facetsState, setFacetsState] = useState<{
+    key: string;
     data?: JobFacets;
     error?: string;
-    loading: boolean;
-  }>({ loading: true });
+  }>();
 
   useEffect(() => {
     const controller = new AbortController();
     fetchJobFacets(controller.signal, facetQuery)
       .then((data) => {
         if (!controller.signal.aborted) {
-          setFacetsState({ data, loading: false });
+          setFacetsState({ key: facetsRequestKey, data });
         }
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted && !axios.isCancel(cause)) {
-          setFacetsState((previous) => ({
-            data: previous.data,
+          setFacetsState({
+            key: facetsRequestKey,
             error:
               cause instanceof Error
                 ? cause.message
                 : "Couldn't load filter options.",
-            loading: false,
-          }));
+          });
         }
       });
     return () => controller.abort();
-  }, [facetsRetry, facetQuery]);
+  }, [facetsRequestKey, facetQuery]);
+
+  const facetsReady = facetsState?.key === facetsRequestKey;
+  const facetsLoading = !facetsReady;
+  const facetsError = facetsReady ? facetsState?.error : undefined;
 
   const query = buildJobsQuery(appliedFilters);
   const [jobsRetry, setJobsRetry] = useState(0);
@@ -149,7 +153,7 @@ export default function CareerMapPanel({
       : job,
   );
 
-  const facets = facetsState.data;
+  const facets = facetsReady ? facetsState?.data : undefined;
   const allBrands = facets?.companies ?? [];
   const featuredBrands = allBrands.filter((b) => b.featured);
   const otherBrands = allBrands.filter((b) => !b.featured);
@@ -241,7 +245,7 @@ export default function CareerMapPanel({
 
   const renderSidebarContent = () => (
     <div className="flex flex-col gap-3">
-      {facetsState.error && (
+      {facetsError && (
         <div
           role="alert"
           className="rounded-xl border border-danger-400/50 bg-danger-800/15 p-3 text-xs text-neutral-100"
@@ -251,14 +255,7 @@ export default function CareerMapPanel({
           </p>
           <button
             type="button"
-            onClick={() => {
-              setFacetsState((previous) => ({
-                ...previous,
-                error: undefined,
-                loading: !previous.data,
-              }));
-              setFacetsRetry((v) => v + 1);
-            }}
+            onClick={() => setFacetsRetry((v) => v + 1)}
             className="mt-1.5 font-semibold text-accent-300 underline-offset-2 hover:underline cursor-pointer"
           >
             Retry
@@ -298,8 +295,14 @@ export default function CareerMapPanel({
           />
         </div>
 
-        {facetsState.loading ? (
-          <div className="space-y-2" aria-hidden="true">
+        {facetsLoading ? (
+          <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className="space-y-2"
+          >
+            <span className="sr-only">Loading filter options…</span>
             {Array.from({ length: 5 }, (_, i) => (
               <div
                 key={i}

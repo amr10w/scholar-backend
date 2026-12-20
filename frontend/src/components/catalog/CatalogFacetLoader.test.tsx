@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { apiGet } = vi.hoisted(() => ({ apiGet: vi.fn() }));
@@ -26,22 +26,27 @@ describe("CatalogFacetLoader", () => {
     apiGet.mockReset();
   });
 
-  it("reloads filter options when active filters change and passes them to the API", async () => {
-    apiGet.mockImplementation(async (_url: string, config: { params?: { topics?: string[]; universities?: string[] } }) => ({
-      data: {
-        success: true,
-        data: [
-          ...(config.params?.topics ?? ["All topics"]),
-          ...(config.params?.universities ?? ["All universities"]),
-        ],
-      },
-    }));
+  it("shows a skeleton while reloading instead of stale filter options", async () => {
+    let resolveSecond!: (value: {
+      data: { success: boolean; data: string[] };
+    }) => void;
+
+    apiGet
+      .mockResolvedValueOnce({
+        data: { success: true, data: ["Food Science"] },
+      })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSecond = resolve;
+          }),
+      );
 
     const { rerender } = render(
       <FacetHarness filters={{ topics: ["Food Science"] }} />,
     );
 
-    expect(await screen.findByText(/Food Science/)).toBeInTheDocument();
+    expect(await screen.findByText("Food Science")).toBeInTheDocument();
     expect(apiGet).toHaveBeenCalledWith(
       "/researchers/filters",
       expect.objectContaining({
@@ -66,8 +71,18 @@ describe("CatalogFacetLoader", () => {
         },
       }),
     );
+    // Previous options are hidden behind the loading skeleton.
+    expect(screen.getByText("Loading filters…")).toBeInTheDocument();
+    expect(screen.queryByText("Food Science")).toBeNull();
+
+    await act(async () => {
+      resolveSecond({
+        data: { success: true, data: ["Food Science", "Mansoura"] },
+      });
+    });
     expect(
-      await screen.findByText(/Food Science, Mansoura/),
+      await screen.findByText("Food Science, Mansoura"),
     ).toBeInTheDocument();
+    expect(screen.queryByText("Loading filters…")).toBeNull();
   });
 });

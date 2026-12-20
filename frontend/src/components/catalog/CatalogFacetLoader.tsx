@@ -9,6 +9,27 @@ export type CatalogFacetParams = Record<
   string | number | string[] | undefined
 >;
 
+type FacetLoadResult<T> = { facets: T } | { error: true };
+
+function FacetOptionsSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className="flex flex-col gap-2"
+    >
+      <span className="sr-only">Loading filters…</span>
+      {Array.from({ length: 4 }, (_, index) => (
+        <div
+          key={index}
+          className="h-10 rounded-xl border border-neutral-500/40 bg-overlay/5 motion-safe:animate-pulse"
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function CatalogFacetLoader<
   T,
   F = CatalogFacetParams,
@@ -24,9 +45,13 @@ export default function CatalogFacetLoader<
   filters?: F;
   children: (facets: T) => ReactNode;
 }) {
-  const [result, setResult] = useState<{ facets: T } | { error: true }>();
+  const [state, setState] = useState<{
+    key: string;
+    result: FacetLoadResult<T>;
+  }>();
   const [attempt, setAttempt] = useState(0);
   const filtersKey = JSON.stringify(filters ?? null);
+  const requestKey = JSON.stringify([filtersKey, attempt]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,20 +68,21 @@ export default function CatalogFacetLoader<
           .then(({ data }) => data.data);
     request
       .then((facets) => {
-        if (!controller.signal.aborted) setResult({ facets });
+        if (!controller.signal.aborted) {
+          setState({ key: requestKey, result: { facets } });
+        }
       })
       .catch(() => {
-        if (!controller.signal.aborted) setResult({ error: true });
+        if (!controller.signal.aborted) {
+          setState({ key: requestKey, result: { error: true } });
+        }
       });
     return () => controller.abort();
-  }, [catalog, load, filtersKey, attempt]);
+  }, [catalog, load, filtersKey, requestKey]);
 
-  if (!result)
-    return (
-      <p role="status" className="text-sm text-neutral-300">
-        Loading filters…
-      </p>
-    );
+  const result = state?.key === requestKey ? state.result : undefined;
+
+  if (!result) return <FacetOptionsSkeleton />;
   if ("facets" in result) return children(result.facets);
 
   return (
@@ -66,10 +92,7 @@ export default function CatalogFacetLoader<
         type="button"
         variant="link"
         intent="accent"
-        onClick={() => {
-          setResult(undefined);
-          setAttempt((value) => value + 1);
-        }}
+        onClick={() => setAttempt((value) => value + 1)}
       >
         Try again
       </Button>
