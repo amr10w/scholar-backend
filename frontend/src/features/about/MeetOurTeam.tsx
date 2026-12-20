@@ -78,7 +78,7 @@ export default function MeetOurTeam({ teams }: MeetOurTeamProps) {
           No team members have been added yet.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5">
           {teams.teams.map((team) => {
             const teamIcon =
               teamIcons[team.key as TeamKey] ?? AccountGroupIcon;
