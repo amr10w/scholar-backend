@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import FacetOptionsSkeleton from "@/src/components/ui/FacetOptionsSkeleton/FacetOptionsSkeleton";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
 import RangeField, {
   type RangeValue,
@@ -24,6 +25,7 @@ interface PublicationMetricFilterProps {
   helperText: string;
   summary: MetricFacetSummary;
   value: MetricRange;
+  loading?: boolean;
   onChange: (range: MetricRange) => void;
 }
 
@@ -32,6 +34,7 @@ export default function PublicationMetricFilter({
   helperText,
   summary,
   value,
+  loading = false,
   onChange,
 }: PublicationMetricFilterProps) {
   const model = useMemo(() => buildMetricSliderModel(summary), [summary]);
@@ -123,6 +126,18 @@ export default function PublicationMetricFilter({
       }),
     [summary.bins, model, lowTick, highTick],
   );
+
+  if (loading) {
+    return (
+      <FilterAccordion
+        label={label}
+        activeCount={isCommittedActive ? 1 : 0}
+        onClear={handleClear}
+      >
+        <FacetOptionsSkeleton rows={3} />
+      </FilterAccordion>
+    );
+  }
 
   return (
     <FilterAccordion

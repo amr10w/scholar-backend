@@ -1,6 +1,7 @@
 "use client";
 
 import CatalogFacetLoader from "@/src/components/catalog/CatalogFacetLoader";
+import FacetOptionsSkeleton from "@/src/components/ui/FacetOptionsSkeleton/FacetOptionsSkeleton";
 import SearchableFacet from "@/src/components/ui/SearchableFacet/SearchableFacet";
 import Button from "@/src/components/ui/Button/Button";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
@@ -33,6 +34,7 @@ interface FacetProps<T extends string | number> {
   label: string;
   options: { value: T; label: string; hint?: string }[];
   selected: T[];
+  loading?: boolean;
   onChange: (values: T[]) => void;
 }
 
@@ -40,6 +42,7 @@ function Facet<T extends string | number>({
   label,
   options,
   selected,
+  loading = false,
   onChange,
 }: FacetProps<T>) {
   return (
@@ -48,7 +51,9 @@ function Facet<T extends string | number>({
       activeCount={selected.length}
       onClear={() => onChange([])}
     >
-      {options.length ? (
+      {loading ? (
+        <FacetOptionsSkeleton />
+      ) : options.length ? (
         <OptionList
           options={options}
           selected={selected}
@@ -107,17 +112,20 @@ export default function PublicationFilterBar({
         catalog="publications"
         filters={buildPublicationFacetParams(filters, search)}
       >
-        {(facets) => {
+        {(facets, { loading }) => {
           const impactFactorSummary = parseMetricFacetSummary(
-            facets.impactFactor,
+            facets?.impactFactor,
           );
-          const citescoreSummary = parseMetricFacetSummary(facets.citescore);
+          const citescoreSummary = parseMetricFacetSummary(
+            facets?.citescore,
+          );
 
           return (
             <>
               <SearchableFacet
                 label="Subject"
-                options={facets.subjects.map((subject) => ({
+                loading={loading}
+                options={(facets?.subjects ?? []).map((subject) => ({
                   value: subject.id,
                   label: subject.name,
                   hint: subject.domain?.name,
@@ -127,7 +135,8 @@ export default function PublicationFilterBar({
               />
               <Facet
                 label="Publication type"
-                options={facets.publicationTypes.map((value) => ({
+                loading={loading}
+                options={(facets?.publicationTypes ?? []).map((value) => ({
                   value,
                   label: value,
                 }))}
@@ -136,19 +145,28 @@ export default function PublicationFilterBar({
               />
               <Facet
                 label="Access model"
-                options={labeledOptions(facets.accessModels, ACCESS_TYPE_LABELS)}
+                loading={loading}
+                options={labeledOptions(
+                  facets?.accessModels ?? [],
+                  ACCESS_TYPE_LABELS,
+                )}
                 selected={filters.accessModels}
                 onChange={(value) => update("accessModels", value)}
               />
               <SearchableFacet
                 label="Publisher"
-                options={labeledOptions(facets.publishers, PUBLISHER_LABELS)}
+                loading={loading}
+                options={labeledOptions(
+                  facets?.publishers ?? [],
+                  PUBLISHER_LABELS,
+                )}
                 selected={filters.publishers}
                 onChange={(value) => update("publishers", value)}
               />
               <Facet
                 label="Latest quartile"
-                options={facets.quartiles.map((value) => ({
+                loading={loading}
+                options={(facets?.quartiles ?? []).map((value) => ({
                   value,
                   label: value,
                 }))}
@@ -158,6 +176,7 @@ export default function PublicationFilterBar({
               {impactFactorSummary && (
                 <PublicationMetricFilter
                   label="Impact factor"
+                  loading={loading}
                   helperText="Excludes publications without an Impact factor."
                   summary={impactFactorSummary}
                   value={{
@@ -170,6 +189,7 @@ export default function PublicationFilterBar({
               {citescoreSummary && (
                 <PublicationMetricFilter
                   label="CiteScore"
+                  loading={loading}
                   helperText="Excludes publications without a CiteScore."
                   summary={citescoreSummary}
                   value={{

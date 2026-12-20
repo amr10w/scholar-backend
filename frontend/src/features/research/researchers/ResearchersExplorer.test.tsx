@@ -74,11 +74,14 @@ vi.mock("@/src/components/catalog/CatalogFacetLoader", () => ({
     children,
     filters,
   }: {
-    children: (facets: ResearcherFacets) => ReactNode;
+    children: (
+      facets: ResearcherFacets,
+      state: { loading: boolean },
+    ) => ReactNode;
     filters?: unknown;
   }) => {
     facetLoaderFilters.push(filters);
-    return children(FACETS);
+    return children(FACETS, { loading: false });
   },
 }));
 

@@ -15,6 +15,7 @@ import {
 import { CatalogCardsSkeleton } from "@/src/components/catalog/CatalogCard";
 import CatalogPagination from "@/src/components/catalog/CatalogPagination";
 import Button from "@/src/components/ui/Button/Button";
+import FacetOptionsSkeleton from "@/src/components/ui/FacetOptionsSkeleton/FacetOptionsSkeleton";
 import FilterAccordion from "@/src/components/ui/FilterAccordion/FilterAccordion";
 import FilterPill from "@/src/components/ui/FilterPill/FilterPill";
 import { Input } from "@/src/components/ui/InputField/Input";
@@ -484,18 +485,22 @@ export default function CareerMapPanel({
                 : "All Sources"
             }
           >
-            <OptionList<string>
-              inputType="radio"
-              options={[
-                { value: "", label: "All Sources" },
-                ...sourceOptions.map((src) => ({
-                  value: src,
-                  label: formatSourceLabel(src),
-                })),
-              ]}
-              selected={[filters.source]}
-              onToggle={(val) => updateFilter("source", val)}
-            />
+            {facetsLoading ? (
+              <FacetOptionsSkeleton rows={2} />
+            ) : (
+              <OptionList<string>
+                inputType="radio"
+                options={[
+                  { value: "", label: "All Sources" },
+                  ...sourceOptions.map((src) => ({
+                    value: src,
+                    label: formatSourceLabel(src),
+                  })),
+                ]}
+                selected={[filters.source]}
+                onToggle={(val) => updateFilter("source", val)}
+              />
+            )}
           </FilterPill>
 
           <FilterPill
@@ -514,17 +519,21 @@ export default function CareerMapPanel({
                 onChange={(event) => setDisciplineSearch(event.target.value)}
                 className="w-full rounded-lg border border-neutral-500/70 bg-neutral-800/70 px-2.5 py-1.5 text-xs text-neutral-50 placeholder:text-neutral-300 focus-visible:outline-2 focus-visible:outline-accent-200"
               />
-              <OptionList<string>
-                inputType="radio"
-                options={[
-                  { value: "", label: "All Disciplines" },
-                  ...disciplineOptions.map((d) => ({ value: d, label: d })),
-                ]}
-                selected={[filters.disciplines[0] ?? ""]}
-                onToggle={(val) =>
-                  updateFilter("disciplines", val ? [val] : [])
-                }
-              />
+              {facetsLoading ? (
+                <FacetOptionsSkeleton rows={3} />
+              ) : (
+                <OptionList<string>
+                  inputType="radio"
+                  options={[
+                    { value: "", label: "All Disciplines" },
+                    ...disciplineOptions.map((d) => ({ value: d, label: d })),
+                  ]}
+                  selected={[filters.disciplines[0] ?? ""]}
+                  onToggle={(val) =>
+                    updateFilter("disciplines", val ? [val] : [])
+                  }
+                />
+              )}
             </div>
           </FilterPill>
 

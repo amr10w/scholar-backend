@@ -23,7 +23,14 @@ const FACETS: ProjectFacets = {
 };
 
 vi.mock("@/src/components/catalog/CatalogFacetLoader", () => ({
-  default: ({ children }: { children: (facets: ProjectFacets) => ReactNode }) => children(FACETS),
+  default: ({
+    children,
+  }: {
+    children: (
+      facets: ProjectFacets,
+      state: { loading: boolean },
+    ) => ReactNode;
+  }) => children(FACETS, { loading: false }),
 }));
 
 const cards = () => screen.queryAllByRole("article");

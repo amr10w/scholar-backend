@@ -11,23 +11,8 @@ export type CatalogFacetParams = Record<
 
 type FacetLoadResult<T> = { facets: T } | { error: true };
 
-function FacetOptionsSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-      className="flex flex-col gap-2"
-    >
-      <span className="sr-only">Loading filters…</span>
-      {Array.from({ length: 4 }, (_, index) => (
-        <div
-          key={index}
-          className="h-10 rounded-xl border border-neutral-500/40 bg-overlay/5 motion-safe:animate-pulse"
-        />
-      ))}
-    </div>
-  );
+export interface CatalogFacetLoaderState {
+  loading: boolean;
 }
 
 export default function CatalogFacetLoader<
@@ -43,12 +28,18 @@ export default function CatalogFacetLoader<
   load?: (signal: AbortSignal, filters: F) => Promise<T>;
   /** Active catalog filters; changing them reloads the available options. */
   filters?: F;
-  children: (facets: T) => ReactNode;
+  /**
+   * Renders the filter controls for the current facets. While new options are
+   * loading, the last successful facets are passed with `loading: true` so the
+   * same accordions can stay mounted and show skeleton content.
+   */
+  children: (facets: T | undefined, state: CatalogFacetLoaderState) => ReactNode;
 }) {
   const [state, setState] = useState<{
     key: string;
     result: FacetLoadResult<T>;
   }>();
+  const [lastFacets, setLastFacets] = useState<T>();
   const [attempt, setAttempt] = useState(0);
   const filtersKey = JSON.stringify(filters ?? null);
   const requestKey = JSON.stringify([filtersKey, attempt]);
@@ -69,6 +60,7 @@ export default function CatalogFacetLoader<
     request
       .then((facets) => {
         if (!controller.signal.aborted) {
+          setLastFacets(facets);
           setState({ key: requestKey, result: { facets } });
         }
       })
@@ -82,8 +74,8 @@ export default function CatalogFacetLoader<
 
   const result = state?.key === requestKey ? state.result : undefined;
 
-  if (!result) return <FacetOptionsSkeleton />;
-  if ("facets" in result) return children(result.facets);
+  if (!result) return children(lastFacets, { loading: true });
+  if ("facets" in result) return children(result.facets, { loading: false });
 
   return (
     <div className="text-sm text-neutral-200">

@@ -87,17 +87,19 @@ const ProjectFiltersPanel = ({
         catalog="projects"
         filters={buildProjectFacetParams(facetFilters)}
       >
-        {(facets) => (
+        {(facets, { loading }) => (
           <>
             <SearchableFacet
               label="University"
-              options={textFacetOptions(facets.universities)}
+              loading={loading}
+              options={textFacetOptions(facets?.universities ?? [])}
               selected={filters.universities}
               onChange={(universities) => set({ universities })}
             />
             <SearchableFacet
               label="Project Field"
-              options={textFacetOptions(facets.fields)}
+              loading={loading}
+              options={textFacetOptions(facets?.fields ?? [])}
               selected={filters.projectFields}
               onChange={(projectFields) => set({ projectFields })}
             />

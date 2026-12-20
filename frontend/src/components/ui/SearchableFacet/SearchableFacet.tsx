@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Search, X } from "lucide-react";
+import FacetOptionsSkeleton from "../FacetOptionsSkeleton/FacetOptionsSkeleton";
 import FilterAccordion from "../FilterAccordion/FilterAccordion";
 import { Input } from "../InputField/Input";
 import { OptionList } from "../OptionList/OptionList";
@@ -14,11 +15,13 @@ export default function SearchableFacet<T extends string | number>({
   label,
   options,
   selected,
+  loading = false,
   onChange,
 }: {
   label: string;
   options: { value: T; label: string; hint?: string }[];
   selected: T[];
+  loading?: boolean;
   onChange: (values: T[]) => void;
 }) {
   const [search, setSearch] = useState("");
@@ -81,27 +84,35 @@ export default function SearchableFacet<T extends string | number>({
           )
         }
       >
-        {options.length > 0 && (
-          <Input
-            type="search"
-            size="sm"
-            aria-label={`Search ${label.toLowerCase()}`}
-            placeholder="Search options"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            endAdornment={<Search aria-hidden="true" className="size-4" />}
-          />
-        )}
-        {visibleOptions.length > 0 ? (
-          <OptionList
-            options={visibleOptions}
-            selected={selected}
-            onToggle={toggle}
-          />
+        {loading ? (
+          <FacetOptionsSkeleton />
         ) : (
-          <p role="status" className="text-sm text-neutral-300">
-            {options.length ? "No matching options." : "No options available."}
-          </p>
+          <>
+            {options.length > 0 && (
+              <Input
+                type="search"
+                size="sm"
+                aria-label={`Search ${label.toLowerCase()}`}
+                placeholder="Search options"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                endAdornment={<Search aria-hidden="true" className="size-4" />}
+              />
+            )}
+            {visibleOptions.length > 0 ? (
+              <OptionList
+                options={visibleOptions}
+                selected={selected}
+                onToggle={toggle}
+              />
+            ) : (
+              <p role="status" className="text-sm text-neutral-300">
+                {options.length
+                  ? "No matching options."
+                  : "No options available."}
+              </p>
+            )}
+          </>
         )}
       </FilterAccordion>
     </div>

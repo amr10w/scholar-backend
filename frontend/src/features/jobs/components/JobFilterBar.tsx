@@ -49,23 +49,26 @@ export default function JobFilterBar({
         catalog="jobs"
         filters={buildJobFacetParams(facetFilters)}
       >
-        {(facets) => (
+        {(facets, { loading }) => (
           <>
             <SearchableFacet
               label="Country"
-              options={textFacetOptions(facets.countries)}
+              loading={loading}
+              options={textFacetOptions(facets?.countries ?? [])}
               selected={filters.countries}
               onChange={(values) => update("countries", values)}
             />
             <SearchableFacet
               label="Discipline"
-              options={textFacetOptions(facets.disciplines)}
+              loading={loading}
+              options={textFacetOptions(facets?.disciplines ?? [])}
               selected={filters.disciplines}
               onChange={(values) => update("disciplines", values)}
             />
             <SearchableFacet
               label="Company"
-              options={facets.companies.map(({ id, name }) => ({
+              loading={loading}
+              options={(facets?.companies ?? []).map(({ id, name }) => ({
                 value: id,
                 label: name,
               }))}

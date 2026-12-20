@@ -16,7 +16,14 @@ import CatalogFacetLoader from "./CatalogFacetLoader";
 function FacetHarness({ filters }: { filters: { topics?: string[]; universities?: string[] } }) {
   return (
     <CatalogFacetLoader<string[]> catalog="researchers" filters={filters}>
-      {(facets) => <p>{facets.join(", ")}</p>}
+      {(facets, { loading }) => (
+        <section>
+          <h2>Accordion header</h2>
+          <div>
+            {loading ? "Loading accordion content" : (facets ?? []).join(", ")}
+          </div>
+        </section>
+      )}
     </CatalogFacetLoader>
   );
 }
@@ -71,8 +78,9 @@ describe("CatalogFacetLoader", () => {
         },
       }),
     );
-    // Previous options are hidden behind the loading skeleton.
-    expect(screen.getByText("Loading filters…")).toBeInTheDocument();
+    // Accordion stays rendered while its content switches to loading state.
+    expect(screen.getByText("Accordion header")).toBeInTheDocument();
+    expect(screen.getByText("Loading accordion content")).toBeInTheDocument();
     expect(screen.queryByText("Food Science")).toBeNull();
 
     await act(async () => {
@@ -83,6 +91,6 @@ describe("CatalogFacetLoader", () => {
     expect(
       await screen.findByText("Food Science, Mansoura"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Loading filters…")).toBeNull();
+    expect(screen.queryByText("Loading accordion content")).toBeNull();
   });
 });

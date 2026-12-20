@@ -196,14 +196,18 @@ export default function ResearcherListing({
             filters={facetFilters}
             load={fetchResearcherFacets}
           >
-            {(facets) =>
+            {(facets, { loading }) =>
               fields
-                .filter(({ key, optional }) => !optional || (facets[key]?.length ?? 0) > 0)
+                .filter(
+                  ({ key, optional }) =>
+                    loading || !optional || (facets?.[key]?.length ?? 0) > 0,
+                )
                 .map(({ key, label }) => (
                   <SearchableFacet
                     key={key}
                     label={label}
-                    options={textFacetOptions(facets[key] ?? [])}
+                    loading={loading}
+                    options={textFacetOptions(facets?.[key] ?? [])}
                     selected={filters[key]}
                     onChange={(values) => update({ ...filters, [key]: values })}
                   />
