@@ -35,14 +35,20 @@ jobs:
             tar -xzf /tmp/wireproxy.tar.gz -C /tmp wireproxy
             chmod +x /tmp/wireproxy
             printf '%s\n' "$PROTON_WG_CONF" | tr -d '\r' > /tmp/proton-wg.conf
-            printf 'WGConfig = /tmp/proton-wg.conf\n\n[Socks5]\nBindAddress = 127.0.0.1:40000\n' > /tmp/wireproxy.conf
-            /tmp/wireproxy -c /tmp/wireproxy.conf -d
-            sleep 3
-            echo "--- Runner direct IP (Azure) ---"
+            printf 'WGConfig = /tmp/proton-wg.conf\n\n[Resolve]\nResolveStrategy = ipv4\n\n[Socks5]\nBindAddress = 127.0.0.1:40000\n' > /tmp/wireproxy.conf
+            /tmp/wireproxy -n -c /tmp/wireproxy.conf
+            /tmp/wireproxy -c /tmp/wireproxy.conf > /tmp/wireproxy.log 2>&1 &
+            sleep 5
+            echo "--- Runner direct IP ---"
             curl -s https://ipinfo.io/json
             echo ""
             echo "--- Proton VPN exit IP ---"
-            curl -sf --socks5-hostname 127.0.0.1:40000 https://ipinfo.io/json
+            if ! curl -sS --max-time 20 --socks5-hostname 127.0.0.1:40000 https://ipinfo.io/json; then
+              echo ""
+              echo "--- wireproxy.log ---"
+              cat /tmp/wireproxy.log || true
+              exit 1
+            fi
             echo ""
             echo "WUZZUF_PROXY_URL=socks5h://127.0.0.1:40000" >> "$GITHUB_ENV"
           else
