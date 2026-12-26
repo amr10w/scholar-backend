@@ -28,7 +28,9 @@ describe("ResearcherCard", () => {
     expect(logo).toHaveAttribute("src", expect.stringContaining("auc"));
     expect(within(card).queryByText("SE")).toBeNull();
     expect(within(card).queryByText("AUC")).toBeNull();
-    expect(within(card).getByRole("heading", { name: FULL.name })).toBeInTheDocument();
+    const heading = within(card).getByRole("heading", { name: FULL.name });
+    expect(heading).toBeInTheDocument();
+    expect(heading).not.toHaveClass("min-h-18", "line-clamp-3");
     expect(within(card).getByText(FULL.university!)).toBeInTheDocument();
     expect(
       within(card).getByText(`${FULL.position!} · ${FULL.bio!}`),

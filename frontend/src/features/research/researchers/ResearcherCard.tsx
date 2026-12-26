@@ -41,6 +41,7 @@ const ResearcherCard = ({ researcher, onViewProfile }: ResearcherCardProps) => {
   return (
     <CatalogCard
       title={name}
+      titleClassName="line-clamp-none min-h-0"
       eyebrow={university}
       description={description}
       icon={<ResearcherAvatar id={id} initials={initials} university={university} />}

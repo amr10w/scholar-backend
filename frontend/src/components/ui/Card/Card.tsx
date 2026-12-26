@@ -16,6 +16,7 @@ interface CardProps {
   badge?: ReactNode;
   callToAction?: string;
   title?: string;
+  titleClassName?: string;
   eyebrow?: string;
   description?: string;
   className?: string;
@@ -33,6 +34,7 @@ const Card = ({
   icon,
   badge,
   title = "card title",
+  titleClassName = "",
   eyebrow,
   description,
   callToAction,
@@ -77,11 +79,12 @@ const Card = ({
         {title && (
           <h2
             title={compact ? title : undefined}
-            className={
+            className={twMerge(
               compact
                 ? "line-clamp-3 min-h-18 text-lg leading-6 font-semibold text-primary-200 normal-case break-words"
-                : "text-2xl capitalize text-neutral-50"
-            }
+                : "text-2xl capitalize text-neutral-50",
+              titleClassName,
+            )}
           >
             {title}
           </h2>
