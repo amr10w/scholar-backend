@@ -29,9 +29,10 @@ describe("ResearcherCard", () => {
     expect(within(card).queryByText("SE")).toBeNull();
     expect(within(card).queryByText("AUC")).toBeNull();
     expect(within(card).getByRole("heading", { name: FULL.name })).toBeInTheDocument();
-    expect(within(card).getByText(FULL.position!)).toBeInTheDocument();
     expect(within(card).getByText(FULL.university!)).toBeInTheDocument();
-    expect(within(card).getByText(FULL.bio!)).toHaveClass("line-clamp-2");
+    expect(
+      within(card).getByText(`${FULL.position!} · ${FULL.bio!}`),
+    ).toHaveClass("line-clamp-2");
 
     const metrics = within(card).getByRole("list", { name: "Research metrics" });
     expect(within(metrics).getAllByRole("listitem").map((item) => item.textContent)).toEqual([

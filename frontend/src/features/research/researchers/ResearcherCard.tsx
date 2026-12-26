@@ -36,11 +36,13 @@ const ResearcherCard = ({ researcher, onViewProfile }: ResearcherCardProps) => {
   const publications =
     typeof stats?.publications === "number" ? formatCompact(stats.publications) : undefined;
 
+  const description = [position, bio].filter(Boolean).join(" · ") || undefined;
+
   return (
     <CatalogCard
       title={name}
       eyebrow={university}
-      description={bio}
+      description={description}
       icon={<ResearcherAvatar id={id} initials={initials} university={university} />}
       badge={
         <button
@@ -67,7 +69,6 @@ const ResearcherCard = ({ researcher, onViewProfile }: ResearcherCardProps) => {
         </button>
       }
     >
-      {position && <p className="line-clamp-2 wrap-break-word text-neutral-200">{position}</p>}
       {(citations !== undefined || hIndex !== undefined || publications !== undefined) && (
         <ul
           aria-label="Research metrics"
