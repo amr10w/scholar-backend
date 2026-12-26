@@ -175,7 +175,7 @@ describe("ResearchersExplorer", () => {
     render(<ResearchersExplorer initialPage={makePage(RESEARCHERS)} />);
     expect(screen.getAllByRole("article")).toHaveLength(3);
     expect(
-      screen.getByPlaceholderText("Search by Researcher Name"),
+      screen.getByPlaceholderText("Search by researcher name"),
     ).toBeInTheDocument();
     expectCountLabel("Showing 1–3 of 3 researchers");
     expect(fetchResearchers).not.toHaveBeenCalled();
@@ -212,7 +212,7 @@ describe("ResearchersExplorer", () => {
     render(<ResearchersExplorer initialPage={makePage(RESEARCHERS)} />);
 
     const search = screen.getByRole("searchbox", {
-      name: "Search researchers",
+      name: "Search researchers by name",
     });
     fireEvent.change(search, { target: { value: "S" } });
     act(() => vi.advanceTimersByTime(100));
@@ -259,7 +259,7 @@ describe("ResearchersExplorer", () => {
       screen.getByRole("checkbox", { name: "American University in Cairo" }),
     );
     fireEvent.change(
-      screen.getByRole("searchbox", { name: "Search researchers" }),
+      screen.getByRole("searchbox", { name: "Search researchers by name" }),
       {
         target: { value: "Sarah El-Ghandour" },
       },
@@ -272,6 +272,7 @@ describe("ResearchersExplorer", () => {
         page: 1,
         limit: 12,
         researcher: "Sarah El-Ghandour",
+        paperTitle: "",
         topics: ["NLP", "VLSI"],
         faculties: ["Engineering"],
         departments: ["School of Sciences"],
@@ -280,6 +281,38 @@ describe("ResearchersExplorer", () => {
       expect.any(AbortSignal),
     );
     expect(screen.getAllByRole("article")).toHaveLength(1);
+  });
+
+  it("combines separate researcher name and paper title search boxes and narrows facets", async () => {
+    fetchResearchers.mockResolvedValue(makePage([RESEARCHERS[1]]));
+    render(<ResearchersExplorer initialPage={makePage(RESEARCHERS)} />);
+
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search researchers by name" }),
+      { target: { value: "  Sarah  " } },
+    );
+    fireEvent.change(
+      screen.getByRole("searchbox", {
+        name: "Search researchers by paper title",
+      }),
+      { target: { value: "  Arabic Dialects  " } },
+    );
+    act(() => vi.advanceTimersByTime(300));
+    await flushAsync();
+
+    expect(fetchResearchers).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        page: 1,
+        limit: 12,
+        researcher: "Sarah",
+        paperTitle: "Arabic Dialects",
+      }),
+      expect.any(AbortSignal),
+    );
+    expect(facetLoaderFilters.at(-1)).toEqual({
+      researcher: "Sarah",
+      paperTitle: "Arabic Dialects",
+    });
   });
 
   it("passes active filters to the facet loader so unrelated options are removed", async () => {
@@ -325,7 +358,7 @@ describe("ResearchersExplorer", () => {
       makePage([RESEARCHERS[0]], { total: 1, totalPages: 1 }),
     );
     fireEvent.change(
-      screen.getByRole("searchbox", { name: "Search researchers" }),
+      screen.getByRole("searchbox", { name: "Search researchers by name" }),
       {
         target: { value: "Raghied" },
       },
@@ -401,7 +434,7 @@ describe("ResearchersExplorer", () => {
 
     render(<ResearchersExplorer initialPage={makePage(RESEARCHERS)} />);
     const search = screen.getByRole("searchbox", {
-      name: "Search researchers",
+      name: "Search researchers by name",
     });
 
     fireEvent.change(search, { target: { value: "Hassan" } });
@@ -556,7 +589,7 @@ describe("ResearchersExplorer", () => {
     render(<ResearchersExplorer initialPage={makePage(RESEARCHERS)} />);
 
     fireEvent.change(
-      screen.getByRole("searchbox", { name: "Search researchers" }),
+      screen.getByRole("searchbox", { name: "Search researchers by name" }),
       {
         target: { value: "NobodyHere" },
       },

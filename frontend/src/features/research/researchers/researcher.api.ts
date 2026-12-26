@@ -55,6 +55,7 @@ export function buildResearcherParams({
   sortBy,
   sortOrder,
   researcher,
+  paperTitle,
   firstName,
   lastName,
   topics,
@@ -71,6 +72,7 @@ export function buildResearcherParams({
   if (sortOrder) params.sortOrder = sortOrder;
 
   const trimmedResearcher = nonEmpty(researcher);
+  const trimmedPaperTitle = nonEmpty(paperTitle);
   const trimmedFirstName = nonEmpty(firstName);
   const trimmedLastName = nonEmpty(lastName);
   const trimmedTopic = nonEmpty(mainTopic);
@@ -79,6 +81,7 @@ export function buildResearcherParams({
   const trimmedDepartment = nonEmpty(department);
 
   if (trimmedResearcher) params.researcher = trimmedResearcher;
+  if (trimmedPaperTitle) params.paperTitle = trimmedPaperTitle;
   if (trimmedFirstName) params.firstName = trimmedFirstName;
   if (trimmedLastName) params.lastName = trimmedLastName;
   if (topics?.length) params.topics = topics;
