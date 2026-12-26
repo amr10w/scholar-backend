@@ -22,6 +22,12 @@ const ALLOWED_SORT_FIELDS = [
 
 type SortField = (typeof ALLOWED_SORT_FIELDS)[number];
 
+function queryString(value: unknown): string {
+    if (typeof value === "string") return value.trim();
+    if (Array.isArray(value) && typeof value[0] === "string") return value[0].trim();
+    return "";
+}
+
 const publicationInclude = {
     subCategory: { include: { domain: true } },
     yearlyMetrics: { orderBy: publicationMetricOrder },
@@ -40,10 +46,12 @@ export const getPublicationFiltersController = asyncHandler(async (req, res) => 
         return;
     }
 
-    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
     const { data, cache, maxAgeSeconds } = await getPublicationFacetsWithCache(undefined, {
         filters: filters.data,
-        search,
+        search: queryString(req.query.search),
+        issn: queryString(req.query.issn),
+        titleScope: queryString(req.query.titleScope),
+        acronym: queryString(req.query.acronym),
     });
     res.set("X-Cache", cache);
     res.set("Cache-Control", `public, max-age=${maxAgeSeconds}`);
@@ -70,7 +78,7 @@ export const getPublicationsController = async (req, res) => {
             Math.max(1, parseInt(String(limit), 10) || 10)
         );
 
-        const searchTerm = String(search).trim();
+        const searchTerm = queryString(search);
 
         const filters = publicationFilterSchema.safeParse(req.query);
         if (!filters.success) {
@@ -80,7 +88,12 @@ export const getPublicationsController = async (req, res) => {
             });
         }
 
-        const searchWhere = publicationSearchWhere(searchTerm);
+        const searchWhere = publicationSearchWhere({
+            search: searchTerm,
+            issn: queryString(req.query.issn),
+            titleScope: queryString(req.query.titleScope),
+            acronym: queryString(req.query.acronym),
+        });
         const where: Prisma.AcademicPublicationWhereInput = {
             ...(await publicationFilterWhere(filters.data)),
             ...(searchWhere ?? {}),

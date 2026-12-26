@@ -18,6 +18,7 @@ vi.mock("@/src/lib/api-client", async (importOriginal) => {
 
 import { ApiError } from "@/src/lib/api-client";
 import {
+  buildPublicationFacetParams,
   buildPublicationParams,
   countPublicationFilters,
   createPublication,
@@ -73,6 +74,9 @@ describe("buildPublicationParams & countPublicationFilters", () => {
         page: 2,
         limit: 10,
         search: "   ",
+        issn: " 1076-9757 ",
+        titleScope: "  artificial intelligence  ",
+        acronym: "  JAIR  ",
         categoryIds: [1, 5],
         publicationTypes: ["Journal"],
         accessModels: ["Full_Open_Access"],
@@ -85,6 +89,9 @@ describe("buildPublicationParams & countPublicationFilters", () => {
       page: 2,
       limit: 10,
       search: undefined,
+      issn: "1076-9757",
+      titleScope: "artificial intelligence",
+      acronym: "JAIR",
       categoryIds: "1,5",
       publicationTypes: "Journal",
       accessModels: "Full_Open_Access",
@@ -92,6 +99,21 @@ describe("buildPublicationParams & countPublicationFilters", () => {
       quartiles: "Q1",
       sortBy: "yearLunched",
       sortOrder: "desc",
+    });
+
+    expect(
+      buildPublicationFacetParams(
+        { categoryIds: [5] },
+        { issn: " 1076-9757 ", titleScope: " AI ", acronym: " JAIR " },
+      ),
+    ).toEqual({
+      issn: "1076-9757",
+      titleScope: "AI",
+      acronym: "JAIR",
+      categoryIds: "5",
+    });
+    expect(buildPublicationFacetParams({}, " legacy ")).toEqual({
+      search: "legacy",
     });
 
     expect(countPublicationFilters(EMPTY_FILTERS)).toBe(0);
@@ -150,6 +172,9 @@ describe("fetchPublications & fetchPublicationFacets", () => {
         page: 1,
         limit: 12,
         search: "JAIR",
+        issn: undefined,
+        titleScope: undefined,
+        acronym: undefined,
         categoryIds: undefined,
         publicationTypes: undefined,
         accessModels: undefined,

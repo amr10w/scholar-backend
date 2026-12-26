@@ -88,27 +88,97 @@ export const publicationFilterSchema = z.object({
 
 export type PublicationFilters = z.infer<typeof publicationFilterSchema>;
 
-export interface PublicationFacetQuery {
-    filters?: PublicationFilters;
+export interface PublicationSearchFields {
     search?: string;
+    issn?: string;
+    titleScope?: string;
+    acronym?: string;
 }
 
-export function publicationSearchWhere(search: string): Prisma.AcademicPublicationWhereInput | null {
-    const term = search.trim();
-    if (!term) return null;
-    return {
-        OR: [
-            { title: { contains: term, mode: "insensitive" as const } },
-            { acronym: { contains: term, mode: "insensitive" as const } },
-            { URL: { contains: term, mode: "insensitive" as const } },
-            { imprint: { contains: term, mode: "insensitive" as const } },
-            { specificFocusScope: { contains: term, mode: "insensitive" as const } },
-            { journalScope: { contains: term, mode: "insensitive" as const } },
-            { issn: { contains: term, mode: "insensitive" as const } },
-            { eissn: { contains: term, mode: "insensitive" as const } },
-            { issnCdrom: { contains: term, mode: "insensitive" as const } },
-        ],
-    };
+export interface PublicationFacetQuery extends PublicationSearchFields {
+    filters?: PublicationFilters;
+}
+
+function normalizeIssnSearch(value: string): string {
+    return value.replace(/[\s-]/g, "").toUpperCase();
+}
+
+export function publicationSearchWhere(
+    search: string | PublicationSearchFields,
+): Prisma.AcademicPublicationWhereInput | null {
+    if (typeof search === "string") {
+        const term = search.trim();
+        if (!term) return null;
+        return {
+            OR: [
+                { title: { contains: term, mode: "insensitive" as const } },
+                { acronym: { contains: term, mode: "insensitive" as const } },
+                { URL: { contains: term, mode: "insensitive" as const } },
+                { imprint: { contains: term, mode: "insensitive" as const } },
+                { specificFocusScope: { contains: term, mode: "insensitive" as const } },
+                { journalScope: { contains: term, mode: "insensitive" as const } },
+                { issn: { contains: term, mode: "insensitive" as const } },
+                { eissn: { contains: term, mode: "insensitive" as const } },
+                { issnCdrom: { contains: term, mode: "insensitive" as const } },
+            ],
+        };
+    }
+
+    const andConditions: Prisma.AcademicPublicationWhereInput[] = [];
+    const mode = "insensitive" as const;
+
+    const legacyTerm = search.search?.trim();
+    if (legacyTerm) {
+        andConditions.push({
+            OR: [
+                { title: { contains: legacyTerm, mode } },
+                { acronym: { contains: legacyTerm, mode } },
+                { URL: { contains: legacyTerm, mode } },
+                { imprint: { contains: legacyTerm, mode } },
+                { specificFocusScope: { contains: legacyTerm, mode } },
+                { journalScope: { contains: legacyTerm, mode } },
+                { issn: { contains: legacyTerm, mode } },
+                { eissn: { contains: legacyTerm, mode } },
+                { issnCdrom: { contains: legacyTerm, mode } },
+            ],
+        });
+    }
+
+    const rawIssn = search.issn?.trim();
+    if (rawIssn) {
+        // ISSNs are stored packed (8 chars) while users often type or paste
+        // hyphenated forms such as "1076-9757"; normalize before matching.
+        const issnTerm = normalizeIssnSearch(rawIssn) || rawIssn;
+        andConditions.push({
+            OR: [
+                { issn: { contains: issnTerm, mode } },
+                { eissn: { contains: issnTerm, mode } },
+                { issnCdrom: { contains: issnTerm, mode } },
+            ],
+        });
+    }
+
+    const titleScopeTerm = search.titleScope?.trim();
+    if (titleScopeTerm) {
+        andConditions.push({
+            OR: [
+                { title: { contains: titleScopeTerm, mode } },
+                { specificFocusScope: { contains: titleScopeTerm, mode } },
+                { journalScope: { contains: titleScopeTerm, mode } },
+            ],
+        });
+    }
+
+    const acronymTerm = search.acronym?.trim();
+    if (acronymTerm) {
+        andConditions.push({
+            acronym: { contains: acronymTerm, mode },
+        });
+    }
+
+    if (andConditions.length === 0) return null;
+    if (andConditions.length === 1) return andConditions[0];
+    return { AND: andConditions };
 }
 
 export function formatPublicationFilterError(error: z.ZodError): string {
@@ -428,9 +498,18 @@ type PublicationFacetKey =
     | "impactFactor"
     | "citescore";
 
-function hasPublicationFacetFilters({ filters = {}, search = "" }: PublicationFacetQuery): boolean {
+function hasPublicationFacetFilters({
+    filters = {},
+    search = "",
+    issn = "",
+    titleScope = "",
+    acronym = "",
+}: PublicationFacetQuery): boolean {
     return Boolean(
         search.trim() ||
+        issn.trim() ||
+        titleScope.trim() ||
+        acronym.trim() ||
         filters.categoryIds?.length ||
         filters.publicationTypes?.length ||
         filters.accessModels?.length ||
@@ -466,7 +545,7 @@ function omitPublicationFacetFilters(
 
 async function publicationFacetWhere(
     filters: PublicationFilters,
-    search: string,
+    search: PublicationSearchFields,
     omit: PublicationFacetKey,
 ): Promise<Prisma.AcademicPublicationWhereInput> {
     const where = await publicationFilterWhere(omitPublicationFacetFilters(filters, omit));
@@ -500,7 +579,11 @@ async function getLatestMetricRows(where: Prisma.AcademicPublicationWhereInput) 
 async function getFilteredPublicationFacets({
     filters = {},
     search = "",
+    issn = "",
+    titleScope = "",
+    acronym = "",
 }: PublicationFacetQuery): Promise<PublicationFacets> {
+    const searchFields: PublicationSearchFields = { search, issn, titleScope, acronym };
     const [
         subjectsWhere,
         publicationTypesWhere,
@@ -510,13 +593,13 @@ async function getFilteredPublicationFacets({
         impactFactorWhere,
         citescoreWhere,
     ] = await Promise.all([
-        publicationFacetWhere(filters, search, "subjects"),
-        publicationFacetWhere(filters, search, "publicationTypes"),
-        publicationFacetWhere(filters, search, "accessModels"),
-        publicationFacetWhere(filters, search, "publishers"),
-        publicationFacetWhere(filters, search, "quartiles"),
-        publicationFacetWhere(filters, search, "impactFactor"),
-        publicationFacetWhere(filters, search, "citescore"),
+        publicationFacetWhere(filters, searchFields, "subjects"),
+        publicationFacetWhere(filters, searchFields, "publicationTypes"),
+        publicationFacetWhere(filters, searchFields, "accessModels"),
+        publicationFacetWhere(filters, searchFields, "publishers"),
+        publicationFacetWhere(filters, searchFields, "quartiles"),
+        publicationFacetWhere(filters, searchFields, "impactFactor"),
+        publicationFacetWhere(filters, searchFields, "citescore"),
     ]);
 
     const [
@@ -608,6 +691,9 @@ function publicationFacetsCacheKey(input: PublicationFacetQuery = {}): string {
     const filters = input.filters ?? {};
     return JSON.stringify({
         search: (input.search ?? "").trim(),
+        issn: normalizeIssnSearch((input.issn ?? "").trim()),
+        titleScope: (input.titleScope ?? "").trim(),
+        acronym: (input.acronym ?? "").trim(),
         categoryIds: [...(filters.categoryIds ?? [])].sort((a, b) => a - b),
         publicationTypes: [...(filters.publicationTypes ?? [])].sort(),
         accessModels: [...(filters.accessModels ?? [])].sort(),

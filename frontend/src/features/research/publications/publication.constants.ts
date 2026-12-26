@@ -2,6 +2,7 @@ import type {
   LicenseType,
   PublicationAccessType,
   PublicationFilters,
+  PublicationSearch,
   PublicationSortField,
   Publisher,
   SubBucket,
@@ -78,4 +79,10 @@ export const EMPTY_FILTERS: PublicationFilters = {
   accessModels: [],
   publishers: [],
   quartiles: [],
+};
+
+export const EMPTY_PUBLICATION_SEARCH: PublicationSearch = {
+  issn: "",
+  titleScope: "",
+  acronym: "",
 };

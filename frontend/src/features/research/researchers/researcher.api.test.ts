@@ -54,6 +54,7 @@ describe("buildResearcherParams", () => {
         sortBy: "lastName",
         sortOrder: "desc",
         researcher: "  Hassan Ali  ",
+        paperTitle: "  solar cells  ",
         mainTopic: "  ",
         firstName: "  Hassan  ",
         lastName: "Ali",
@@ -68,6 +69,7 @@ describe("buildResearcherParams", () => {
       sortBy: "lastName",
       sortOrder: "desc",
       researcher: "Hassan Ali",
+      paperTitle: "solar cells",
       firstName: "Hassan",
       lastName: "Ali",
       topics: ["VLSI & Hardware", "Robotics"],
@@ -215,12 +217,16 @@ describe("fetchResearcherFacets", () => {
     });
 
     await fetchResearcherFacets(undefined, {
+      researcher: "Ahmed",
+      paperTitle: "Solar Cells",
       topics: ["Food Science"],
       universities: ["Mansoura University"],
     });
 
     expect(get).toHaveBeenCalledWith("/researchers/filters", {
       params: {
+        researcher: "Ahmed",
+        paperTitle: "Solar Cells",
         topics: ["Food Science"],
         universities: ["Mansoura University"],
       },
