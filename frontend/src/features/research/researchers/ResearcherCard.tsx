@@ -41,7 +41,7 @@ const ResearcherCard = ({ researcher, onViewProfile }: ResearcherCardProps) => {
       title={name}
       eyebrow={university}
       description={bio}
-      icon={<ResearcherAvatar id={id} initials={initials} />}
+      icon={<ResearcherAvatar id={id} initials={initials} university={university} />}
       badge={
         <button
           type="button"

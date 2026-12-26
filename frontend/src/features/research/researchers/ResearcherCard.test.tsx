@@ -23,7 +23,10 @@ describe("ResearcherCard", () => {
     render(<ResearcherCard researcher={FULL} onViewProfile={() => {}} />);
     const card = screen.getByRole("article", { name: FULL.name });
 
-    expect(within(card).getByText("SE")).toBeInTheDocument();
+    const logo = card.querySelector("img");
+    expect(logo).not.toBeNull();
+    expect(logo).toHaveAttribute("src", expect.stringContaining("auc"));
+    expect(within(card).queryByText("SE")).toBeNull();
     expect(within(card).queryByText("AUC")).toBeNull();
     expect(within(card).getByRole("heading", { name: FULL.name })).toBeInTheDocument();
     expect(within(card).getByText(FULL.position!)).toBeInTheDocument();
@@ -59,6 +62,8 @@ describe("ResearcherCard", () => {
     expect(screen.queryByRole("list", { name: "Research topics" })).toBeNull();
     expect(screen.queryByLabelText("University")).toBeNull();
     expect(screen.queryByLabelText("Institution")).toBeNull();
+    expect(within(card).queryByRole("img")).toBeNull();
+    expect(within(card).getByText("OM")).toBeInTheDocument();
     expect(card.textContent).not.toMatch(/N\/A|undefined|null/);
     // avatar, name, bookmark and the button are all that remain
     expect(within(card).getByRole("button", { name: "View Profile" })).toBeInTheDocument();
