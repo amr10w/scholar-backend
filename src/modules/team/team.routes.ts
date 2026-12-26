@@ -15,7 +15,7 @@ import type { TypedRequest } from "../../types/Request.js";
 
 const router = Router();
 
-// GET / -> all members grouped by team: { data: { web: [...], ... } }
+// GET / -> all members grouped by subTeam: { data: { SOFTWARE_ENGINEERING: [...], ... } }
 router.get(
 	"/",
 	asyncHandler(async (_: Request, res: Response) => {

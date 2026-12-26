@@ -1,17 +1,19 @@
 import { connection } from "next/server";
 import { fetchTeams } from "@/src/features/about/about.api";
-import type { TeamsData } from "@/src/features/about/about.type";
+import type { MissionTab, TeamsData } from "@/src/features/about/about.type";
+import AboutTabs, { resolveMissionTab } from "@/src/features/about/AboutTabs";
 import AboutTitle from "@/src/features/about/AboutTitle";
 import Contact from "@/src/features/about/Contact";
+import JoinUs from "@/src/features/about/JoinUs";
 import MeetOurTeam from "@/src/features/about/MeetOurTeam";
 import Pillars from "@/src/features/about/Pillars";
 import WhyNexus from "@/src/features/about/WhyNexus";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About | NEXUS",
+  title: "Mission | NEXUS",
   description:
-    "Meet the researchers, developers, and industry experts building a connected academic ecosystem.",
+    "Learn about our mission, meet the researchers, developers, and industry experts behind Nexus, and get in touch.",
 };
 
 async function loadTeams(): Promise<TeamsData | null> {
@@ -25,16 +27,39 @@ async function loadTeams(): Promise<TeamsData | null> {
   }
 }
 
-export default async function AboutPage() {
-  const teams = await loadTeams();
+interface MissionPageProps {
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export default async function MissionPage({ searchParams }: MissionPageProps) {
+  const params = await searchParams;
+  const activeTab: MissionTab = resolveMissionTab(params?.tab);
+  const teams = activeTab === "team" ? await loadTeams() : null;
 
   return (
-    <main className="max-w-7xl mx-auto px-5 font-main tracking-display space-y-14 md:space-y-16 lg:space-y-20 pt-26 pb-14 lg:py-21.5">
+    <main className="mx-auto w-full max-w-7xl px-5 pb-14 pt-26 font-main tracking-display lg:py-21.5">
       <AboutTitle />
-      <Pillars />
-      <WhyNexus />
-      <MeetOurTeam teams={teams} />
-      <Contact />
+      <AboutTabs activeTab={activeTab} />
+
+      {activeTab === "about" ? (
+        <div className="space-y-14 pt-10 md:space-y-16 md:pt-12 lg:space-y-20 lg:pt-14">
+          <Pillars />
+          <WhyNexus />
+        </div>
+      ) : null}
+
+      {activeTab === "team" ? (
+        <div className="space-y-14 pt-4 md:space-y-16 lg:space-y-20">
+          <MeetOurTeam teams={teams} />
+          <JoinUs />
+        </div>
+      ) : null}
+
+      {activeTab === "contact" ? (
+        <div className="pt-8">
+          <Contact />
+        </div>
+      ) : null}
     </main>
   );
 }

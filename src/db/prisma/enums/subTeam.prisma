@@ -1,0 +1,6 @@
+enum SubTeam {
+  PRODUCT_OPERATIONS   @map("Product & Operations")
+  SOFTWARE_ENGINEERING @map("Software Engineering")
+  DATA_ANALYTICS       @map("Data & Analytics")
+  QUALITY_ASSURANCE    @map("Quality Assurance")
+}

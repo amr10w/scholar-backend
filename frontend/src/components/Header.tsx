@@ -19,7 +19,7 @@ const navItems: NavItem[] = [
   { label: "Research", href: "/research", hub: "research" },
   { label: "Industry", href: "/jobs", hub: "industry" },
   { label: "Feed", href: "/feed" },
-  { label: "About", href: "/about" },
+  { label: "Mission", href: "/about" },
 ];
 
 export default function Header() {
@@ -291,7 +291,11 @@ export default function Header() {
         >
           <ul className="flex flex-col gap-2 lg:flex-row lg:gap-6.5">
             {navItems.map((item) => {
-              const isActive = item.hub ? hubOf(pathname) === item.hub : isUnder(pathname, item.href);
+              const isActive = item.hub
+                ? hubOf(pathname) === item.hub
+                : item.href === "/about"
+                  ? isUnder(pathname, "/about") || isUnder(pathname, "/mission")
+                  : isUnder(pathname, item.href);
 
               const navLinkClassName =
                 `relative isolate flex h-12.5 items-center justify-start lg:justify-center overflow-visible rounded-xl px-4 lg:px-2.5 font-main tracking-display capitalize transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300 ${

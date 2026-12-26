@@ -1,9 +1,9 @@
 export const getAccordionClasses = (open: boolean) =>
-  `rounded-xl overflow-hidden transition-all ease-in-out duration-500 px-6 py-4 bg-linear-to-b
-  ${open ? " from-accent-300/30 to-transparent" : "from-accent-300/30 to-transparent h-fit"}`;
+  `rounded-xl overflow-hidden transition-all ease-in-out duration-500 px-6 py-4
+  ${open ? "" : "h-fit"}`;
 
 export const getHeaderClasses = () =>
-  `flex items-center justify-between cursor-pointer select-none w-full`;
+  `flex w-full cursor-pointer select-none items-center justify-between rounded-xl bg-linear-to-b from-accent-300/30 to-transparent px-4 pb-4 pt-3`;
 
 export const getBodyClasses = (open: boolean) =>
   `transition-all duration-500 ease-in-out overflow-hidden

@@ -1,11 +1,19 @@
 model TeamMember {
-  id          Int          @id @default(autoincrement())
-  name        String
-  role        String
-  linkedinUrl String?      @map("linkedin_url")
-  team        TeamCategory
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id           Int      @id @default(autoincrement())
+  fullName     String   @map("full_name")
+  university   String?
+  faculty      String?
+  department   String?
+  graduationYear Int?   @map("graduation_year")
+  subTeam      SubTeam  @map("sub_team")
+  role         String?
+  linkedinUrl  String?  @map("linkedin_url")
+  githubUrl    String?  @map("github_url")
+  scholarUrl   String?  @map("scholar_url")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
+  @@index([subTeam])
+  @@index([fullName])
   @@map("team_members")
 }

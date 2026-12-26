@@ -1,5 +1,0 @@
-enum TeamCategory {
-  web
-  industry
-  academia
-}
