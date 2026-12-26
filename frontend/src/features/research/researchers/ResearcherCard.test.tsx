@@ -23,22 +23,30 @@ describe("ResearcherCard", () => {
     render(<ResearcherCard researcher={FULL} onViewProfile={() => {}} />);
     const card = screen.getByRole("article", { name: FULL.name });
 
-    expect(within(card).getByText("SE")).toBeInTheDocument();
-    expect(within(card).getByText("AUC")).toBeInTheDocument();
-    expect(within(card).getByRole("heading", { name: FULL.name })).toBeInTheDocument();
-    expect(within(card).getByText(FULL.position!)).toBeInTheDocument();
+    const logo = card.querySelector("img");
+    expect(logo).not.toBeNull();
+    expect(logo).toHaveAttribute("src", expect.stringContaining("auc"));
+    expect(within(card).queryByText("SE")).toBeNull();
+    expect(within(card).queryByText("AUC")).toBeNull();
+    const heading = within(card).getByRole("heading", { name: FULL.name });
+    expect(heading).toBeInTheDocument();
+    expect(heading).not.toHaveClass("min-h-18", "line-clamp-3");
     expect(within(card).getByText(FULL.university!)).toBeInTheDocument();
-    expect(within(card).getByText(FULL.bio!)).toHaveClass("line-clamp-2");
+    expect(
+      within(card).getByText(`${FULL.position!} · ${FULL.bio!}`),
+    ).toHaveClass("line-clamp-2");
 
     const metrics = within(card).getByRole("list", { name: "Research metrics" });
     expect(within(metrics).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Pubs: 89",
-      "Citations: 3.2k",
-      "h-index: 28",
+      "3.2k Citations",
+      "28 h-index",
+      "89 Pubs",
     ]);
+    expect(within(metrics).getByText("3.2k")).toHaveClass("text-2xl");
+    expect(within(metrics).getByText("28")).toBeInTheDocument();
   });
 
-  it("shows at most three topic chips", () => {
+  it("shows at most three compact topic chips", () => {
     render(<ResearcherCard researcher={FULL} onViewProfile={() => {}} />);
     const topics = screen.getByRole("list", { name: "Research topics" });
     expect(within(topics).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
@@ -46,6 +54,7 @@ describe("ResearcherCard", () => {
       "Machine Learning",
       "Arabic",
     ]);
+    expect(within(topics).getByText("NLP")).toHaveClass("text-xs", "px-2", "py-0.5");
   });
 
   it("omits optional rows entirely instead of rendering placeholders", () => {
@@ -56,6 +65,8 @@ describe("ResearcherCard", () => {
     expect(screen.queryByRole("list", { name: "Research topics" })).toBeNull();
     expect(screen.queryByLabelText("University")).toBeNull();
     expect(screen.queryByLabelText("Institution")).toBeNull();
+    expect(within(card).queryByRole("img")).toBeNull();
+    expect(within(card).getByText("OM")).toBeInTheDocument();
     expect(card.textContent).not.toMatch(/N\/A|undefined|null/);
     // avatar, name, bookmark and the button are all that remain
     expect(within(card).getByRole("button", { name: "View Profile" })).toBeInTheDocument();
@@ -92,7 +103,7 @@ describe("ResearcherCard", () => {
     );
     const metrics = screen.getByRole("list", { name: "Research metrics" });
     expect(within(metrics).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Citations: 5.9k",
+      "5.9k Citations",
     ]);
   });
 

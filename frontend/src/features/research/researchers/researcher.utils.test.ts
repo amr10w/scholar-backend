@@ -149,6 +149,13 @@ describe("toResearcherSummary", () => {
     );
     expect(summary.position).toBe("Faculty of Engineering");
   });
+
+  it("includes h-index in card stats when provided", () => {
+    const summary = toResearcherSummary(
+      makeResearcher({ citations: 500, papersCount: 20, hIndex: 12 }),
+    );
+    expect(summary.stats).toEqual({ publications: 20, citations: 500, hIndex: 12 });
+  });
 });
 
 describe("formatCompact", () => {

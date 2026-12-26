@@ -44,6 +44,7 @@ export interface AcademicResearcher {
   departmentId?: number | null;
   researchInterests?: string[];
   citations?: number | null;
+  hIndex?: number | null;
   bio?: string | null;
   papersCount?: number;
   googleScholarLink?: string | null;
