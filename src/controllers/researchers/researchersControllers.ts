@@ -41,6 +41,7 @@ interface ResearcherFilterState {
     search: string;
     firstName?: string;
     lastName?: string;
+    paperTitle?: string;
     scholarId?: string;
     topics: string[];
     departments: string[];
@@ -74,6 +75,7 @@ function parseResearcherFilters(query: Record<string, unknown>): ResearcherFilte
         search,
         firstName: firstString(query.firstName) || undefined,
         lastName: firstString(query.lastName) || undefined,
+        paperTitle: firstString(query.paperTitle) || undefined,
         scholarId: firstString(query.scholarId) || undefined,
         topics: readFacetValues(query.topics),
         departments: readFacetValues(query.departments),
@@ -93,6 +95,7 @@ function hasResearcherFacetFilters(filters: ResearcherFilterState): boolean {
         filters.search ||
         filters.firstName ||
         filters.lastName ||
+        filters.paperTitle ||
         filters.scholarId ||
         filters.mainTopic ||
         filters.institutionName ||
@@ -130,6 +133,15 @@ function buildResearcherWhere(
     }
     if (filters.lastName) {
         andConditions.push({ name: { contains: filters.lastName, mode } });
+    }
+    if (filters.paperTitle) {
+        andConditions.push({
+            researchPapers: {
+                some: {
+                    title: { contains: filters.paperTitle, mode },
+                },
+            },
+        });
     }
     if (filters.scholarId) {
         andConditions.push({

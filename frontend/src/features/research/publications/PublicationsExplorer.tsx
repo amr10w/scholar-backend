@@ -18,13 +18,28 @@ import PublicationCard, {
 } from "./PublicationCard";
 import PublicationDetails from "./PublicationDetails";
 import PublicationFilterBar from "./PublicationFilterBar";
-import { EMPTY_FILTERS } from "./publication.constants";
+import {
+  EMPTY_FILTERS,
+  EMPTY_PUBLICATION_SEARCH,
+} from "./publication.constants";
 import { countPublicationFilters, fetchPublications } from "./publication.api";
-import type { Publication, PublicationFilters } from "./publication.type";
+import type {
+  Publication,
+  PublicationFilters,
+  PublicationSearch,
+} from "./publication.type";
 
 export const PUBLICATION_PARAM = "publication";
 
 const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
+
+const normalizedSearch = (search: PublicationSearch): PublicationSearch => ({
+  issn: search.issn.trim(),
+  titleScope: search.titleScope.trim(),
+  acronym: search.acronym.trim(),
+});
+
+const searchKey = (search: PublicationSearch) => JSON.stringify(search);
 
 interface PublicationsExplorerProps {
   initialPage: Paginated<Publication>;
@@ -34,7 +49,9 @@ const PublicationsExplorer = ({ initialPage }: PublicationsExplorerProps) => {
   const searchParams = useSearchParams();
   const selectedId = searchParams?.get(PUBLICATION_PARAM)?.trim() || null;
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState<PublicationSearch>(
+    EMPTY_PUBLICATION_SEARCH,
+  );
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
@@ -51,15 +68,25 @@ const PublicationsExplorer = ({ initialPage }: PublicationsExplorerProps) => {
     data?: Paginated<Publication>;
     error?: string;
   }>();
-  const term = search.trim();
-  const debounced = useDebouncedValue(term, 300);
-  const pending = term !== debounced;
+  const debounced = useDebouncedValue(search, 300);
+  const currentSearch = normalizedSearch(search);
+  const appliedSearch = normalizedSearch(debounced);
+  const pending = searchKey(currentSearch) !== searchKey(appliedSearch);
+  const hasSearch = Boolean(
+    appliedSearch.issn || appliedSearch.titleScope || appliedSearch.acronym,
+  );
   const activeFilterCount = countPublicationFilters(filters);
-  const firstPage = page === 1 && !debounced && activeFilterCount === 0;
-  const key = JSON.stringify([debounced, filters, page, attempt]);
+  const firstPage = page === 1 && !hasSearch && activeFilterCount === 0;
+  const key = JSON.stringify([appliedSearch, filters, page, attempt]);
+  const { issn, titleScope, acronym } = appliedSearch;
 
   function updateFilters(next: PublicationFilters) {
     setFilters(next);
+    setPage(1);
+  }
+
+  function updateSearch(field: keyof PublicationSearch, value: string) {
+    setSearch((prev) => ({ ...prev, [field]: value }));
     setPage(1);
   }
 
@@ -67,7 +94,13 @@ const PublicationsExplorer = ({ initialPage }: PublicationsExplorerProps) => {
     if (pending || firstPage) return;
     const controller = new AbortController();
     fetchPublications(
-      { ...filters, search: debounced, page },
+      {
+        ...filters,
+        issn,
+        titleScope,
+        acronym,
+        page,
+      },
       controller.signal,
     )
       .then((data) => {
@@ -84,7 +117,7 @@ const PublicationsExplorer = ({ initialPage }: PublicationsExplorerProps) => {
           });
       });
     return () => controller.abort();
-  }, [key, firstPage, pending, debounced, page, filters]);
+  }, [key, firstPage, pending, issn, titleScope, acronym, page, filters]);
 
   const current = firstPage
     ? { data: initialPage, error: undefined }
@@ -122,25 +155,43 @@ const PublicationsExplorer = ({ initialPage }: PublicationsExplorerProps) => {
       <CatalogLayout
         resultsLabel="Publication results"
         activeFilterCount={activeFilterCount}
+        wideSearch
         filters={
           <PublicationFilterBar
             filters={filters}
-            search={debounced}
+            search={appliedSearch}
             onChange={updateFilters}
           />
         }
         search={
-          <Input
-            type="search"
-            endAdornment={<Search aria-hidden="true" className="size-5" />}
-            aria-label="Search publications"
-            placeholder="Search by title, acronym or ISSN"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-          />
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <Input
+              type="search"
+              endAdornment={<Search aria-hidden="true" className="size-5" />}
+              aria-label="Search publications by ISSN"
+              placeholder="Search by ISSN"
+              value={search.issn}
+              onChange={(event) => updateSearch("issn", event.target.value)}
+            />
+            <Input
+              type="search"
+              endAdornment={<Search aria-hidden="true" className="size-5" />}
+              aria-label="Search publications by title or scope"
+              placeholder="Search by title or scope"
+              value={search.titleScope}
+              onChange={(event) =>
+                updateSearch("titleScope", event.target.value)
+              }
+            />
+            <Input
+              type="search"
+              endAdornment={<Search aria-hidden="true" className="size-5" />}
+              aria-label="Search publications by acronym"
+              placeholder="Search by acronym"
+              value={search.acronym}
+              onChange={(event) => updateSearch("acronym", event.target.value)}
+            />
+          </div>
         }
       >
         <p role="status" className="text-sm text-accent-200">
@@ -182,7 +233,7 @@ const PublicationsExplorer = ({ initialPage }: PublicationsExplorerProps) => {
             <p className="text-center text-neutral-100">
               {activeFilterCount > 0
                 ? "Try a different search or clear the filters."
-                : "Try a different title, acronym or ISSN."}
+                : "Try a different title, scope, acronym or ISSN."}
             </p>
             {activeFilterCount > 0 && (
               <Button

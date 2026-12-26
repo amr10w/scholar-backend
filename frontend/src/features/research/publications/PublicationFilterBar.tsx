@@ -13,6 +13,7 @@ import {
 import {
   ACCESS_TYPE_LABELS,
   EMPTY_FILTERS,
+  EMPTY_PUBLICATION_SEARCH,
   PUBLISHER_LABELS,
 } from "./publication.constants";
 import { parseMetricFacetSummary } from "./metricRange.utils";
@@ -21,12 +22,13 @@ import type {
   MetricRange,
   PublicationFacets,
   PublicationFilters,
+  PublicationSearch,
 } from "./publication.type";
 
 interface PublicationFilterBarProps {
   filters: PublicationFilters;
-  /** Debounced search term used to narrow the available facet options. */
-  search?: string;
+  /** Debounced search terms used to narrow the available facet options. */
+  search?: PublicationSearch;
   onChange: (filters: PublicationFilters) => void;
 }
 
@@ -84,7 +86,7 @@ function labeledOptions<T extends string>(
 
 export default function PublicationFilterBar({
   filters,
-  search = "",
+  search = EMPTY_PUBLICATION_SEARCH,
   onChange,
 }: PublicationFilterBarProps) {
   const update = <Key extends keyof PublicationFilters>(

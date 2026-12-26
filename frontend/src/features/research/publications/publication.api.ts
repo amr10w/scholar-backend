@@ -10,6 +10,7 @@ import type {
   PublicationFilters,
   PublicationPricing,
   PublicationQuery,
+  PublicationSearch,
   PublicationSubCategory,
   PublicationType,
   PublicationYearlyMetric,
@@ -194,11 +195,19 @@ export const PUBLICATIONS_PAGE_SIZE = 12;
 /** Active filters in the shape GET /api/publications/filters understands. */
 export function buildPublicationFacetParams(
   filters: Partial<PublicationFilters> = {},
-  search = "",
+  search: string | Partial<PublicationSearch> = {},
 ): Record<string, string> {
   const params: Record<string, string> = {};
-  const trimmedSearch = search.trim();
+  const searchFields: Partial<PublicationSearch> & { search?: string } =
+    typeof search === "string" ? { search } : search;
+  const trimmedSearch = searchFields.search?.trim();
   if (trimmedSearch) params.search = trimmedSearch;
+  const trimmedIssn = searchFields.issn?.trim();
+  if (trimmedIssn) params.issn = trimmedIssn;
+  const trimmedTitleScope = searchFields.titleScope?.trim();
+  if (trimmedTitleScope) params.titleScope = trimmedTitleScope;
+  const trimmedAcronym = searchFields.acronym?.trim();
+  if (trimmedAcronym) params.acronym = trimmedAcronym;
   if (filters.categoryIds?.length) params.categoryIds = filters.categoryIds.join(",");
   if (filters.publicationTypes?.length) {
     params.publicationTypes = filters.publicationTypes.join(",");
@@ -225,6 +234,9 @@ export function buildPublicationFacetParams(
 
 export function buildPublicationParams({
   search,
+  issn,
+  titleScope,
+  acronym,
   page = 1,
   limit = PUBLICATIONS_PAGE_SIZE,
   sortBy,
@@ -241,6 +253,9 @@ export function buildPublicationParams({
 }: PublicationQuery = {}): Record<string, string | number | undefined> {
   const params: Record<string, string | number | undefined> = {
     search: search?.trim() || undefined,
+    issn: issn?.trim() || undefined,
+    titleScope: titleScope?.trim() || undefined,
+    acronym: acronym?.trim() || undefined,
     page,
     limit,
     categoryIds: categoryIds?.join(",") || undefined,

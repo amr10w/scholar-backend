@@ -177,6 +177,13 @@ export interface PublicationFilters {
   citescoreMax?: string;
 }
 
+/** Field-specific search inputs shown above the publications catalog. */
+export interface PublicationSearch {
+  issn: string;
+  titleScope: string;
+  acronym: string;
+}
+
 export interface PublicationFacets {
   subjects: PublicationSubCategory[];
   publicationTypes: PublicationType[];
@@ -188,7 +195,10 @@ export interface PublicationFacets {
 }
 
 /** Query params supported by GET /api/publications */
-export interface PublicationQuery extends Partial<PublicationFilters> {
+export interface PublicationQuery
+  extends Partial<PublicationFilters>,
+    Partial<PublicationSearch> {
+  /** Legacy combined search param kept for backwards compatibility. */
   search?: string;
   page?: number;
   limit?: number;

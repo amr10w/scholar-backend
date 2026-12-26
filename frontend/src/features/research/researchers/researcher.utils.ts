@@ -198,16 +198,18 @@ export function toResearcherSummary(researcher: AcademicResearcher): ResearcherS
 
 export const EMPTY_RESEARCHER_FILTERS: ResearcherFilters = {
   search: "",
+  paperTitle: "",
   topics: [],
   departments: [],
   faculties: [],
   universities: [],
 };
 
-/** Stable key for a filter combination; search is trimmed so trailing spaces don't refetch. */
+/** Stable key for a filter combination; searches are trimmed so trailing spaces don't refetch. */
 export function researcherFiltersKey(filters: ResearcherFilters): string {
   return JSON.stringify({
     search: filters.search.trim(),
+    paperTitle: filters.paperTitle.trim(),
     topics: [...filters.topics].sort(),
     departments: [...filters.departments].sort(),
     faculties: [...filters.faculties].sort(),

@@ -89,6 +89,7 @@ export interface ResearcherQuery extends Partial<ResearcherFacets> {
   sortBy?: ResearcherSortField;
   sortOrder?: SortOrder;
   researcher?: string;
+  paperTitle?: string;
   firstName?: string;
   lastName?: string;
   mainTopic?: string;
@@ -99,6 +100,7 @@ export interface ResearcherQuery extends Partial<ResearcherFacets> {
 
 export interface ResearcherFilters {
   search: string;
+  paperTitle: string;
   topics: string[];
   departments: string[];
   faculties: string[];

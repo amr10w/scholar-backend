@@ -87,6 +87,7 @@ export function useResearcherListing(
     fetchResearchers(
       {
         researcher: applied.search.trim(),
+        paperTitle: applied.paperTitle.trim(),
         topics: applied.topics,
         faculties: applied.faculties,
         departments: applied.departments,
@@ -155,6 +156,9 @@ export default function ResearcherListing({
     listing;
   const facetFilters: ResearcherQuery = {
     ...(applied.search.trim() ? { researcher: applied.search.trim() } : {}),
+    ...(applied.paperTitle.trim()
+      ? { paperTitle: applied.paperTitle.trim() }
+      : {}),
     ...(applied.topics.length ? { topics: applied.topics } : {}),
     ...(applied.faculties.length ? { faculties: applied.faculties } : {}),
     ...(applied.departments.length
@@ -177,17 +181,30 @@ export default function ResearcherListing({
 
   return (
     <CatalogLayout
+      wideSearch
       search={
-        <Input
-          type="search"
-          aria-label="Search researchers"
-          placeholder="Search by Researcher Name"
-          value={filters.search}
-          onChange={(event) =>
-            update({ ...filters, search: event.target.value })
-          }
-          endAdornment={<Search aria-hidden="true" className="size-5" />}
-        />
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Input
+            type="search"
+            aria-label="Search researchers by name"
+            placeholder="Search by researcher name"
+            value={filters.search}
+            onChange={(event) =>
+              update({ ...filters, search: event.target.value })
+            }
+            endAdornment={<Search aria-hidden="true" className="size-5" />}
+          />
+          <Input
+            type="search"
+            aria-label="Search researchers by paper title"
+            placeholder="Search by paper title"
+            value={filters.paperTitle}
+            onChange={(event) =>
+              update({ ...filters, paperTitle: event.target.value })
+            }
+            endAdornment={<Search aria-hidden="true" className="size-5" />}
+          />
+        </div>
       }
       filters={
         <div className="flex flex-col gap-1">
@@ -280,7 +297,8 @@ export default function ResearcherListing({
               : "Find What You're Looking For"}
           </h3>
           <p className="text-neutral-100">
-            Search by name, topic, faculty, department, or university.
+            Search by name, paper title, topic, faculty, department, or
+            university.
           </p>
         </div>
       )}

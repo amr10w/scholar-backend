@@ -283,8 +283,22 @@ describe("filter and merge helpers", () => {
     expect(
       researcherFiltersKey({ ...EMPTY_RESEARCHER_FILTERS, search: "  Hassan  " }),
     ).toBe(researcherFiltersKey({ ...EMPTY_RESEARCHER_FILTERS, search: "Hassan" }));
+    expect(
+      researcherFiltersKey({
+        ...EMPTY_RESEARCHER_FILTERS,
+        paperTitle: "  solar cells  ",
+      }),
+    ).toBe(
+      researcherFiltersKey({
+        ...EMPTY_RESEARCHER_FILTERS,
+        paperTitle: "solar cells",
+      }),
+    );
     expect(hasActiveResearcherFilters(EMPTY_RESEARCHER_FILTERS)).toBe(false);
     expect(hasActiveResearcherFilters({ ...EMPTY_RESEARCHER_FILTERS, search: "   " })).toBe(false);
+    expect(
+      hasActiveResearcherFilters({ ...EMPTY_RESEARCHER_FILTERS, paperTitle: "solar" }),
+    ).toBe(true);
     expect(
       hasActiveResearcherFilters({ ...EMPTY_RESEARCHER_FILTERS, topics: ["Robotics"] }),
     ).toBe(true);

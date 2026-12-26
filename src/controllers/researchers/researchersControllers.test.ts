@@ -174,6 +174,40 @@ describe("researchersControllers (universityStaff)", () => {
         );
     });
 
+    it("filters by paper title and combines it with researcher name search", async () => {
+        vi.mocked(db.universityStaff.findMany).mockResolvedValue([makeStaffRow() as never]);
+        vi.mocked(db.universityStaff.count).mockResolvedValue(1);
+
+        const res = mockRes();
+        await getResearchersController(
+            {
+                query: {
+                    researcher: "Ahmed Meguid",
+                    paperTitle: "  solar cells  ",
+                },
+            },
+            res,
+        );
+
+        const findArgs = vi.mocked(db.universityStaff.findMany).mock.calls[0][0];
+        expect(findArgs.where).toEqual({
+            AND: [
+                { name: { contains: "Ahmed", mode: "insensitive" } },
+                { name: { contains: "Meguid", mode: "insensitive" } },
+                {
+                    researchPapers: {
+                        some: {
+                            title: { contains: "solar cells", mode: "insensitive" },
+                        },
+                    },
+                },
+            ],
+        });
+        expect(res.json).toHaveBeenCalledWith(
+            expect.objectContaining({ success: true }),
+        );
+    });
+
     it("filters topics case-insensitively and short-circuits when no staff match", async () => {
         vi.mocked(db.$queryRaw).mockResolvedValueOnce([]);
         const res = mockRes();

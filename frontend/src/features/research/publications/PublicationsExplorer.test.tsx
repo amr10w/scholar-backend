@@ -180,7 +180,7 @@ describe("PublicationsExplorer (CatalogLayout theme)", () => {
     );
 
     const search = screen.getByRole("searchbox", {
-      name: "Search publications",
+      name: "Search publications by acronym",
     });
     fireEvent.change(search, { target: { value: "JA" } });
     act(() => vi.advanceTimersByTime(100));
@@ -189,7 +189,48 @@ describe("PublicationsExplorer (CatalogLayout theme)", () => {
     await flushAsync();
 
     expect(fetchPublications).toHaveBeenLastCalledWith(
-      expect.objectContaining({ search: "JAIR", page: 1 }),
+      expect.objectContaining({
+        issn: "",
+        titleScope: "",
+        acronym: "JAIR",
+        page: 1,
+      }),
+      expect.any(AbortSignal),
+    );
+  });
+
+  it("combines separate ISSN, title/scope, and acronym search boxes", async () => {
+    fetchPublications.mockResolvedValue(
+      makePage([PUB_JAIR], { total: 1, totalPages: 1 }),
+    );
+    render(<PublicationsExplorer initialPage={makePage([PUB_JAIR])} />);
+
+    fireEvent.change(
+      screen.getByRole("searchbox", { name: "Search publications by ISSN" }),
+      { target: { value: " 1076-9757 " } },
+    );
+    fireEvent.change(
+      screen.getByRole("searchbox", {
+        name: "Search publications by title or scope",
+      }),
+      { target: { value: " Artificial Intelligence " } },
+    );
+    fireEvent.change(
+      screen.getByRole("searchbox", {
+        name: "Search publications by acronym",
+      }),
+      { target: { value: " JAIR " } },
+    );
+    act(() => vi.advanceTimersByTime(300));
+    await flushAsync();
+
+    expect(fetchPublications).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        issn: "1076-9757",
+        titleScope: "Artificial Intelligence",
+        acronym: "JAIR",
+        page: 1,
+      }),
       expect.any(AbortSignal),
     );
   });
@@ -201,7 +242,9 @@ describe("PublicationsExplorer (CatalogLayout theme)", () => {
 
     render(<PublicationsExplorer initialPage={makePage([PUB_JAIR])} />);
     fireEvent.change(
-      screen.getByRole("searchbox", { name: "Search publications" }),
+      screen.getByRole("searchbox", {
+        name: "Search publications by title or scope",
+      }),
       { target: { value: "FailMe" } },
     );
     act(() => vi.advanceTimersByTime(300));

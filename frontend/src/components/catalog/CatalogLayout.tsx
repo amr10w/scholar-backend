@@ -10,6 +10,8 @@ interface CatalogLayoutProps {
   toolbar?: ReactNode;
   activeFilterCount?: number;
   resultsLabel?: string;
+  /** Let a multi-field search row use the available header width instead of a single input cap. */
+  wideSearch?: boolean;
   children: ReactNode;
 }
 
@@ -19,6 +21,7 @@ export default function CatalogLayout({
   toolbar,
   activeFilterCount = 0,
   resultsLabel = "Catalog results",
+  wideSearch = false,
   children,
 }: CatalogLayoutProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -38,7 +41,11 @@ export default function CatalogLayout({
         className={`flex min-w-0 flex-col gap-3 ${filters ? "lg:col-start-2 lg:row-start-1" : ""}`}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="w-full min-w-0 sm:max-w-lg">{search}</div>
+          <div
+            className={`w-full min-w-0 ${wideSearch ? "sm:flex-1" : "sm:max-w-lg"}`}
+          >
+            {search}
+          </div>
           {toolbar && (
             <div className="shrink-0 self-start sm:self-auto">{toolbar}</div>
           )}
