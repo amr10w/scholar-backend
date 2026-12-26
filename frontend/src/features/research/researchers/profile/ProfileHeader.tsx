@@ -53,7 +53,12 @@ const ProfileHeader = ({ researcher, scholar, children }: ProfileHeaderProps) =>
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex items-start gap-5 md:gap-7 min-w-0">
-          <ResearcherAvatar id={researcher.id} initials={getInitials(name)} size="lg" />
+          <ResearcherAvatar
+            id={researcher.id}
+            initials={getInitials(name)}
+            university={researcher.institutionName}
+            size="lg"
+          />
           <div className="flex min-w-0 flex-col gap-2">
             <h2
               id={PROFILE_NAME_ID}

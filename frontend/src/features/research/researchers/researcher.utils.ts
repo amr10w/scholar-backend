@@ -173,11 +173,13 @@ export function toResearcherSummary(researcher: AcademicResearcher): ResearcherS
 
   const hasCitations = typeof researcher.citations === "number" && researcher.citations >= 0;
   const hasPapers = typeof researcher.papersCount === "number" && researcher.papersCount > 0;
+  const hasHIndex = typeof researcher.hIndex === "number" && researcher.hIndex >= 0;
   const stats: ResearcherCardStats | undefined =
-    hasCitations || hasPapers
+    hasCitations || hasPapers || hasHIndex
       ? {
           ...(hasPapers ? { publications: researcher.papersCount } : {}),
           ...(hasCitations ? { citations: researcher.citations as number } : {}),
+          ...(hasHIndex ? { hIndex: researcher.hIndex as number } : {}),
         }
       : undefined;
 

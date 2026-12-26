@@ -10,6 +10,7 @@ export const catalogActionClasses = `${getButtonClasses({ variant: "outlined", i
 
 interface CatalogCardProps {
   title: string;
+  titleClassName?: string;
   eyebrow?: string;
   description?: string;
   icon?: ReactNode;
@@ -22,6 +23,7 @@ interface CatalogCardProps {
 
 export default function CatalogCard({
   title,
+  titleClassName,
   eyebrow,
   description,
   icon,
@@ -38,6 +40,7 @@ export default function CatalogCard({
         variant="outlined"
         intent="primary"
         title={title}
+        titleClassName={titleClassName}
         eyebrow={eyebrow}
         description={description}
         icon={icon}

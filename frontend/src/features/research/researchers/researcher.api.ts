@@ -155,6 +155,9 @@ function normalizeResearcher(raw: Partial<AcademicResearcher> | null | undefined
   if (raw?.citations !== undefined) {
     normalized.citations = typeof raw.citations === "number" ? raw.citations : null;
   }
+  if (raw?.hIndex !== undefined) {
+    normalized.hIndex = typeof raw.hIndex === "number" ? raw.hIndex : null;
+  }
   const bio = optionalString(raw?.bio);
   if (bio !== undefined) normalized.bio = bio;
   if (typeof raw?.papersCount === "number") normalized.papersCount = raw.papersCount;
