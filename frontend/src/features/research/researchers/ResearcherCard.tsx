@@ -24,26 +24,17 @@ const ResearcherCard = ({ researcher, onViewProfile }: ResearcherCardProps) => {
     initials,
     position,
     university,
-    universityAbbr,
     bio,
     stats,
     tags,
   } = researcher;
   const [bookmarked, setBookmarked] = useState(researcher.bookmarked ?? false);
 
-  const metricItems = stats
-    ? [
-        ...(typeof stats.publications === "number"
-          ? [{ label: "Pubs", value: formatCompact(stats.publications) }]
-          : []),
-        ...(typeof stats.citations === "number"
-          ? [{ label: "Citations", value: formatCompact(stats.citations) }]
-          : []),
-        ...(typeof stats.hIndex === "number"
-          ? [{ label: "h-index", value: String(stats.hIndex) }]
-          : []),
-      ]
-    : [];
+  const citations =
+    typeof stats?.citations === "number" ? formatCompact(stats.citations) : undefined;
+  const hIndex = typeof stats?.hIndex === "number" ? String(stats.hIndex) : undefined;
+  const publications =
+    typeof stats?.publications === "number" ? formatCompact(stats.publications) : undefined;
 
   return (
     <CatalogCard
@@ -77,35 +68,53 @@ const ResearcherCard = ({ researcher, onViewProfile }: ResearcherCardProps) => {
       }
     >
       {position && <p className="line-clamp-2 wrap-break-word text-neutral-200">{position}</p>}
-      {universityAbbr && (
-        <div>
-          <Badge variant="solid" intent="accent" size="md">
-            {universityAbbr}
-          </Badge>
-        </div>
-      )}
-      {metricItems.length > 0 && (
-        <ul aria-label="Research metrics" className="flex flex-wrap gap-2">
-          {metricItems.map((stat) => (
-            <li
-              key={stat.label}
-              className="rounded-full bg-neutral-700 px-2.5 py-0.5 text-xs font-medium text-neutral-50"
-            >
-              {stat.label}: {stat.value}
+      {(citations !== undefined || hIndex !== undefined || publications !== undefined) && (
+        <ul
+          aria-label="Research metrics"
+          className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5"
+        >
+          {citations !== undefined && (
+            <li className="flex items-baseline gap-1.5">
+              <span className="text-2xl leading-none font-bold text-accent-200">
+                {citations}
+              </span>{" "}
+              <span className="text-xs font-medium tracking-wide text-neutral-200 uppercase">
+                Citations
+              </span>
             </li>
-          ))}
+          )}
+          {hIndex !== undefined && (
+            <li className="flex items-baseline gap-1.5">
+              <span className="text-lg leading-none font-semibold text-primary-200">
+                {hIndex}
+              </span>{" "}
+              <span className="text-xs font-medium tracking-wide text-neutral-200 uppercase">
+                h-index
+              </span>
+            </li>
+          )}
+          {publications !== undefined && (
+            <li className="flex items-baseline gap-1.5">
+              <span className="text-lg leading-none font-semibold text-primary-200">
+                {publications}
+              </span>{" "}
+              <span className="text-xs font-medium tracking-wide text-neutral-200 uppercase">
+                Pubs
+              </span>
+            </li>
+          )}
         </ul>
       )}
 
       {tags.length > 0 && (
-        <ul aria-label="Research topics" className="flex flex-wrap gap-2">
+        <ul aria-label="Research topics" className="flex flex-wrap gap-1.5">
           {tags.slice(0, MAX_TAGS).map((tag) => (
             <li key={tag} className="min-w-0">
               <Badge
                 variant="outlined"
                 intent="accent"
-                size="md"
-                className="max-w-full break-words"
+                size="sm"
+                className="max-w-full leading-4 break-words"
               >
                 {tag}
               </Badge>

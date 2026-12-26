@@ -24,7 +24,7 @@ describe("ResearcherCard", () => {
     const card = screen.getByRole("article", { name: FULL.name });
 
     expect(within(card).getByText("SE")).toBeInTheDocument();
-    expect(within(card).getByText("AUC")).toBeInTheDocument();
+    expect(within(card).queryByText("AUC")).toBeNull();
     expect(within(card).getByRole("heading", { name: FULL.name })).toBeInTheDocument();
     expect(within(card).getByText(FULL.position!)).toBeInTheDocument();
     expect(within(card).getByText(FULL.university!)).toBeInTheDocument();
@@ -32,13 +32,15 @@ describe("ResearcherCard", () => {
 
     const metrics = within(card).getByRole("list", { name: "Research metrics" });
     expect(within(metrics).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Pubs: 89",
-      "Citations: 3.2k",
-      "h-index: 28",
+      "3.2k Citations",
+      "28 h-index",
+      "89 Pubs",
     ]);
+    expect(within(metrics).getByText("3.2k")).toHaveClass("text-2xl");
+    expect(within(metrics).getByText("28")).toBeInTheDocument();
   });
 
-  it("shows at most three topic chips", () => {
+  it("shows at most three compact topic chips", () => {
     render(<ResearcherCard researcher={FULL} onViewProfile={() => {}} />);
     const topics = screen.getByRole("list", { name: "Research topics" });
     expect(within(topics).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
@@ -46,6 +48,7 @@ describe("ResearcherCard", () => {
       "Machine Learning",
       "Arabic",
     ]);
+    expect(within(topics).getByText("NLP")).toHaveClass("text-xs", "px-2", "py-0.5");
   });
 
   it("omits optional rows entirely instead of rendering placeholders", () => {
@@ -92,7 +95,7 @@ describe("ResearcherCard", () => {
     );
     const metrics = screen.getByRole("list", { name: "Research metrics" });
     expect(within(metrics).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Citations: 5.9k",
+      "5.9k Citations",
     ]);
   });
 
