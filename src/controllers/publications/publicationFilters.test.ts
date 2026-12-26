@@ -9,6 +9,7 @@ import {
     METRIC_FACET_STEP,
     publicationFilterSchema,
     publicationFilterWhere,
+    publicationSearchWhere,
     type MetricFacetSummary,
 } from "./publicationFilters.js";
 import { db } from "../../db/db_config.js";
@@ -176,6 +177,79 @@ describe("publicationFilterSchema validation", () => {
         if (!res.success) {
             expect(formatPublicationFilterError(res.error)).toBe("Invalid publication filters");
         }
+    });
+});
+
+describe("publicationSearchWhere", () => {
+    it("keeps the legacy combined string search across all publication text fields", () => {
+        const where = publicationSearchWhere(" IEEE ");
+        expect(where).toEqual({
+            OR: expect.arrayContaining([
+                { title: { contains: "IEEE", mode: "insensitive" } },
+                { acronym: { contains: "IEEE", mode: "insensitive" } },
+                { URL: { contains: "IEEE", mode: "insensitive" } },
+                { imprint: { contains: "IEEE", mode: "insensitive" } },
+                { specificFocusScope: { contains: "IEEE", mode: "insensitive" } },
+                { journalScope: { contains: "IEEE", mode: "insensitive" } },
+                { issn: { contains: "IEEE", mode: "insensitive" } },
+                { eissn: { contains: "IEEE", mode: "insensitive" } },
+                { issnCdrom: { contains: "IEEE", mode: "insensitive" } },
+            ]),
+        });
+        expect(publicationSearchWhere("   ")).toBeNull();
+    });
+
+    it("searches ISSNs across issn, eissn and issnCdrom after normalizing hyphens", () => {
+        expect(publicationSearchWhere({ issn: " 2041-172x " })).toEqual({
+            OR: [
+                { issn: { contains: "2041172X", mode: "insensitive" } },
+                { eissn: { contains: "2041172X", mode: "insensitive" } },
+                { issnCdrom: { contains: "2041172X", mode: "insensitive" } },
+            ],
+        });
+    });
+
+    it("searches title and scope together without leaking into acronym or URL", () => {
+        expect(publicationSearchWhere({ titleScope: " energy storage " })).toEqual({
+            OR: [
+                { title: { contains: "energy storage", mode: "insensitive" } },
+                { specificFocusScope: { contains: "energy storage", mode: "insensitive" } },
+                { journalScope: { contains: "energy storage", mode: "insensitive" } },
+            ],
+        });
+    });
+
+    it("searches acronym on its own field", () => {
+        expect(publicationSearchWhere({ acronym: " JAIR " })).toEqual({
+            acronym: { contains: "JAIR", mode: "insensitive" },
+        });
+    });
+
+    it("combines every populated field with AND and ignores blanks", () => {
+        const where = publicationSearchWhere({
+            issn: "1076-9757",
+            titleScope: "  artificial intelligence  ",
+            acronym: "  ",
+        });
+        expect(where).toEqual({
+            AND: [
+                {
+                    OR: [
+                        { issn: { contains: "10769757", mode: "insensitive" } },
+                        { eissn: { contains: "10769757", mode: "insensitive" } },
+                        { issnCdrom: { contains: "10769757", mode: "insensitive" } },
+                    ],
+                },
+                {
+                    OR: [
+                        { title: { contains: "artificial intelligence", mode: "insensitive" } },
+                        { specificFocusScope: { contains: "artificial intelligence", mode: "insensitive" } },
+                        { journalScope: { contains: "artificial intelligence", mode: "insensitive" } },
+                    ],
+                },
+            ],
+        });
+        expect(publicationSearchWhere({ issn: " ", titleScope: "", acronym: "  " })).toBeNull();
     });
 });
 
@@ -513,5 +587,40 @@ describe("getPublicationFacetsWithCache", () => {
         });
         expect(cached.cache).toBe("HIT");
         expect(subCategoryFind).toHaveBeenCalledTimes(1);
+    });
+
+    it("narrows facets with structured publication search fields and caches per field set", async () => {
+        vi.spyOn(db.publicationSubCategory, "findMany").mockResolvedValue([] as never);
+        const groupBy = vi.spyOn(
+            db.academicPublication as unknown as { groupBy: (...args: any[]) => Promise<unknown[]> },
+            "groupBy",
+        ).mockResolvedValue([]);
+        const findMany = vi.spyOn(db.academicPublication, "findMany").mockResolvedValue([] as never);
+        vi.spyOn(db, "$queryRaw").mockResolvedValue([] as never);
+
+        const first = await getPublicationFacetsWithCache(10_000, {
+            issn: "1076-9757",
+            titleScope: "artificial intelligence",
+            acronym: "JAIR",
+        });
+        expect(first.cache).toBe("MISS");
+        expect(JSON.stringify(groupBy.mock.calls[0]![0].where)).toContain("10769757");
+        expect(JSON.stringify(groupBy.mock.calls[0]![0].where)).toContain("artificial intelligence");
+        expect(JSON.stringify(groupBy.mock.calls[0]![0].where)).toContain("JAIR");
+        expect(findMany).toHaveBeenCalled();
+
+        const cached = await getPublicationFacetsWithCache(10_000, {
+            issn: "1076-9757",
+            titleScope: "artificial intelligence",
+            acronym: "JAIR",
+        });
+        expect(cached.cache).toBe("HIT");
+
+        const other = await getPublicationFacetsWithCache(10_000, {
+            issn: "1076-9757",
+            titleScope: "artificial intelligence",
+            acronym: "OTHER",
+        });
+        expect(other.cache).toBe("MISS");
     });
 });
