@@ -1,9 +1,15 @@
+import os
 import unittest
+from unittest.mock import patch
 
+from sources.http_utils import HttpTextResult, create_browser_session
 from sources.wuzzuf import (
+    _build_wuzzuf_transports,
+    _with_start,
+    check_wuzzuf_sitemaps,
     fetch_wuzzuf,
     parse_wuzzuf_html,
-    _with_start,
+    parse_wuzzuf_sitemap_stats,
 )
 
 SAMPLE_HTML = """
@@ -114,6 +120,126 @@ class WuzzufSourceTests(unittest.TestCase):
     def test_fetch_wuzzuf_rejects_invalid_page_count(self):
         with self.assertRaises(ValueError):
             fetch_wuzzuf(max_pages_per_search=0, http_getter=lambda _: "")
+        with self.assertRaises(ValueError):
+            fetch_wuzzuf(request_delay=-0.5, http_getter=lambda _: "")
+
+    def test_direct_session_bypasses_env_warp_proxy_and_orders_direct_first(self):
+        env_patch = {
+            "ALL_PROXY": "socks5://127.0.0.1:40000",
+            "HTTPS_PROXY": "socks5://127.0.0.1:40000",
+            "HTTP_PROXY": "socks5://127.0.0.1:40000",
+            "WUZZUF_PROXY_URL": "",
+        }
+        with patch.dict(os.environ, env_patch, clear=False):
+            direct_sess = create_browser_session(use_proxy=False)
+            proxy_sess = create_browser_session(use_proxy=True)
+            try:
+                self.assertFalse(direct_sess.trust_env)
+                self.assertEqual(direct_sess.proxies, {})
+                self.assertFalse(proxy_sess.trust_env)
+                self.assertEqual(
+                    proxy_sess.proxies,
+                    {"http": "socks5://127.0.0.1:40000", "https": "socks5://127.0.0.1:40000"},
+                )
+            finally:
+                direct_sess.close()
+                proxy_sess.close()
+
+            transports = _build_wuzzuf_transports()
+            try:
+                self.assertEqual([label for label, _ in transports], ["direct", "warp-proxy"])
+            finally:
+                for _, sess in transports:
+                    sess.close()
+
+    def test_fetch_wuzzuf_falls_back_when_first_transport_gets_403_and_paces_requests(self):
+        calls = []
+        sleeps = []
+
+        def fake_transport_fetcher(label, url, headers):
+            calls.append((label, url, dict(headers)))
+            if label == "direct":
+                return HttpTextResult(text=None, status_code=403)
+            return HttpTextResult(text=SAMPLE_HTML, status_code=200)
+
+        jobs = fetch_wuzzuf(
+            search_urls=[
+                "https://wuzzuf.net/a/Software-Development-Jobs-in-Egypt",
+                "https://wuzzuf.net/a/Android-Jobs-in-Egypt",
+            ],
+            request_delay=2.0,
+            transport_fetcher=fake_transport_fetcher,
+            transport_labels=("direct", "warp-proxy"),
+            sleep_fn=sleeps.append,
+        )
+
+        self.assertEqual(len(jobs), 2)
+        # Slept once between page 1 and page 2 (jittered around 2.0s)
+        self.assertEqual(len(sleeps), 1)
+        self.assertGreaterEqual(sleeps[0], 1.4)
+        self.assertLessEqual(sleeps[0], 2.7)
+
+        # Page 2 should use warp-proxy directly after switching active transport
+        page2_calls = [c for c in calls if "Android-Jobs-in-Egypt" in c[1]]
+        self.assertEqual(len(page2_calls), 1)
+        self.assertEqual(page2_calls[0][0], "warp-proxy")
+        self.assertEqual(page2_calls[0][2].get("Sec-Fetch-Mode"), "navigate")
+        self.assertIn("wuzzuf.net", page2_calls[0][2].get("Referer", ""))
+
+    def test_circuit_breaker_stops_early_and_triggers_sitemap_check(self):
+        sample_sitemap = """<?xml version="1.0" encoding="UTF-8"?>
+        <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url>
+                <loc>https://wuzzuf.net/jobs/p/abc123-senior-backend-developer-acme-cairo-egypt</loc>
+                <lastmod>2026-12-16T02:00:00+02:00</lastmod>
+            </url>
+            <url>
+                <loc>https://wuzzuf.net/jobs/p/def456-flutter-developer-beta-giza-egypt</loc>
+                <lastmod>2026-12-17T02:00:24+02:00</lastmod>
+            </url>
+        </urlset>
+        """
+        count, latest = parse_wuzzuf_sitemap_stats(sample_sitemap)
+        self.assertEqual(count, 2)
+        self.assertEqual(latest, "2026-12-17T02:00:24+02:00")
+
+        requested_urls = []
+
+        def fake_transport_fetcher(label, url, headers):
+            requested_urls.append((label, url))
+            if "sitemap" in url:
+                return HttpTextResult(text=sample_sitemap, status_code=200)
+            return HttpTextResult(text=None, status_code=403)
+
+        jobs = fetch_wuzzuf(
+            search_urls=[
+                "https://wuzzuf.net/a/url-1",
+                "https://wuzzuf.net/a/url-2",
+                "https://wuzzuf.net/a/url-3",
+                "https://wuzzuf.net/a/url-4",
+                "https://wuzzuf.net/a/url-5",
+            ],
+            max_consecutive_failures=2,
+            check_sitemap_on_empty=True,
+            transport_fetcher=fake_transport_fetcher,
+            transport_labels=("direct",),
+        )
+
+        self.assertEqual(jobs, [])
+        category_hits = [u for _, u in requested_urls if "/a/url-" in u]
+        sitemap_hits = [u for _, u in requested_urls if "sitemap" in u]
+        # Circuit breaker stops at 2 failed category URLs instead of trying all 5
+        self.assertEqual(len(category_hits), 2)
+        self.assertGreaterEqual(len(sitemap_hits), 1)
+
+        sitemap_results = check_wuzzuf_sitemaps(
+            sitemap_urls=("https://wuzzuf.net/sitemap-job-1.xml",),
+            transport_fetcher=lambda lbl, u: HttpTextResult(text=sample_sitemap, status_code=200),
+            transport_labels=("direct",),
+        )
+        self.assertEqual(len(sitemap_results), 1)
+        self.assertTrue(sitemap_results[0].reachable)
+        self.assertEqual(sitemap_results[0].job_urls_count, 2)
 
 
 if __name__ == "__main__":
