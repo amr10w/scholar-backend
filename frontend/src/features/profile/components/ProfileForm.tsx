@@ -1,9 +1,13 @@
 "use client";
 
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import Button from "@/src/components/ui/Button/Button";
 import { Input } from "@/src/components/ui/InputField/Input";
+import {
+  inputVariants,
+  labelVariants,
+} from "@/src/components/ui/InputField/input.style";
 import type { CvSuggestion } from "../cv-autofill";
 import {
   GENDER_OPTIONS,
@@ -19,9 +23,32 @@ import type {
   CreateProfileInput,
   ProfileFormValues,
   UpdateProfileInput,
+  UploadedCvMetadata,
   UserProfile,
 } from "../profile.type";
 import CvAutofill from "./CvAutofill";
+import ProfileExtendedEditor, {
+  type ExtendedProfileState,
+} from "./ProfileExtendedEditor";
+
+function buildInitialExtendedState(
+  profile?: UserProfile | null,
+): ExtendedProfileState {
+  return {
+    experienceEntries: profile?.experienceEntries ?? [],
+    itiTraining: profile?.itiTraining ?? { active: false },
+    ntiTraining: profile?.ntiTraining ?? { active: false },
+    internships: profile?.internships ?? [],
+    courses: profile?.courses ?? [],
+    personalProjects: profile?.personalProjects ?? [],
+    graduationProject: profile?.graduationProject ?? {},
+    postgraduateResearch: profile?.postgraduateResearch ?? {},
+  };
+}
+
+function jsonEqual(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+}
 
 interface ProfileFormProps {
   mode: "create" | "edit";
@@ -33,6 +60,8 @@ interface ProfileFormProps {
   onCancel?: () => void;
   onSkip?: () => void;
   onConflictRecover?: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
+  onCvUploaded?: (meta: UploadedCvMetadata) => void;
   submitLabel?: string;
 }
 
@@ -46,6 +75,8 @@ export default function ProfileForm({
   onCancel,
   onSkip,
   onConflictRecover,
+  onDirtyChange,
+  onCvUploaded,
   submitLabel,
 }: ProfileFormProps) {
   const formId = useId();
@@ -56,6 +87,13 @@ export default function ProfileForm({
     values: profileToFormValues(initialProfile, fallbackName),
     fieldErrors: {},
   }));
+  const [extended, setExtended] = useState<ExtendedProfileState>(() =>
+    buildInitialExtendedState(initialProfile),
+  );
+  const initialExtended = useMemo(
+    () => buildInitialExtendedState(initialProfile),
+    [initialProfile],
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [conflictDetected, setConflictDetected] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -64,12 +102,67 @@ export default function ProfileForm({
 
   const pendingChanges = useMemo(() => {
     if (mode !== "edit" || !initialProfile) return null;
-    return diffProfileChanges(initialProfile, values);
-  }, [mode, initialProfile, values]);
+    const diff: UpdateProfileInput = diffProfileChanges(initialProfile, values);
+    if (!jsonEqual(initialExtended.experienceEntries, extended.experienceEntries)) {
+      diff.experience = extended.experienceEntries.filter(
+        (e) => e.company.trim() || e.title.trim(),
+      );
+    }
+    if (!jsonEqual(initialExtended.itiTraining, extended.itiTraining)) {
+      diff.itiTraining = extended.itiTraining.active
+        ? extended.itiTraining
+        : null;
+    }
+    if (!jsonEqual(initialExtended.ntiTraining, extended.ntiTraining)) {
+      diff.ntiTraining = extended.ntiTraining.active
+        ? extended.ntiTraining
+        : null;
+    }
+    if (!jsonEqual(initialExtended.internships, extended.internships)) {
+      diff.internships = extended.internships.filter(
+        (i) => i.companyName.trim() || i.domain?.trim(),
+      );
+    }
+    if (!jsonEqual(initialExtended.courses, extended.courses)) {
+      diff.courses = extended.courses.filter(
+        (c) => c.courseName.trim() || c.platform?.trim(),
+      );
+    }
+    if (!jsonEqual(initialExtended.personalProjects, extended.personalProjects)) {
+      diff.personalProjects = extended.personalProjects.filter(
+        (p) => p.projectTitle.trim() || p.details?.trim(),
+      );
+    }
+    if (!jsonEqual(initialExtended.graduationProject, extended.graduationProject)) {
+      const gp = extended.graduationProject;
+      const hasGp = Boolean(
+        gp.title?.trim() || gp.domain?.trim() || gp.supervisor1?.trim() || gp.details?.trim(),
+      );
+      diff.graduationProject = hasGp ? gp : null;
+    }
+    if (
+      !jsonEqual(
+        initialExtended.postgraduateResearch,
+        extended.postgraduateResearch,
+      )
+    ) {
+      const hasPg = Boolean(
+        extended.postgraduateResearch.masters?.active ||
+          extended.postgraduateResearch.phd?.active,
+      );
+      diff.postgraduateResearch = hasPg ? extended.postgraduateResearch : null;
+    }
+    return diff;
+  }, [mode, initialProfile, values, initialExtended, extended]);
 
-  const hasChanges =
-    mode === "create" ||
-    Boolean(pendingChanges && Object.keys(pendingChanges).length > 0);
+  const isDirty = Boolean(
+    pendingChanges && Object.keys(pendingChanges).length > 0,
+  );
+  const hasChanges = mode === "create" || isDirty;
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   const setFieldErrors = (errors: Record<string, string>) => {
     setDraft((previous) => ({ ...previous, fieldErrors: errors }));
@@ -109,6 +202,16 @@ export default function ProfileForm({
     if (!validation.success) {
       setFieldErrors(validation.fieldErrors);
       setFormError("Please fix the highlighted fields before continuing.");
+      const firstErrorField = Object.keys(validation.fieldErrors)[0];
+      if (firstErrorField) {
+        requestAnimationFrame(() => {
+          const el = document.getElementById(`${formId}-${firstErrorField}`);
+          if (el) {
+            el.scrollIntoView?.({ behavior: "smooth", block: "center" });
+            el.focus();
+          }
+        });
+      }
       return;
     }
 
@@ -126,7 +229,43 @@ export default function ProfileForm({
       let saved: UserProfile;
       if (mode === "create") {
         if (!onSubmitCreate) throw new Error("Missing create handler.");
-        saved = await onSubmitCreate(formValuesToCreateInput(values));
+        const baseCreate = formValuesToCreateInput(values);
+        const cleanedExp = extended.experienceEntries.filter(
+          (e) => e.company.trim() || e.title.trim(),
+        );
+        const cleanedInternships = extended.internships.filter(
+          (i) => i.companyName.trim() || i.domain?.trim(),
+        );
+        const cleanedCourses = extended.courses.filter(
+          (c) => c.courseName.trim() || c.platform?.trim(),
+        );
+        const cleanedProjects = extended.personalProjects.filter(
+          (p) => p.projectTitle.trim() || p.details?.trim(),
+        );
+        saved = await onSubmitCreate({
+          ...baseCreate,
+          ...(cleanedExp.length > 0 ? { experience: cleanedExp } : {}),
+          ...(extended.itiTraining.active
+            ? { itiTraining: extended.itiTraining }
+            : {}),
+          ...(extended.ntiTraining.active
+            ? { ntiTraining: extended.ntiTraining }
+            : {}),
+          ...(cleanedInternships.length > 0
+            ? { internships: cleanedInternships }
+            : {}),
+          ...(cleanedCourses.length > 0 ? { courses: cleanedCourses } : {}),
+          ...(cleanedProjects.length > 0
+            ? { personalProjects: cleanedProjects }
+            : {}),
+          ...(extended.graduationProject.title?.trim()
+            ? { graduationProject: extended.graduationProject }
+            : {}),
+          ...(extended.postgraduateResearch.masters?.active ||
+          extended.postgraduateResearch.phd?.active
+            ? { postgraduateResearch: extended.postgraduateResearch }
+            : {}),
+        });
       } else {
         if (!onSubmitEdit || !pendingChanges) {
           throw new Error("Missing edit handler.");
@@ -159,30 +298,6 @@ export default function ProfileForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
-      {formError && (
-        <div
-          role="alert"
-          className="flex flex-col gap-2 rounded-2xl border border-danger-400/60 bg-danger-800/20 px-4 py-3 text-sm text-danger-200"
-        >
-          <div className="flex items-start gap-2.5">
-            <AlertCircle
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-danger-300"
-            />
-            <span>{formError}</span>
-          </div>
-          {conflictDetected && onConflictRecover && (
-            <button
-              type="button"
-              onClick={onConflictRecover}
-              className="self-start text-xs font-semibold text-accent-200 underline underline-offset-2 hover:text-accent-100 cursor-pointer"
-            >
-              View existing profile
-            </button>
-          )}
-        </div>
-      )}
-
       {successMessage && (
         <div
           role="status"
@@ -195,7 +310,17 @@ export default function ProfileForm({
 
       <CvAutofill
         values={values}
+        existingCv={
+          initialProfile?.cvStoragePath
+            ? {
+                storagePath: initialProfile.cvStoragePath,
+                fileName: initialProfile.cvFileName,
+                updatedAt: initialProfile.cvUpdatedAt,
+              }
+            : null
+        }
         onApply={applyCvSuggestions}
+        onCvUploaded={onCvUploaded}
         isReading={isReadingCv}
         onReadingChange={setIsReadingCv}
         disabled={isSubmitting}
@@ -260,26 +385,38 @@ export default function ProfileForm({
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div>
-            <label
-              htmlFor={fieldId("gender")}
-              className="mb-1.5 block text-xs font-medium text-neutral-200"
-            >
-              Gender
-            </label>
-            <select
-              id={fieldId("gender")}
-              name="gender"
-              value={values.gender}
-              onChange={(e) => setField("gender", e.target.value)}
-              className="h-12 w-full rounded-xl border border-neutral-500/80 bg-neutral-800/70 px-3 text-sm text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-200"
-            >
-              {GENDER_OPTIONS.map((opt) => (
-                <option key={opt.value || "none"} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+          <div className="w-full font-main">
+            <div className="relative">
+              <select
+                id={fieldId("gender")}
+                name="gender"
+                value={values.gender}
+                onChange={(e) => setField("gender", e.target.value)}
+                className={inputVariants({
+                  variant: "default",
+                  hasLabel: true,
+                  size: "md",
+                  width: "full",
+                  className: "cursor-pointer",
+                })}
+              >
+                {GENDER_OPTIONS.map((opt) => (
+                  <option
+                    key={opt.value || "none"}
+                    value={opt.value}
+                    className="bg-surface text-neutral-50"
+                  >
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <label
+                htmlFor={fieldId("gender")}
+                className={labelVariants({ variant: "default" })}
+              >
+                Gender
+              </label>
+            </div>
           </div>
 
           <div>
@@ -412,6 +549,61 @@ export default function ProfileForm({
               </p>
             )}
           </div>
+
+          <div>
+            <Input
+              id={fieldId("universityEmail")}
+              name="universityEmail"
+              label="University Email"
+              type="email"
+              placeholder="name@university.edu"
+              value={values.universityEmail ?? ""}
+              onChange={(e) => setField("universityEmail", e.target.value)}
+              error={fieldErrors.universityEmail}
+            />
+            {fieldErrors.universityEmail && (
+              <p className="mt-1 text-xs text-danger-300">
+                {fieldErrors.universityEmail}
+              </p>
+            )}
+          </div>
+
+          <div className="w-full font-main">
+            <div className="relative">
+              <select
+                id={fieldId("accountType")}
+                name="accountType"
+                value={values.accountType ?? ""}
+                onChange={(e) => setField("accountType", e.target.value)}
+                className={inputVariants({
+                  variant: "default",
+                  hasLabel: true,
+                  size: "md",
+                  width: "full",
+                  className: "cursor-pointer",
+                })}
+              >
+                <option value="" className="bg-surface text-neutral-50">
+                  Not specified
+                </option>
+                <option value="student" className="bg-surface text-neutral-50">
+                  Student
+                </option>
+                <option value="graduate" className="bg-surface text-neutral-50">
+                  Graduate
+                </option>
+                <option value="industry" className="bg-surface text-neutral-50">
+                  Industry Professional
+                </option>
+              </select>
+              <label
+                htmlFor={fieldId("accountType")}
+                className={labelVariants({ variant: "default" })}
+              >
+                Account Type
+              </label>
+            </div>
+          </div>
         </div>
       </fieldset>
 
@@ -532,51 +724,88 @@ export default function ProfileForm({
         </div>
       </fieldset>
 
-      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-neutral-600/60 pt-4">
-        {onSkip && (
-          <Button
-            type="button"
-            variant="outlined"
-            intent="primary"
-            disabled={isSubmitting}
-            onClick={onSkip}
-            className="min-h-11 rounded-xl"
-          >
-            Finish Later
-          </Button>
-        )}
-        {onCancel && (
-          <Button
-            type="button"
-            variant="outlined"
-            intent="primary"
-            disabled={isSubmitting}
-            onClick={onCancel}
-            className="min-h-11 rounded-xl"
-          >
-            Cancel
-          </Button>
-        )}
-        <Button
-          type="submit"
-          variant="solid"
-          intent="accent"
-          disabled={isSubmitting || isReadingCv || !hasChanges}
-          className="min-h-11 rounded-xl bg-action-accent px-5 font-semibold text-on-action hover:bg-action-accent-hover disabled:opacity-50"
-        >
-          {isSubmitting ? (
-            <span className="inline-flex items-center gap-2">
-              <Loader2
-                aria-hidden="true"
-                className="size-4 motion-safe:animate-spin"
-              />
-              Saving…
-            </span>
-          ) : (
-            (submitLabel ??
-            (mode === "create" ? "Save Profile" : "Save Changes"))
+      <ProfileExtendedEditor
+        state={extended}
+        onChange={(next) => {
+          setExtended(next);
+          setFormError(null);
+          setSuccessMessage(null);
+        }}
+      />
+
+      <div className="flex flex-col gap-3 border-t border-neutral-600/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          {formError && (
+            <div
+              role="alert"
+              className="flex flex-col gap-1.5 rounded-2xl border border-danger-400/60 bg-danger-800/20 px-4 py-2.5 text-sm text-danger-200"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-danger-300"
+                />
+                <span>{formError}</span>
+              </div>
+              {conflictDetected && onConflictRecover && (
+                <button
+                  type="button"
+                  onClick={onConflictRecover}
+                  className="self-start text-xs font-semibold text-accent-200 underline underline-offset-2 hover:text-accent-100 cursor-pointer"
+                >
+                  View existing profile
+                </button>
+              )}
+            </div>
           )}
-        </Button>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
+          {onSkip && (
+            <Button
+              type="button"
+              variant="outlined"
+              intent="primary"
+              disabled={isSubmitting}
+              onClick={onSkip}
+              className="min-h-11 rounded-xl"
+            >
+              Finish Later
+            </Button>
+          )}
+          {onCancel && (
+            <Button
+              type="button"
+              variant="outlined"
+              intent="primary"
+              disabled={isSubmitting}
+              onClick={onCancel}
+              className="min-h-11 rounded-xl"
+            >
+              Cancel
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="solid"
+            intent="accent"
+            disabled={isSubmitting || isReadingCv || !hasChanges}
+            className="min-h-11 rounded-xl bg-action-accent px-5 font-semibold text-on-action hover:bg-action-accent-hover disabled:opacity-50"
+          >
+            {isSubmitting ? (
+              <span className="inline-flex items-center gap-2">
+                <Loader2
+                  aria-hidden="true"
+                  className="size-4 motion-safe:animate-spin"
+                />
+                Saving…
+              </span>
+            ) : (
+              (submitLabel ??
+              (mode === "create" ? "Save Profile" : "Save Changes"))
+            )}
+          </Button>
+        </div>
       </div>
     </form>
   );

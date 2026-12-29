@@ -24,8 +24,14 @@ def test_parse_pdf_happy_path():
         "work_experience",
         "internships",
         "research_experience",
+        "training_programs",
+        "courses",
+        "personal_projects",
+        "graduation_project",
+        "postgraduate_research",
         "skills",
         "online_profiles",
+        "ambiguities",
     }
     assert result["personal_information"]["full_name"] == "Example Candidate"
     assert result["education"][0]["institution"] == "Zagazig University"

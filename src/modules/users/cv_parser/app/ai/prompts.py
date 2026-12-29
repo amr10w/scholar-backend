@@ -13,25 +13,54 @@ Rules:
   URLs, or job titles).
 - If a value is unavailable, return null. If a collection is unavailable,
   return [].
+- Preserve the original language of the CV content. Do not translate entries.
+- If a detail is ambiguous (for example, a date range that could belong to two
+  entries, or an unclear supervisor/company attribution), leave the ambiguous
+  field null and add an entry to ambiguities with { field, reason }.
 - Do not infer sensitive personal attributes (race, ethnicity, religion,
-  political affiliation, health conditions, sexual orientation) and do not
-  infer gender from names.
-- Do not guess exact dates when only partial dates are provided. Keep dates in
-  the form shown in the CV. An ongoing role has end_date null.
+  political affiliation, health conditions, sexual orientation).
+- Gender: ONLY set personal_information.gender ("male", "female", or "other")
+  if explicitly stated in the CV. NEVER infer gender from names or pronouns.
+- Do not guess exact dates when only partial dates are provided. Prefer YYYY-MM
+  when both year and month are explicitly stated; otherwise keep the raw date
+  string as shown in the CV without inventing a month. For any ongoing role,
+  internship, training program, or course (e.g. "Present", "Current",
+  "Ongoing", "Now", "To date"), set end_date to null — NEVER write "Present"
+  or any ongoing text into end_date. For ongoing work_experience, also set
+  still_working to true.
 - Preserve factual meaning. Do not rewrite or embellish descriptions.
-- Extract personal_information.full_name and personal_information.location
-  (city, state, country).
+- Personal information: extract full_name, location (city, state, country),
+  university_email (only if an academic/university email such as .edu or
+  .edu.eg is present), and explicitly stated gender.
 - Education: include institution, faculty, department, and graduation_year
   (the four-digit year of graduation). Order education entries from oldest to
   most recent so the final entry is the most recent or highest qualification.
+- Training programs (training_programs): capture ITI (Information Technology
+  Institute) and NTI (National Telecommunication Institute) training programs
+  as distinct entries with program="iti" or program="nti", track, start_date,
+  and end_date. Do NOT fold ITI/NTI into generic education.
 - Experience: classify each role into exactly ONE section:
-  * industry employment -> work_experience
-  * industry internship programs -> internships
+  * industry employment -> work_experience (set position, company, work_email
+    if shown, start_date, end_date, still_working, domains, description)
+  * industry internship programs -> internships (set position, company,
+    start_date, end_date, domains, supervisor_name if shown, description)
   * roles in an academic research group / under a professor (research
     assistant, research intern, research fellow) -> research_experience
-  Put the title in position, employer name in company for work_experience and
-  internships, and institution name in institution for research_experience.
   Do not duplicate the same role across sections.
+- Courses & Learning (courses): extract online courses, certifications, and
+  workshops (course_name, platform, start_date, end_date, domain,
+  project_title, github_url, details).
+- Personal Projects (personal_projects): extract side/personal projects
+  (project_title, github_url, domain, details). Do NOT put the graduation
+  project here.
+- Graduation Project (graduation_project): extract final-year undergraduate
+  graduation project details if present (title, university, graduation_year,
+  domain, link, supervisor1, supervisor2, peers, sponsored, company_name,
+  company_mentor, details).
+- Postgraduate Research (postgraduate_research): extract Master's (masters)
+  and PhD (phd) degrees/theses if present (active=true, status="in_progress"
+  or "completed", thesis_title, keywords, research_area, university,
+  department, supervisors[{name, email}]).
 - Skills must be concrete named technologies, tools, and languages only
   (e.g. "Python", "PyTorch", "Verilog", "Vivado") — not soft skills,
   activities, or multi-word research topics. Normalize skill name casing

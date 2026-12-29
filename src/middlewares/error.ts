@@ -1,5 +1,17 @@
 import type { Request, Response, NextFunction } from "express";
+import type { ZodError } from "zod";
 import { BaseError } from "../lib/error/BaseError.js";
+
+function formatZodFieldErrors(err: ZodError): Record<string, string> {
+	const fieldErrors: Record<string, string> = {};
+	for (const issue of err.issues ?? []) {
+		const key = issue.path.length > 0 ? issue.path.join(".") : "_form";
+		if (!fieldErrors[key]) {
+			fieldErrors[key] = issue.message;
+		}
+	}
+	return fieldErrors;
+}
 
 // each entry handles one third-party error type
 // adding a new one = adding one object here, nothing else changes
@@ -7,6 +19,7 @@ const externalErrorHandlers: {
 	match: (err: Error) => boolean;
 	statusCode: number;
 	message: (err: Error) => string;
+	extra?: (err: Error) => Record<string, unknown>;
 }[] = [
 	{
 		match: (err) => err.name === "MulterError",
@@ -17,6 +30,7 @@ const externalErrorHandlers: {
 		match: (err) => err.name === "ZodError",
 		statusCode: 422,
 		message: () => "Invalid request data",
+		extra: (err) => ({ fieldErrors: formatZodFieldErrors(err as ZodError) }),
 	},
 ];
 
@@ -37,6 +51,7 @@ export const errorHandler = (
 		return res.status(external.statusCode).json({
 			status: "error",
 			message: external.message(err),
+			...(external.extra ? external.extra(err) : {}),
 		});
 	}
 

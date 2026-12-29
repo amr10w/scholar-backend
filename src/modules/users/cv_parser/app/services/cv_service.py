@@ -31,8 +31,29 @@ class CVServiceError(Exception):
         super().__init__(message)
 
 
+_ONGOING_DATE_MARKERS = frozenset({
+    "present",
+    "current",
+    "currently",
+    "ongoing",
+    "now",
+    "to date",
+    "till now",
+    "till date",
+    "until now",
+    "in progress",
+    "active",
+})
+
+
+def _is_ongoing_marker(value: str | None) -> bool:
+    if not value:
+        return False
+    return value.strip().lower() in _ONGOING_DATE_MARKERS
+
+
 def _normalize_profile(profile: CVProfile) -> CVProfile:
-    """Deterministic post-parse normalization: skill canonicalization and dedup."""
+    """Deterministic post-parse normalization: skill dedup and ongoing end_date cleanup."""
     seen: set[str] = set()
     deduped = []
     for skill in profile.skills:
@@ -47,6 +68,26 @@ def _normalize_profile(profile: CVProfile) -> CVProfile:
             seen.add(key)
             deduped.append(skill)
     object.__setattr__(profile, "skills", deduped)
+
+    # Map ongoing indicators ("Present", "Current", "Ongoing", etc.) on end_date to None
+    for entry in profile.courses:
+        if _is_ongoing_marker(entry.end_date):
+            object.__setattr__(entry, "end_date", None)
+    for entry in profile.internships:
+        if _is_ongoing_marker(entry.end_date):
+            object.__setattr__(entry, "end_date", None)
+    for entry in profile.training_programs:
+        if _is_ongoing_marker(entry.end_date):
+            object.__setattr__(entry, "end_date", None)
+    for entry in profile.research_experience:
+        if _is_ongoing_marker(entry.end_date):
+            object.__setattr__(entry, "end_date", None)
+    for entry in profile.work_experience:
+        if _is_ongoing_marker(entry.end_date):
+            object.__setattr__(entry, "end_date", None)
+            if entry.still_working is None:
+                object.__setattr__(entry, "still_working", True)
+
     return profile
 
 

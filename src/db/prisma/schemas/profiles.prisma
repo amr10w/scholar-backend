@@ -1,22 +1,40 @@
 model Profile {
-  userId         String      @id 
-  firstName      String  
-  lastName       String  
-  gender         String?
-  country        String?
-  governorate    String?
-  university     String?
-  faculty        String?
-  department     String?
-  graduationYear Int?     
-  linkedinUrl    String?  
-  githubUrl      String?  
-  scholarUrl     String?  
-  skills         Json?
-  experience     Json?
+  userId               String      @id 
+  firstName            String  
+  lastName             String  
+  gender               String?
+  country              String?
+  governorate          String?
+  university           String?
+  faculty              String?
+  department           String?
+  graduationYear       Int?     
+  linkedinUrl          String?  
+  githubUrl            String?  
+  scholarUrl           String?  
+  skills               Json?
+  experience           Json?
+
+  // Additive registration parity & extensibility fields (all nullable for backward compatibility)
+  accountType          String?
+  universityEmail      String?
+  graduationProject    Json?
+  postgraduateResearch Json?
+  itiTraining          Json?
+  ntiTraining          Json?
+  internships          Json?
+  courses              Json?
+  personalProjects     Json?
+  extraData            Json?
+
+  // Persistent CV metadata (file binary stored in private Supabase Storage bucket, never in Postgres)
+  cvStoragePath        String?
+  cvFileName           String?
+  cvMimeType           String?
+  cvUpdatedAt          DateTime?
 
   // Relations
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("profiles")
 }

@@ -23,6 +23,8 @@ const {
   createMyProfile,
   updateMyProfile,
   deleteMyProfile,
+  fetchRegistrationSchema,
+  submitRegistrationProfile,
 } = vi.hoisted(() => ({
   routerPush: vi.fn(),
   routerReplace: vi.fn(),
@@ -37,6 +39,8 @@ const {
   createMyProfile: vi.fn(),
   updateMyProfile: vi.fn(),
   deleteMyProfile: vi.fn(),
+  fetchRegistrationSchema: vi.fn(),
+  submitRegistrationProfile: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -67,6 +71,15 @@ vi.mock("@/src/features/profile/profile.api", async (importOriginal) => {
     createMyProfile,
     updateMyProfile,
     deleteMyProfile,
+  };
+});
+
+vi.mock("@/src/features/auth/register.api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./register.api")>();
+  return {
+    ...actual,
+    fetchRegistrationSchema,
+    submitRegistrationProfile,
   };
 });
 
@@ -257,10 +270,19 @@ describe("LoginPage", () => {
 });
 
 describe("SignupPage (with recoverable profile completion step)", () => {
-  it("completes account signup, recovers from a failed POST /api/profile, and reaches ready state", async () => {
+  it("completes account signup, recovers from a failed profile submission, and reaches ready state", async () => {
+    const {
+      REGISTRATION_SCHEMA_CONFIG,
+      toPublicRegistrationSchema,
+    } = await import(
+      "../../../../src/modules/registration/registration.config"
+    );
+    fetchRegistrationSchema.mockResolvedValue(
+      toPublicRegistrationSchema(REGISTRATION_SCHEMA_CONFIG),
+    );
     getSession.mockResolvedValue(null);
     signUpWithEmail.mockResolvedValueOnce(SIGNED_IN_SESSION.user);
-    createMyProfile
+    submitRegistrationProfile
       .mockRejectedValueOnce(
         new ProfileApiError(500, "Temporary server error", "server"),
       )
@@ -273,39 +295,62 @@ describe("SignupPage (with recoverable profile completion step)", () => {
     );
     await waitFor(() => expect(getSession).toHaveBeenCalled());
 
-    // Step 1: stage -> Step 2: account
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(
+      await screen.findByRole("heading", { name: "Create Your Account" }),
+    ).toBeInTheDocument();
 
-    fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
-      target: { value: "Nadia Mansour" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
+    fireEvent.change(screen.getByLabelText(/Email Address/i), {
       target: { value: "nadia@example.com" },
     });
-    fireEvent.change(screen.getByPlaceholderText("At least 8 characters"), {
+    fireEvent.change(screen.getByLabelText(/^Password/i), {
       target: { value: "StrongPass123!" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Re-enter your password"), {
+    fireEvent.change(screen.getByLabelText(/^Confirm Password/i), {
       target: { value: "StrongPass123!" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Create My Account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
-    // Step 3: Complete Your Profile (pre-filled First/Last Name)
     expect(
       await screen.findByRole("heading", { name: "Complete Your Profile" }),
     ).toBeInTheDocument();
 
-    // First attempt fails -> user stays on form, sees error + Finish Later
-    fireEvent.click(screen.getByRole("button", { name: "Complete Profile" }));
+    fireEvent.change(screen.getByLabelText(/First Name/i), {
+      target: { value: "Nadia" },
+    });
+    fireEvent.change(screen.getByLabelText(/Last Name/i), {
+      target: { value: "Mansour" },
+    });
+    fireEvent.change(screen.getByLabelText(/^University\s*\*?$/i), {
+      target: { value: "Cairo University" },
+    });
+    fireEvent.change(screen.getByLabelText(/^Faculty/i), {
+      target: { value: "Engineering" },
+    });
+    fireEvent.change(screen.getByLabelText(/^Department/i), {
+      target: { value: "Electronics" },
+    });
+    fireEvent.change(screen.getByLabelText(/Graduation Year/i), {
+      target: { value: "2026" },
+    });
+    fireEvent.change(screen.getByLabelText(/LinkedIn URL/i), {
+      target: { value: "https://linkedin.com/in/nadia" },
+    });
+    fireEvent.click(
+      screen.getByLabelText(/I agree to the Scholar Nexus Terms/i),
+    );
+
+    // First attempt fails -> user stays on form and sees error
+    fireEvent.click(
+      screen.getByRole("button", { name: "Complete Registration" }),
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Temporary server error",
     );
-    expect(
-      screen.getByRole("button", { name: "Finish Later" }),
-    ).toBeInTheDocument();
 
-    // Retry succeeds -> Step 4: ready
-    fireEvent.click(screen.getByRole("button", { name: "Complete Profile" }));
+    // Retry succeeds -> ready state
+    fireEvent.click(
+      screen.getByRole("button", { name: "Complete Registration" }),
+    );
     expect(
       await screen.findByRole("heading", { name: "Your Profile Is Ready!" }),
     ).toBeInTheDocument();
@@ -387,6 +432,53 @@ describe("ProfilePageClient (protected route, plain-text rendering, partial PATC
     await waitFor(() => expect(deleteMyProfile).toHaveBeenCalledWith("user-1"));
     expect(
       await screen.findByRole("heading", { name: "Complete Your Profile" }),
+    ).toBeInTheDocument();
+  });
+
+  it("navigates to /profile?edit=1 on Edit Profile, shows Back to Profile, and asks before discarding unsaved edits", async () => {
+    getSession.mockResolvedValue(SIGNED_IN_SESSION);
+    fetchMyProfile.mockResolvedValue(SAMPLE_PROFILE);
+
+    render(
+      <AuthProvider>
+        <ProfilePageClient />
+      </AuthProvider>,
+    );
+
+    const editBtn = await screen.findByRole("button", { name: /Edit Profile/i });
+    fireEvent.click(editBtn);
+
+    expect(routerPush).toHaveBeenCalledWith("/profile?edit=1", {
+      scroll: false,
+    });
+    const backButtons = screen.getAllByRole("button", {
+      name: /Back to Profile/i,
+    });
+    expect(backButtons.length).toBeGreaterThanOrEqual(1);
+
+    // Make an unsaved edit
+    fireEvent.change(screen.getByDisplayValue("Nadia"), {
+      target: { value: "Nadia-Unsaved" },
+    });
+
+    // Clicking Back to Profile opens the Discard confirmation dialog
+    fireEvent.click(backButtons[0]);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent(/Discard unsaved changes/i);
+
+    // Keep Editing preserves the unsaved value
+    fireEvent.click(within(dialog).getByRole("button", { name: "Keep Editing" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByDisplayValue("Nadia-Unsaved")).toBeInTheDocument();
+
+    // Discard Changes exits edit mode back to profile view
+    fireEvent.click(backButtons[0]);
+    const dialog2 = await screen.findByRole("dialog");
+    fireEvent.click(
+      within(dialog2).getByRole("button", { name: "Discard Changes" }),
+    );
+    expect(
+      await screen.findByRole("button", { name: /Edit Profile/i }),
     ).toBeInTheDocument();
   });
 });

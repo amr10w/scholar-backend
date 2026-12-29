@@ -10,7 +10,7 @@ const uploadAvatar = multer({
 
 const uploadCV = multer({
 	storage: multer.memoryStorage(),
-	limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0 },
+	limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 0 },
 	fileFilter: (_req, file, callback) => {
 		// Browsers may supply a generic MIME type. The parser verifies the file contents.
 		if (/\.(pdf|docx)$/i.test(file.originalname)) return callback(null, true);
