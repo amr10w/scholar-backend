@@ -1,11 +1,26 @@
 import axios from "axios";
 import { safeExternalUrl } from "@/src/components/catalog/CatalogDetails";
 import { ApiError, api, type ApiResponse } from "@/src/lib/api-client";
-import { cvToProfileSuggestions } from "./cv-autofill";
+import {
+  cvToProfileSuggestions,
+  cvToRegistrationAutofill,
+  type RegistrationCvAutofill,
+} from "./cv-autofill";
 import type {
   CreateProfileInput,
+  CvSignedUrlResponse,
+  ProfileAccountType,
+  ProfileCourseEntry,
   ProfileErrorKind,
+  ProfileExperienceEntry,
+  ProfileGraduationProject,
+  ProfileInternshipEntry,
+  ProfilePersonalProjectEntry,
+  ProfilePostgradDegree,
+  ProfilePostgraduateResearch,
+  ProfileTrainingInfo,
   UpdateProfileInput,
+  UploadedCvMetadata,
   UserProfile,
 } from "./profile.type";
 
@@ -55,12 +70,179 @@ function normalizeSkills(raw: unknown): string[] {
   return [];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function normalizeStringArray(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x): x is string => typeof x === "string")
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+function normalizeAccountType(raw: unknown): ProfileAccountType | null {
+  if (raw === "student" || raw === "graduate" || raw === "industry") {
+    return raw;
+  }
+  return null;
+}
+
+function normalizeExperienceEntries(raw: unknown): ProfileExperienceEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(isRecord)
+    .map((item) => ({
+      company: cleanString(item.company) ?? "",
+      title: cleanString(item.title) ?? "",
+      email: cleanString(item.email) ?? undefined,
+      startDate: cleanString(item.startDate) ?? undefined,
+      stillWorking:
+        typeof item.stillWorking === "boolean" ? item.stillWorking : undefined,
+      endDate: cleanString(item.endDate) ?? undefined,
+      domains: normalizeStringArray(item.domains),
+    }))
+    .filter((e) => Boolean(e.company || e.title));
+}
+
+function normalizeInternships(raw: unknown): ProfileInternshipEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(isRecord)
+    .map((item) => ({
+      companyName: cleanString(item.companyName) ?? "",
+      startDate: cleanString(item.startDate) ?? undefined,
+      endDate: cleanString(item.endDate) ?? undefined,
+      domain: cleanString(item.domain) ?? undefined,
+      supervisorName: cleanString(item.supervisorName) ?? undefined,
+    }))
+    .filter((i) => Boolean(i.companyName || i.domain));
+}
+
+function normalizeCourses(raw: unknown): ProfileCourseEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(isRecord)
+    .map((item) => ({
+      courseName: cleanString(item.courseName) ?? "",
+      platform: cleanString(item.platform) ?? undefined,
+      startDate: cleanString(item.startDate) ?? undefined,
+      endDate: cleanString(item.endDate) ?? undefined,
+      domain: cleanString(item.domain) ?? undefined,
+      projectTitle: cleanString(item.projectTitle) ?? undefined,
+      githubUrl: safeExternalUrl(cleanString(item.githubUrl)) ?? undefined,
+      details: cleanString(item.details) ?? undefined,
+    }))
+    .filter((c) => Boolean(c.courseName || c.platform));
+}
+
+function normalizePersonalProjects(raw: unknown): ProfilePersonalProjectEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(isRecord)
+    .map((item) => ({
+      projectTitle: cleanString(item.projectTitle) ?? "",
+      githubUrl: safeExternalUrl(cleanString(item.githubUrl)) ?? undefined,
+      domain: cleanString(item.domain) ?? undefined,
+      details: cleanString(item.details) ?? undefined,
+    }))
+    .filter((p) => Boolean(p.projectTitle || p.details));
+}
+
+function normalizeTraining(raw: unknown): ProfileTrainingInfo | null {
+  if (!isRecord(raw)) return null;
+  const active = Boolean(raw.active);
+  const track = cleanString(raw.track) ?? undefined;
+  const startDate = cleanString(raw.startDate) ?? undefined;
+  const endDate = cleanString(raw.endDate) ?? undefined;
+  if (!active && !track && !startDate && !endDate) return null;
+  return { active, track, startDate, endDate };
+}
+
+function normalizeGraduationProject(
+  raw: unknown,
+): ProfileGraduationProject | null {
+  if (!isRecord(raw)) return null;
+  const title = cleanString(raw.title) ?? undefined;
+  const domain = cleanString(raw.domain) ?? undefined;
+  const supervisor1 = cleanString(raw.supervisor1) ?? undefined;
+  const details = cleanString(raw.details) ?? undefined;
+  if (!title && !domain && !supervisor1 && !details) return null;
+  const rawYear = raw.graduationYear;
+  const graduationYear =
+    typeof rawYear === "number" && Number.isInteger(rawYear) ? rawYear : null;
+  const rawPeers = raw.peers;
+  const peers =
+    typeof rawPeers === "number" && Number.isInteger(rawPeers)
+      ? rawPeers
+      : null;
+  return {
+    title,
+    university: cleanString(raw.university) ?? undefined,
+    graduationYear,
+    domain,
+    link: safeExternalUrl(cleanString(raw.link)) ?? undefined,
+    supervisor1,
+    supervisor2: cleanString(raw.supervisor2) ?? undefined,
+    peers,
+    sponsored: typeof raw.sponsored === "boolean" ? raw.sponsored : undefined,
+    companyName: cleanString(raw.companyName) ?? undefined,
+    companyMentor: cleanString(raw.companyMentor) ?? undefined,
+    details,
+  };
+}
+
+function normalizePostgradDegree(raw: unknown): ProfilePostgradDegree | null {
+  if (!isRecord(raw)) return null;
+  const active = Boolean(raw.active);
+  const thesisTitle = cleanString(raw.thesisTitle) ?? undefined;
+  const university = cleanString(raw.university) ?? undefined;
+  const department = cleanString(raw.department) ?? undefined;
+  if (!active && !thesisTitle && !university && !department) return null;
+  const status =
+    raw.status === "in_progress" || raw.status === "completed"
+      ? raw.status
+      : "";
+  const supervisors = Array.isArray(raw.supervisors)
+    ? raw.supervisors
+        .filter(isRecord)
+        .map((s) => ({
+          name: cleanString(s.name) ?? undefined,
+          email: cleanString(s.email) ?? undefined,
+        }))
+        .filter((s) => Boolean(s.name || s.email))
+    : [];
+  return {
+    active,
+    status,
+    thesisTitle,
+    keywords: normalizeStringArray(raw.keywords),
+    researchArea: cleanString(raw.researchArea) ?? undefined,
+    university,
+    department,
+    supervisors,
+  };
+}
+
+function normalizePostgraduateResearch(
+  raw: unknown,
+): ProfilePostgraduateResearch | null {
+  if (!isRecord(raw)) return null;
+  const masters = normalizePostgradDegree(raw.masters);
+  const phd = normalizePostgradDegree(raw.phd);
+  if (!masters && !phd) return null;
+  return { masters, phd };
+}
+
 function normalizeExperience(raw: unknown): string | null {
   if (typeof raw === "string") {
     const trimmed = raw.trim();
     return trimmed ? trimmed : null;
   }
   if (Array.isArray(raw)) {
+    // Structured experience objects are handled via `experienceEntries`
+    if (raw.some(isRecord)) return null;
     const joined = raw
       .map((item) =>
         typeof item === "string" ? item.trim() : JSON.stringify(item),
@@ -92,6 +274,11 @@ export function normalizeProfile(raw: unknown): UserProfile {
         ? Number(rawYear.trim())
         : null;
 
+  const experienceEntries = normalizeExperienceEntries(obj.experience);
+  const courses = normalizeCourses(obj.courses);
+  const internships = normalizeInternships(obj.internships);
+  const personalProjects = normalizePersonalProjects(obj.personalProjects);
+
   return {
     userId: typeof obj.userId === "string" ? obj.userId : String(obj.userId ?? ""),
     firstName: cleanString(obj.firstName) ?? "",
@@ -108,6 +295,45 @@ export function normalizeProfile(raw: unknown): UserProfile {
     scholarUrl: safeExternalUrl(cleanString(obj.scholarUrl)),
     skills: normalizeSkills(obj.skills),
     experience: normalizeExperience(obj.experience),
+    ...(experienceEntries.length > 0 ? { experienceEntries } : {}),
+    ...(normalizeAccountType(obj.accountType)
+      ? { accountType: normalizeAccountType(obj.accountType) }
+      : {}),
+    ...(cleanString(obj.universityEmail)
+      ? { universityEmail: cleanString(obj.universityEmail) }
+      : {}),
+    ...(normalizeGraduationProject(obj.graduationProject)
+      ? { graduationProject: normalizeGraduationProject(obj.graduationProject) }
+      : {}),
+    ...(normalizePostgraduateResearch(obj.postgraduateResearch)
+      ? {
+          postgraduateResearch: normalizePostgraduateResearch(
+            obj.postgraduateResearch,
+          ),
+        }
+      : {}),
+    ...(normalizeTraining(obj.itiTraining)
+      ? { itiTraining: normalizeTraining(obj.itiTraining) }
+      : {}),
+    ...(normalizeTraining(obj.ntiTraining)
+      ? { ntiTraining: normalizeTraining(obj.ntiTraining) }
+      : {}),
+    ...(internships.length > 0 ? { internships } : {}),
+    ...(courses.length > 0 ? { courses } : {}),
+    ...(personalProjects.length > 0 ? { personalProjects } : {}),
+    ...(isRecord(obj.extraData) ? { extraData: obj.extraData } : {}),
+    ...(cleanString(obj.cvStoragePath)
+      ? { cvStoragePath: cleanString(obj.cvStoragePath) }
+      : {}),
+    ...(cleanString(obj.cvFileName)
+      ? { cvFileName: cleanString(obj.cvFileName) }
+      : {}),
+    ...(cleanString(obj.cvMimeType)
+      ? { cvMimeType: cleanString(obj.cvMimeType) }
+      : {}),
+    ...(cleanString(obj.cvUpdatedAt)
+      ? { cvUpdatedAt: cleanString(obj.cvUpdatedAt) }
+      : {}),
   };
 }
 
@@ -164,6 +390,9 @@ export function classifyProfileError(cause: unknown): ProfileApiError {
         "validation",
         cause.fieldErrors,
       );
+    }
+    if ((cause.status === 502 || cause.status === 503) && cause.message) {
+      return new ProfileApiError(cause.status, cause.message, "server");
     }
     if (cause.status >= 500) {
       return new ProfileApiError(
@@ -228,6 +457,112 @@ export async function parseProfileCv(file: File, signal: AbortSignal) {
     timeout: 35_000,
   });
   return cvToProfileSuggestions(data?.data);
+}
+
+export async function parseRegistrationCv(
+  file: File,
+  signal: AbortSignal,
+): Promise<RegistrationCvAutofill> {
+  const form = new FormData();
+  form.append("file", file);
+  const { data } = await api.postForm<ApiResponse<unknown>>("/users/cv_parser", form, {
+    signal,
+    timeout: 35_000,
+  });
+  return cvToRegistrationAutofill(data?.data);
+}
+
+/**
+ * Verifies with the backend whether the authenticated user's saved CV
+ * actually exists and is accessible in private storage.
+ */
+export async function fetchMyCvAvailability(
+  signal?: AbortSignal,
+): Promise<{
+  available: boolean;
+  fileName?: string | null;
+  mimeType?: string | null;
+  updatedAt?: string | null;
+}> {
+  try {
+    const { data } = await api.get<
+      ApiResponse<{
+        available: boolean;
+        fileName?: string | null;
+        mimeType?: string | null;
+        updatedAt?: string | null;
+      }>
+    >("/profile/cv/status", { signal });
+    return data?.data ?? { available: false };
+  } catch (cause) {
+    if (axios.isCancel(cause)) throw cause;
+    return { available: false };
+  }
+}
+
+/** Parses the authenticated user's existing CV on the server without re-uploading. */
+export async function parseExistingProfileCv(signal: AbortSignal) {
+  const { data } = await api.post<ApiResponse<unknown>>(
+    "/users/cv_parser/existing",
+    undefined,
+    {
+      signal,
+      timeout: 35_000,
+    },
+  );
+  return cvToProfileSuggestions(data?.data);
+}
+
+/** Parses the authenticated user's existing CV for registration autofill without re-uploading. */
+export async function parseExistingRegistrationCv(
+  signal: AbortSignal,
+): Promise<RegistrationCvAutofill> {
+  const { data } = await api.post<ApiResponse<unknown>>(
+    "/users/cv_parser/existing",
+    undefined,
+    {
+      signal,
+      timeout: 35_000,
+    },
+  );
+  return cvToRegistrationAutofill(data?.data);
+}
+
+/** Uploads a PDF or DOCX CV to the private Supabase Storage bucket via `POST /api/profile/cv`. */
+export async function uploadMyCv(
+  file: File,
+  signal?: AbortSignal,
+): Promise<UploadedCvMetadata> {
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    const { data } = await api.postForm<ApiResponse<UploadedCvMetadata>>(
+      "/profile/cv",
+      form,
+      { signal, timeout: 30_000 },
+    );
+    return data.data;
+  } catch (cause) {
+    if (axios.isCancel(cause)) throw cause;
+    throw classifyProfileError(cause);
+  }
+}
+
+/** Fetches a short-lived (5-minute) signed URL for previewing (PDF only) or downloading the user's CV. */
+export async function fetchMyCvSignedUrl(
+  mode: "preview" | "download" = "preview",
+  signal?: AbortSignal,
+): Promise<CvSignedUrlResponse> {
+  try {
+    const { data } = await api.get<ApiResponse<CvSignedUrlResponse>>(
+      `/profile/cv?mode=${mode}`,
+      { signal },
+    );
+    return data.data;
+  } catch (cause) {
+    if (axios.isCancel(cause)) throw cause;
+    throw classifyProfileError(cause);
+  }
 }
 
 /** Updates only changed fields on the signed-in user's profile via `PATCH /api/profile`. */

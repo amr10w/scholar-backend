@@ -1,8 +1,11 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { customSession } from "better-auth/plugins";
 import { db } from "../../db/db_config.js";
 import { openAPI } from "better-auth/plugins";
+
+const SELF_SERVICE_ROLES = new Set(["student", "graduate"]);
 
 export const auth = betterAuth({
 
@@ -25,6 +28,29 @@ export const auth = betterAuth({
         required: false,
         defaultValue: "student",
         input: true,
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const requestedRole =
+            typeof (user as Record<string, unknown>).role === "string"
+              ? ((user as Record<string, unknown>).role as string).trim()
+              : "student";
+          if (!SELF_SERVICE_ROLES.has(requestedRole)) {
+            throw new APIError("FORBIDDEN", {
+              message: "Requested role is not allowed for self-service registration.",
+            });
+          }
+          return {
+            data: {
+              ...user,
+              role: requestedRole,
+            },
+          };
+        },
       },
     },
   },

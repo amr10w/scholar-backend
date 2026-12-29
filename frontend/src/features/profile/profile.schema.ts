@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  isValidUniversityEmail,
+  UNIVERSITY_EMAIL_ERROR_MESSAGE,
+} from "@/src/lib/university-email";
 import type {
   CreateProfileInput,
   ProfileFormValues,
@@ -78,6 +82,15 @@ export const profileFormSchema = z.object({
     .string()
     .max(1000, "Skills list is too long (max 1000 characters)."),
   experience: optionalTrimmedText(2000, "Experience"),
+  accountType: z.enum(["", "student", "graduate", "industry"]).optional(),
+  universityEmail: z
+    .string()
+    .trim()
+    .max(254, "University email must be 254 characters or fewer.")
+    .refine((val) => !val || isValidUniversityEmail(val), {
+      message: UNIVERSITY_EMAIL_ERROR_MESSAGE,
+    })
+    .optional(),
 });
 
 export function parseSkillsText(raw: string): string[] {
@@ -129,6 +142,8 @@ export function profileToFormValues(
       scholarUrl: "",
       skillsText: "",
       experience: "",
+      accountType: "",
+      universityEmail: "",
     };
   }
   return {
@@ -147,6 +162,8 @@ export function profileToFormValues(
     scholarUrl: profile.scholarUrl ?? "",
     skillsText: profile.skills.join(", "),
     experience: profile.experience ?? "",
+    accountType: profile.accountType ?? "",
+    universityEmail: profile.universityEmail ?? "",
   };
 }
 
@@ -176,6 +193,14 @@ export function formValuesToCreateInput(
     scholarUrl: nullable(values.scholarUrl),
     skills,
     experience: nullable(values.experience),
+    ...(values.accountType === "student" ||
+    values.accountType === "graduate" ||
+    values.accountType === "industry"
+      ? { accountType: values.accountType }
+      : {}),
+    ...(values.universityEmail !== undefined
+      ? { universityEmail: nullable(values.universityEmail) }
+      : {}),
   };
 }
 
@@ -199,7 +224,6 @@ export function diffProfileChanges(
     "linkedinUrl",
     "githubUrl",
     "scholarUrl",
-    "experience",
   ] as const;
 
   for (const key of scalarKeys) {
@@ -214,6 +238,11 @@ export function diffProfileChanges(
     }
   }
 
+  const nextExp = typeof next.experience === "string" ? next.experience : null;
+  if ((original.experience ?? null) !== nextExp) {
+    diff.experience = nextExp;
+  }
+
   if ((original.graduationYear ?? null) !== (next.graduationYear ?? null)) {
     diff.graduationYear = next.graduationYear;
   }
@@ -225,6 +254,14 @@ export function diffProfileChanges(
     prevSkills.some((item, idx) => item !== nextSkills[idx]);
   if (skillsChanged) {
     diff.skills = nextSkills;
+  }
+
+  if ((original.universityEmail ?? null) !== (next.universityEmail ?? null)) {
+    diff.universityEmail = next.universityEmail ?? null;
+  }
+
+  if ((original.accountType ?? null) !== (next.accountType ?? null)) {
+    diff.accountType = next.accountType ?? null;
   }
 
   return diff;

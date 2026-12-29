@@ -1,0 +1,333 @@
+{
+  "step1": [
+    {
+      "name": "valid step 1 credentials",
+      "payload": {
+        "email": "student.test@example.com",
+        "password": "StrongPassword123!",
+        "confirmPassword": "StrongPassword123!"
+      },
+      "valid": true
+    },
+    {
+      "name": "invalid email",
+      "payload": {
+        "email": "not-an-email",
+        "password": "StrongPassword123!",
+        "confirmPassword": "StrongPassword123!"
+      },
+      "valid": false,
+      "errorPaths": ["email"]
+    },
+    {
+      "name": "password too short",
+      "payload": {
+        "email": "student.test@example.com",
+        "password": "short",
+        "confirmPassword": "short"
+      },
+      "valid": false,
+      "errorPaths": ["password"]
+    },
+    {
+      "name": "password mismatch",
+      "payload": {
+        "email": "student.test@example.com",
+        "password": "StrongPassword123!",
+        "confirmPassword": "DifferentPassword123!"
+      },
+      "valid": false,
+      "errorPaths": ["confirmPassword"]
+    },
+    {
+      "name": "unknown extra field rejected on step 1",
+      "payload": {
+        "email": "student.test@example.com",
+        "password": "StrongPassword123!",
+        "confirmPassword": "StrongPassword123!",
+        "role": "admin"
+      },
+      "valid": false,
+      "errorPaths": ["role"]
+    }
+  ],
+  "step2": [
+    {
+      "name": "valid student profile with courses, internships, projects, skills",
+      "payload": {
+        "accountType": "student",
+        "firstName": "Nadia",
+        "lastName": "Mansour",
+        "gender": "female",
+        "country": "Egypt",
+        "governorate": "Cairo",
+        "university": "Cairo University",
+        "faculty": "Faculty of Engineering",
+        "department": "Electronics & Communications",
+        "graduationYear": 2027,
+        "universityEmail": "nadia@cu.edu.eg",
+        "linkedinUrl": "https://linkedin.com/in/nadia-mansour",
+        "githubUrl": "https://github.com/nadia",
+        "scholarUrl": "https://scholar.google.com/citations?user=test",
+        "itiActive": true,
+        "itiTrack": "Embedded Systems",
+        "itiStartDate": "2025-07",
+        "itiEndDate": "2025-09",
+        "ntiActive": false,
+        "internships": [
+          {
+            "companyName": "Siemens EDA",
+            "startDate": "2025-06",
+            "endDate": "2025-08",
+            "domain": "VLSI",
+            "supervisorName": "Eng. Karim"
+          }
+        ],
+        "courses": [
+          {
+            "courseName": "Digital IC Design",
+            "platform": "Coursera",
+            "startDate": "2025-01",
+            "endDate": "2025-03",
+            "domain": "VLSI",
+            "projectTitle": "ALU Tapeout",
+            "githubUrl": "https://github.com/nadia/alu",
+            "details": "Synthesized 32-bit ALU"
+          }
+        ],
+        "personalProjects": [
+          {
+            "projectTitle": "RISC-V Core",
+            "githubUrl": "https://github.com/nadia/riscv",
+            "domain": "Computer Architecture",
+            "details": "5-stage pipelined core"
+          }
+        ],
+        "skills": ["VLSI", "SystemVerilog", "Python"],
+        "agreeToTerms": true
+      },
+      "valid": true
+    },
+    {
+      "name": "valid graduate profile with graduation project and masters",
+      "payload": {
+        "accountType": "graduate",
+        "firstName": "Omar",
+        "lastName": "Adel",
+        "country": "Germany",
+        "governorate": "Bavaria",
+        "university": "Ain Shams University",
+        "faculty": "Engineering",
+        "department": "Computer Engineering",
+        "graduationYear": 2024,
+        "linkedinUrl": "https://linkedin.com/in/omar-adel",
+        "gpTitle": "Neural Accelerator",
+        "gpUniversity": "Ain Shams University",
+        "gpGraduationYear": 2024,
+        "gpDomain": "AI Hardware",
+        "gpSupervisor1": "Dr. Tarek",
+        "gpPeers": 4,
+        "gpSponsored": true,
+        "gpCompanyName": "ACME Chips",
+        "gpCompanyMentor": "Eng. Mona",
+        "gpDetails": "FPGA-based CNN accelerator",
+        "mastersActive": true,
+        "mastersStatus": "in_progress",
+        "msThesisTitle": "Quantized Transformers",
+        "msKeywords": ["AI/ML", "FPGA"],
+        "msUniversity": "TUM",
+        "msDepartment": "ECE",
+        "msSupervisors": [{ "name": "Prof. Weber", "email": "weber@example.com" }],
+        "phdActive": false,
+        "skills": ["FPGA", "C++"],
+        "agreeToTerms": true
+      },
+      "valid": true
+    },
+    {
+      "name": "valid industry profile with required work experience",
+      "payload": {
+        "accountType": "industry",
+        "firstName": "Salma",
+        "lastName": "Fathy",
+        "university": "Alexandria University",
+        "faculty": "Engineering",
+        "department": "Electrical Engineering",
+        "graduationYear": 2020,
+        "linkedinUrl": "https://linkedin.com/in/salma-fathy",
+        "mastersActive": false,
+        "phdActive": false,
+        "experience": [
+          {
+            "company": "Si-Vision",
+            "title": "Analog IC Designer",
+            "email": "salma@example.com",
+            "startDate": "2021-01",
+            "stillWorking": true,
+            "domains": ["Analog Design", "ASIC"]
+          }
+        ],
+        "skills": ["Analog IC"],
+        "agreeToTerms": true
+      },
+      "valid": true
+    },
+    {
+      "name": "privileged role admin rejected",
+      "payload": {
+        "accountType": "admin",
+        "firstName": "Bad",
+        "lastName": "Actor",
+        "university": "Cairo University",
+        "faculty": "Engineering",
+        "department": "CS",
+        "graduationYear": 2025,
+        "linkedinUrl": "https://linkedin.com/in/bad",
+        "agreeToTerms": true
+      },
+      "valid": false,
+      "errorPaths": ["accountType"]
+    },
+    {
+      "name": "missing required student academic and linkedin fields and terms",
+      "payload": {
+        "accountType": "student",
+        "firstName": "Nadia",
+        "lastName": "Mansour",
+        "agreeToTerms": false
+      },
+      "valid": false,
+      "errorPaths": [
+        "university",
+        "faculty",
+        "department",
+        "graduationYear",
+        "linkedinUrl",
+        "agreeToTerms"
+      ]
+    },
+    {
+      "name": "invalid Egypt governorate rejected",
+      "payload": {
+        "accountType": "student",
+        "firstName": "Nadia",
+        "lastName": "Mansour",
+        "country": "Egypt",
+        "governorate": "NotAGovernorate",
+        "university": "Cairo University",
+        "faculty": "Engineering",
+        "department": "ECE",
+        "graduationYear": 2026,
+        "linkedinUrl": "https://linkedin.com/in/nadia",
+        "agreeToTerms": true
+      },
+      "valid": false,
+      "errorPaths": ["governorate"]
+    },
+    {
+      "name": "industry missing required work experience rejected",
+      "payload": {
+        "accountType": "industry",
+        "firstName": "Salma",
+        "lastName": "Fathy",
+        "university": "Alexandria University",
+        "faculty": "Engineering",
+        "department": "ECE",
+        "graduationYear": 2020,
+        "linkedinUrl": "https://linkedin.com/in/salma",
+        "experience": [],
+        "agreeToTerms": true
+      },
+      "valid": false,
+      "errorPaths": ["experience"]
+    },
+    {
+      "name": "graduate missing required graduation project fields rejected",
+      "payload": {
+        "accountType": "graduate",
+        "firstName": "Omar",
+        "lastName": "Adel",
+        "university": "Cairo University",
+        "faculty": "Engineering",
+        "department": "ECE",
+        "graduationYear": 2024,
+        "linkedinUrl": "https://linkedin.com/in/omar",
+        "agreeToTerms": true
+      },
+      "valid": false,
+      "errorPaths": ["gpTitle", "gpDomain", "gpSupervisor1"]
+    },
+    {
+      "name": "invalid URLs and out-of-range graduation year rejected",
+      "payload": {
+        "accountType": "student",
+        "firstName": "Nadia",
+        "lastName": "Mansour",
+        "university": "Cairo University",
+        "faculty": "Engineering",
+        "department": "ECE",
+        "graduationYear": 1950,
+        "linkedinUrl": "javascript:alert(1)",
+        "courses": [
+          {
+            "courseName": "VLSI",
+            "githubUrl": "ftp://invalid.example.com"
+          }
+        ],
+        "agreeToTerms": true
+      },
+      "valid": false,
+      "errorPaths": ["graduationYear", "linkedinUrl", "courses.0.githubUrl"]
+    },
+    {
+      "name": "unknown extra field rejected on step 2",
+      "payload": {
+        "accountType": "student",
+        "firstName": "Nadia",
+        "lastName": "Mansour",
+        "university": "Cairo University",
+        "faculty": "Engineering",
+        "department": "ECE",
+        "graduationYear": 2026,
+        "linkedinUrl": "https://linkedin.com/in/nadia",
+        "agreeToTerms": true,
+        "injectedField": "oops"
+      },
+      "valid": false,
+      "errorPaths": ["injectedField"]
+    },
+    {
+      "name": "consumer gmail rejected for optional universityEmail",
+      "payload": {
+        "accountType": "student",
+        "firstName": "Amr",
+        "lastName": "Wahidi",
+        "university": "Ain Shams University",
+        "faculty": "Engineering",
+        "department": "CSE",
+        "graduationYear": 2027,
+        "universityEmail": "amr@gmail.com",
+        "linkedinUrl": "https://linkedin.com/in/amr",
+        "agreeToTerms": true
+      },
+      "valid": false,
+      "errorPaths": ["universityEmail"]
+    },
+    {
+      "name": "global university email accepted for optional universityEmail",
+      "payload": {
+        "accountType": "student",
+        "firstName": "Amr",
+        "lastName": "Wahidi",
+        "university": "Ain Shams University",
+        "faculty": "Engineering",
+        "department": "CSE",
+        "graduationYear": 2027,
+        "universityEmail": "2200429@edu.eng.asu.eg",
+        "linkedinUrl": "https://linkedin.com/in/amr",
+        "agreeToTerms": true
+      },
+      "valid": true
+    }
+  ]
+}
