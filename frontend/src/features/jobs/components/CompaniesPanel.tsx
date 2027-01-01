@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import {
   Building2,
-  Map as MapIcon,
+  MapPin,
   RotateCcw,
   Search,
   SearchX,
@@ -172,18 +172,18 @@ export default function CompaniesPanel({
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-500/70 bg-overlay/5 p-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 rounded-3xl bg-overlay/[0.035] p-3 lg:flex-row lg:items-center">
         {/* Shared Map Picker Trigger */}
         <button
           type="button"
           onClick={() => setIsMapOpen(true)}
-          className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer ${
+          className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer ${
             filters.countries.length > 0
-              ? "border-accent-400 bg-accent-700/25 text-accent-200"
-              : "border-neutral-500/80 bg-surface text-neutral-100 hover:border-primary-300"
+              ? "border-accent-400 bg-accent-400/10 text-accent-200"
+              : "border-neutral-400 text-neutral-100 hover:border-accent-400"
           }`}
         >
-          <MapIcon aria-hidden="true" className="size-4 shrink-0" />
+          <MapPin aria-hidden="true" className="size-4 shrink-0 text-accent-300" />
           <span className="whitespace-nowrap">
             Select Countries ({filters.countries.length})
           </span>
@@ -242,10 +242,10 @@ export default function CompaniesPanel({
             onClick={handleResetAll}
             title={hasActiveFilters ? "Reset all filters" : "No active filters"}
             aria-label="Reset company filters"
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer ${
+            className={`inline-flex size-9.5 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer ${
               hasActiveFilters
                 ? "border-danger-400/60 bg-danger-800/20 text-danger-300 hover:bg-danger-800/35"
-                : "border-neutral-500/70 bg-surface text-neutral-300 hover:text-neutral-50"
+                : "border-neutral-400 text-neutral-200 hover:border-accent-400 hover:text-neutral-50"
             }`}
           >
             <RotateCcw aria-hidden="true" className="size-4" />

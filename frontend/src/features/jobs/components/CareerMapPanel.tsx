@@ -5,11 +5,11 @@ import axios from "axios";
 import {
   Briefcase,
   ChevronDown,
-  Filter,
-  Map as MapIcon,
+  MapPin,
   RotateCcw,
   Search,
   SearchX,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { CatalogCardsSkeleton } from "@/src/components/catalog/CatalogCard";
@@ -264,155 +264,154 @@ export default function CareerMapPanel({
         </div>
       )}
 
-      {/* BRAND Sidebar Section */}
-      <div className="rounded-2xl border border-neutral-500/70 bg-overlay/5 p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-bold tracking-wider text-neutral-50 uppercase">
-            Brand
-          </h3>
-          {filters.companyIds.length > 0 && (
-            <button
-              type="button"
-              onClick={() => updateFilter("companyIds", [])}
-              className="text-xs font-medium text-accent-300 hover:text-accent-200 cursor-pointer"
-            >
-              Clear ({filters.companyIds.length})
-            </button>
+      {/* Unified Filters Sidebar (matching Research CatalogLayout) */}
+      <div className="rounded-3xl bg-overlay/[0.035] p-5">
+        <div className="mb-5 flex items-center gap-2 text-neutral-100">
+          <SlidersHorizontal
+            aria-hidden="true"
+            className="size-4 text-accent-300"
+          />
+          <h2 className="text-lg font-medium">Filters</h2>
+          {activeSidebarCount > 0 && (
+            <span className="text-sm text-accent-300">
+              ({activeSidebarCount})
+            </span>
           )}
         </div>
 
-        <div className="relative mb-3">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-300"
-          />
-          <input
-            type="search"
-            aria-label="Search brands"
-            placeholder="Search brands…"
-            value={brandSearch}
-            onChange={(event) => onBrandSearchChange(event.target.value)}
-            className="w-full rounded-xl border border-neutral-500/70 bg-neutral-800/60 py-2 pr-3 pl-9 text-sm text-neutral-50 placeholder:text-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-200"
-          />
-        </div>
-
-        {facetsLoading ? (
-          <div
-            role="status"
-            aria-live="polite"
-            aria-busy="true"
-            className="space-y-2"
+        <div className="flex flex-col gap-1">
+          <FilterAccordion
+            label="Brand"
+            activeCount={filters.companyIds.length}
+            onClear={() => updateFilter("companyIds", [])}
+            defaultOpen
           >
-            <span className="sr-only">Loading filter options…</span>
-            {Array.from({ length: 5 }, (_, i) => (
+            <Input
+              type="search"
+              size="sm"
+              aria-label="Search brands"
+              placeholder="Search brands…"
+              value={brandSearch}
+              onChange={(event) => onBrandSearchChange(event.target.value)}
+              endAdornment={<Search aria-hidden="true" className="size-4" />}
+            />
+
+            {facetsLoading ? (
               <div
-                key={i}
-                className="h-6 rounded bg-overlay/10 motion-safe:animate-pulse"
-              />
-            ))}
-          </div>
-        ) : (
-          <>
-            <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
-              {visibleFeaturedBrands.map((brand) => {
-                const checked = filters.companyIds.includes(brand.id);
-                return (
-                  <label
-                    key={brand.id}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-neutral-100 transition-colors hover:bg-overlay/5"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleCompanyId(brand.id)}
-                      className="size-4 shrink-0 accent-accent-400"
-                    />
-                    <span className="truncate">{brand.name}</span>
-                  </label>
-                );
-              })}
-
-              {(showAllBrands || Boolean(brandTerm)) &&
-                visibleOtherBrands.map((brand) => {
-                  const checked = filters.companyIds.includes(brand.id);
-                  return (
-                    <label
-                      key={brand.id}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-neutral-200 transition-colors hover:bg-overlay/5"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleCompanyId(brand.id)}
-                        className="size-4 shrink-0 accent-accent-400"
-                      />
-                      <span className="truncate">{brand.name}</span>
-                    </label>
-                  );
-                })}
-
-              {visibleFeaturedBrands.length === 0 &&
-                visibleOtherBrands.length === 0 && (
-                  <p className="py-3 text-center text-xs text-neutral-300">
-                    No matching brands.
-                  </p>
-                )}
-            </div>
-
-            {otherBrands.length > 0 && !brandTerm && (
-              <button
-                type="button"
-                onClick={() => setShowAllBrands((v) => !v)}
-                className="mt-3 text-xs font-semibold text-primary-200 transition-colors hover:text-accent-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer"
+                role="status"
+                aria-live="polite"
+                aria-busy="true"
+                className="space-y-2"
               >
-                {showAllBrands
-                  ? "See Less"
-                  : `See All (${allBrands.length})`}
-              </button>
+                <span className="sr-only">Loading filter options…</span>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <div
+                    key={i}
+                    className="h-6 rounded bg-overlay/10 motion-safe:animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : (
+              <>
+                <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
+                  {visibleFeaturedBrands.map((brand) => {
+                    const checked = filters.companyIds.includes(brand.id);
+                    return (
+                      <label
+                        key={brand.id}
+                        className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-neutral-100 transition-colors hover:bg-overlay/5"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleCompanyId(brand.id)}
+                          className="size-4 shrink-0 accent-accent-400"
+                        />
+                        <span className="truncate">{brand.name}</span>
+                      </label>
+                    );
+                  })}
+
+                  {(showAllBrands || Boolean(brandTerm)) &&
+                    visibleOtherBrands.map((brand) => {
+                      const checked = filters.companyIds.includes(brand.id);
+                      return (
+                        <label
+                          key={brand.id}
+                          className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-neutral-200 transition-colors hover:bg-overlay/5"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleCompanyId(brand.id)}
+                            className="size-4 shrink-0 accent-accent-400"
+                          />
+                          <span className="truncate">{brand.name}</span>
+                        </label>
+                      );
+                    })}
+
+                  {visibleFeaturedBrands.length === 0 &&
+                    visibleOtherBrands.length === 0 && (
+                      <p className="py-3 text-center text-xs text-neutral-300">
+                        No matching brands.
+                      </p>
+                    )}
+                </div>
+
+                {otherBrands.length > 0 && !brandTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllBrands((v) => !v)}
+                    className="self-start text-xs font-semibold text-primary-200 transition-colors hover:text-accent-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer"
+                  >
+                    {showAllBrands
+                      ? "See Less"
+                      : `See All (${allBrands.length})`}
+                  </button>
+                )}
+              </>
             )}
-          </>
-        )}
-      </div>
+          </FilterAccordion>
 
-      {/* Preserved Current Repo Filters: Job Type & Seniority */}
-      <div className="rounded-2xl border border-neutral-500/70 bg-overlay/5 p-3">
-        <FilterAccordion
-          label="Job type"
-          activeCount={filters.type ? 1 : 0}
-          onClear={() => updateFilter("type", "")}
-        >
-          <OptionList<JobFilters["type"]>
-            inputType="radio"
-            options={[
-              { value: "", label: "All job types" },
-              ...Object.entries(JOB_TYPES).map(([value, label]) => ({
-                value: value as JobFilters["type"],
-                label,
-              })),
-            ]}
-            selected={[filters.type]}
-            onToggle={(value) => updateFilter("type", value)}
-          />
-        </FilterAccordion>
+          <FilterAccordion
+            label="Job type"
+            activeCount={filters.type ? 1 : 0}
+            onClear={() => updateFilter("type", "")}
+          >
+            <OptionList<JobFilters["type"]>
+              inputType="radio"
+              options={[
+                { value: "", label: "All job types" },
+                ...Object.entries(JOB_TYPES).map(([value, label]) => ({
+                  value: value as JobFilters["type"],
+                  label,
+                })),
+              ]}
+              selected={[filters.type]}
+              onToggle={(value) => updateFilter("type", value)}
+            />
+          </FilterAccordion>
 
-        <FilterAccordion
-          label="Seniority"
-          activeCount={filters.seniority ? 1 : 0}
-          onClear={() => updateFilter("seniority", "")}
-        >
-          <OptionList<JobFilters["seniority"]>
-            inputType="radio"
-            options={[
-              { value: "", label: "All seniority levels" },
-              ...Object.entries(SENIORITY_LEVELS).map(([value, label]) => ({
-                value: value as JobFilters["seniority"],
-                label,
-              })),
-            ]}
-            selected={[filters.seniority]}
-            onToggle={(value) => updateFilter("seniority", value)}
-          />
-        </FilterAccordion>
+          <FilterAccordion
+            label="Seniority"
+            activeCount={filters.seniority ? 1 : 0}
+            onClear={() => updateFilter("seniority", "")}
+          >
+            <OptionList<JobFilters["seniority"]>
+              inputType="radio"
+              options={[
+                { value: "", label: "All seniority levels" },
+                ...Object.entries(SENIORITY_LEVELS).map(([value, label]) => ({
+                  value: value as JobFilters["seniority"],
+                  label,
+                })),
+              ]}
+              selected={[filters.seniority]}
+              onToggle={(value) => updateFilter("seniority", value)}
+            />
+          </FilterAccordion>
+        </div>
       </div>
     </div>
   );
@@ -447,18 +446,18 @@ export default function CareerMapPanel({
       </div>
 
       {/* Top Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-neutral-500/70 bg-overlay/5 p-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 rounded-3xl bg-overlay/[0.035] p-3 lg:flex-row lg:items-center">
         {/* Map Picker Trigger */}
         <button
           type="button"
           onClick={() => setIsMapOpen(true)}
-          className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer ${
+          className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer ${
             filters.countries.length > 0
-              ? "border-accent-400 bg-accent-700/25 text-accent-200"
-              : "border-neutral-500/80 bg-surface text-neutral-100 hover:border-primary-300"
+              ? "border-accent-400 bg-accent-400/10 text-accent-200"
+              : "border-neutral-400 text-neutral-100 hover:border-accent-400"
           }`}
         >
-          <MapIcon aria-hidden="true" className="size-4 shrink-0" />
+          <MapPin aria-hidden="true" className="size-4 shrink-0 text-accent-300" />
           <span className="whitespace-nowrap">
             Select Countries ({filters.countries.length})
           </span>
@@ -511,13 +510,14 @@ export default function CareerMapPanel({
             }
           >
             <div className="w-60 space-y-2">
-              <input
+              <Input
                 type="search"
+                size="sm"
                 aria-label="Filter disciplines"
                 placeholder="Search disciplines…"
                 value={disciplineSearch}
                 onChange={(event) => setDisciplineSearch(event.target.value)}
-                className="w-full rounded-lg border border-neutral-500/70 bg-neutral-800/70 px-2.5 py-1.5 text-xs text-neutral-50 placeholder:text-neutral-300 focus-visible:outline-2 focus-visible:outline-accent-200"
+                endAdornment={<Search aria-hidden="true" className="size-4" />}
               />
               {facetsLoading ? (
                 <FacetOptionsSkeleton rows={3} />
@@ -549,16 +549,16 @@ export default function CareerMapPanel({
           </FilterPill>
 
           {/* Mobile Filters Drawer Trigger */}
-          <button
+          <Button
             type="button"
+            variant="outlined"
+            intent="accent"
             onClick={() => setIsMobileDrawerOpen(true)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-neutral-500/80 bg-surface px-3.5 py-2 text-sm font-medium text-neutral-100 hover:border-primary-300 focus-visible:outline-2 focus-visible:outline-accent-200 lg:hidden cursor-pointer"
+            className="min-h-11 lg:hidden"
+            iconLeft={<SlidersHorizontal aria-hidden="true" className="size-4" />}
           >
-            <Filter aria-hidden="true" className="size-4" />
-            <span>
-              Filters{activeSidebarCount > 0 ? ` (${activeSidebarCount})` : ""}
-            </span>
-          </button>
+            Filters{activeSidebarCount > 0 ? ` (${activeSidebarCount})` : ""}
+          </Button>
 
           {/* Reset All Button */}
           <button
@@ -566,10 +566,10 @@ export default function CareerMapPanel({
             onClick={handleResetAll}
             title={hasActiveFilters ? "Reset all filters" : "No active filters"}
             aria-label="Reset all filters"
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer ${
+            className={`inline-flex size-9.5 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-200 cursor-pointer ${
               hasActiveFilters
                 ? "border-danger-400/60 bg-danger-800/20 text-danger-300 hover:bg-danger-800/35"
-                : "border-neutral-500/70 bg-surface text-neutral-300 hover:text-neutral-50"
+                : "border-neutral-400 text-neutral-200 hover:border-accent-400 hover:text-neutral-50"
             }`}
           >
             <RotateCcw aria-hidden="true" className="size-4" />
